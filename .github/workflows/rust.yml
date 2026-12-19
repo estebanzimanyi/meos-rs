@@ -37,7 +37,7 @@ jobs:
     # installs libmeos and a GDAL built without GEOS under /usr/local.
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@cb477a6601883ba960d18081f6502355a13f4e2f
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@e3b57bdd236c597b215a86c96f569e8c9b3c1744
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
@@ -91,7 +91,7 @@ jobs:
 
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@cb477a6601883ba960d18081f6502355a13f4e2f
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@e3b57bdd236c597b215a86c96f569e8c9b3c1744
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
@@ -143,7 +143,7 @@ jobs:
 
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@cb477a6601883ba960d18081f6502355a13f4e2f
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@e3b57bdd236c597b215a86c96f569e8c9b3c1744
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
