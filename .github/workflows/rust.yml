@@ -157,7 +157,7 @@ jobs:
       run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
 
     - name: Assert the committed FFI is bindgen's output
-      run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt sys/src/no_answer.rs
+      run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt sys/src/no_answer.rs sys/src/errors.rs
 
     # Every bound function is a catalog function of the same arity.
     - name: Check the FFI against the catalog
