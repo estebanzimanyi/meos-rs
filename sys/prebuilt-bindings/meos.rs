@@ -901,19 +901,6 @@ unsafe extern "C" {
     pub fn rtree_height(rtree: *const RTree) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Insert a bounding box into the RTree index"]
-    pub fn rtree_insert(rtree: *mut RTree, bbox: *mut ::std::os::raw::c_void, id: int64) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Build an RTree from all of its entries at once"]
-    pub fn rtree_load(
-        rtree: *mut RTree,
-        boxes: *const ::std::os::raw::c_void,
-        ids: *const int64,
-        count: ::std::os::raw::c_int,
-    ) -> bool;
-}
-unsafe extern "C" {
     #[doc = " Insert a temporal value into the RTree index"]
     pub fn rtree_insert_temporal(rtree: *mut RTree, temp: *const Temporal, id: int64) -> bool;
 }
@@ -925,15 +912,6 @@ unsafe extern "C" {
         id: int64,
         maxboxes: ::std::os::raw::c_int,
     ) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Search an RTree with a bounding box, collecting matching IDs into a MeosArray"]
-    pub fn rtree_search(
-        rtree: *const RTree,
-        op: IndexSearchOp,
-        query: *const ::std::os::raw::c_void,
-        result: *mut MeosArray,
-    ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Join two RTrees, collecting the ids of every qualifying pair into a MeosArray"]
@@ -969,13 +947,6 @@ pub struct RTreeNNCursor {
     _unused: [u8; 0],
 }
 unsafe extern "C" {
-    #[doc = " Open a nearest-neighbour cursor that yields the ids stored in an RTree in order of increasing distance to a query bounding box"]
-    pub fn rtree_nn_cursor_open(
-        rtree: *const RTree,
-        query: *const ::std::os::raw::c_void,
-    ) -> *mut RTreeNNCursor;
-}
-unsafe extern "C" {
     #[doc = " Advance a nearest-neighbour cursor to the next closest id"]
     pub fn rtree_nn_cursor_next(
         cursor: *mut RTreeNNCursor,
@@ -986,6 +957,89 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Close a nearest-neighbour cursor and free its resources"]
     pub fn rtree_nn_cursor_close(cursor: *mut RTreeNNCursor);
+}
+unsafe extern "C" {
+    #[doc = " Insert a span into an R-tree index"]
+    pub fn rtree_insert_span(rtree: *mut RTree, bbox: *const Span, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an R-tree index from all of its spans at once"]
+    pub fn rtree_load_span(
+        rtree: *mut RTree,
+        boxes: *const Span,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an R-tree index with a span, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn rtree_search_span(
+        rtree: *const RTree,
+        op: IndexSearchOp,
+        query: *const Span,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of an R-tree index from a span"]
+    pub fn rtree_nn_cursor_open_span(rtree: *const RTree, query: *const Span)
+    -> *mut RTreeNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a temporal box into an R-tree index"]
+    pub fn rtree_insert_tbox(rtree: *mut RTree, bbox: *const TBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an R-tree index from all of its temporal boxes at once"]
+    pub fn rtree_load_tbox(
+        rtree: *mut RTree,
+        boxes: *const TBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an R-tree index with a temporal box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn rtree_search_tbox(
+        rtree: *const RTree,
+        op: IndexSearchOp,
+        query: *const TBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of an R-tree index from a temporal box"]
+    pub fn rtree_nn_cursor_open_tbox(rtree: *const RTree, query: *const TBox)
+    -> *mut RTreeNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a spatiotemporal box into an R-tree index"]
+    pub fn rtree_insert_stbox(rtree: *mut RTree, bbox: *const STBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an R-tree index from all of its spatiotemporal boxes at once"]
+    pub fn rtree_load_stbox(
+        rtree: *mut RTree,
+        boxes: *const STBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an R-tree index with a spatiotemporal box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn rtree_search_stbox(
+        rtree: *const RTree,
+        op: IndexSearchOp,
+        query: *const STBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of an R-tree index from a spatiotemporal box"]
+    pub fn rtree_nn_cursor_open_stbox(
+        rtree: *const RTree,
+        query: *const STBox,
+    ) -> *mut RTreeNNCursor;
 }
 #[doc = "< Quad-tree (2^dims children per node)"]
 pub const SPTREE_QUADTREE: SPTreeKind = 0;
@@ -1051,20 +1105,6 @@ unsafe extern "C" {
     pub fn sptree_height(sptree: *const SPTree) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Insert a bounding box into an in-memory space-partitioning index"]
-    pub fn sptree_insert(sptree: *mut SPTree, bbox: *mut ::std::os::raw::c_void, id: int64)
-    -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Build an in-memory space-partitioning index from all of its entries at once"]
-    pub fn sptree_load(
-        sptree: *mut SPTree,
-        boxes: *const ::std::os::raw::c_void,
-        ids: *const int64,
-        count: ::std::os::raw::c_int,
-    ) -> bool;
-}
-unsafe extern "C" {
     #[doc = " Insert a temporal value into an in-memory space-partitioning index"]
     pub fn sptree_insert_temporal(sptree: *mut SPTree, temp: *const Temporal, id: int64) -> bool;
 }
@@ -1076,15 +1116,6 @@ unsafe extern "C" {
         id: int64,
         maxboxes: ::std::os::raw::c_int,
     ) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Search an in-memory space-partitioning index with a bounding box, collecting matching ids into a MeosArray"]
-    pub fn sptree_search(
-        sptree: *const SPTree,
-        op: IndexSearchOp,
-        query: *const ::std::os::raw::c_void,
-        result: *mut MeosArray,
-    ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Join two in-memory space-partitioning indexes, collecting the ids of every qualifying pair into a MeosArray"]
@@ -1120,13 +1151,6 @@ pub struct SPNNCursor {
     _unused: [u8; 0],
 }
 unsafe extern "C" {
-    #[doc = " Open a nearest-neighbour cursor that yields the ids stored in an SPTree in order of increasing distance to a query bounding box"]
-    pub fn sptree_nn_cursor_open(
-        sptree: *const SPTree,
-        query: *const ::std::os::raw::c_void,
-    ) -> *mut SPNNCursor;
-}
-unsafe extern "C" {
     #[doc = " Advance a nearest-neighbour cursor to the next closest id"]
     pub fn sptree_nn_cursor_next(
         cursor: *mut SPNNCursor,
@@ -1137,6 +1161,89 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Close a nearest-neighbour cursor and free its resources"]
     pub fn sptree_nn_cursor_close(cursor: *mut SPNNCursor);
+}
+unsafe extern "C" {
+    #[doc = " Insert a span into a space-partitioning index"]
+    pub fn sptree_insert_span(sptree: *mut SPTree, bbox: *const Span, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build a space-partitioning index from all of its spans at once"]
+    pub fn sptree_load_span(
+        sptree: *mut SPTree,
+        boxes: *const Span,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search a space-partitioning index with a span, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn sptree_search_span(
+        sptree: *const SPTree,
+        op: IndexSearchOp,
+        query: *const Span,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of a space-partitioning index from a span"]
+    pub fn sptree_nn_cursor_open_span(sptree: *const SPTree, query: *const Span)
+    -> *mut SPNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a temporal box into a space-partitioning index"]
+    pub fn sptree_insert_tbox(sptree: *mut SPTree, bbox: *const TBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build a space-partitioning index from all of its temporal boxes at once"]
+    pub fn sptree_load_tbox(
+        sptree: *mut SPTree,
+        boxes: *const TBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search a space-partitioning index with a temporal box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn sptree_search_tbox(
+        sptree: *const SPTree,
+        op: IndexSearchOp,
+        query: *const TBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of a space-partitioning index from a temporal box"]
+    pub fn sptree_nn_cursor_open_tbox(sptree: *const SPTree, query: *const TBox)
+    -> *mut SPNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a spatiotemporal box into a space-partitioning index"]
+    pub fn sptree_insert_stbox(sptree: *mut SPTree, bbox: *const STBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build a space-partitioning index from all of its spatiotemporal boxes at once"]
+    pub fn sptree_load_stbox(
+        sptree: *mut SPTree,
+        boxes: *const STBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search a space-partitioning index with a spatiotemporal box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn sptree_search_stbox(
+        sptree: *const SPTree,
+        op: IndexSearchOp,
+        query: *const STBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of a space-partitioning index from a spatiotemporal box"]
+    pub fn sptree_nn_cursor_open_stbox(
+        sptree: *const SPTree,
+        query: *const STBox,
+    ) -> *mut SPNNCursor;
 }
 unsafe extern "C" {
     #[doc = " Initialize timezone cache"]
@@ -10569,6 +10676,7 @@ unsafe extern "C" {
         extent: int32,
         buffer: int32,
         clip_geom: bool,
+        syncdist: bool,
         timesarr: *mut *mut int64,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut GSERIALIZED;
@@ -14864,6 +14972,57 @@ pub struct pj_ctx {
     _unused: [u8; 0],
 }
 pub type PJ_CONTEXT = pj_ctx;
+unsafe extern "C" {
+    #[doc = " Allocate memory"]
+    pub fn meos_alloc(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Allocate memory and set it to 0"]
+    pub fn meos_alloc0(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Allocate memory, or return NULL when there is none"]
+    pub fn meos_alloc_noexit(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Change the size of allocated memory, which may move"]
+    pub fn meos_realloc(
+        ptr: *mut ::std::os::raw::c_void,
+        size: usize,
+    ) -> *mut ::std::os::raw::c_void;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct MeosMemory {
+    _unused: [u8; 0],
+}
+pub type meos_memory_create_fn = ::std::option::Option<
+    unsafe extern "C" fn(name: *const ::std::os::raw::c_char) -> *mut MeosMemory,
+>;
+pub type meos_memory_aggregate_fn =
+    ::std::option::Option<unsafe extern "C" fn() -> *mut MeosMemory>;
+pub type meos_memory_switch_fn =
+    ::std::option::Option<unsafe extern "C" fn(memory: *mut MeosMemory) -> *mut MeosMemory>;
+unsafe extern "C" {
+    #[doc = " Global variables that keep the functions, NULL in the MEOS library"]
+    pub fn meos_initialize_memory(
+        create_fn: meos_memory_create_fn,
+        aggregate_fn: meos_memory_aggregate_fn,
+        switch_fn: meos_memory_switch_fn,
+    );
+}
+unsafe extern "C" {
+    #[doc = " Create a place for memory that lives as long as the session"]
+    pub fn meos_memory_create(name: *const ::std::os::raw::c_char) -> *mut MeosMemory;
+}
+unsafe extern "C" {
+    #[doc = " Return the place for the state of the aggregate function that runs"]
+    pub fn meos_memory_aggregate() -> *mut MeosMemory;
+}
+unsafe extern "C" {
+    #[doc = " Allocate the memory in another place from now on"]
+    pub fn meos_memory_switch(memory: *mut MeosMemory) -> *mut MeosMemory;
+}
 #[doc = " @brief Structure of an expandable array"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -15503,8 +15662,16 @@ unsafe extern "C" {
     pub fn ensure_bbox_temporal_compatible(bboxtype: MeosType, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return true if two indexes hold the same bounding box type, report an error otherwise"]
+    #[doc = " Return true if an index holds boxes of a bounding box type, report an error otherwise"]
     pub fn ensure_same_index_bboxtype(bboxtype1: MeosType, bboxtype2: MeosType) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if every span of an array is of the span type of an index, report an error otherwise"]
+    pub fn ensure_index_spans_type(
+        bboxtype: MeosType,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an operation pairs the entries of two indexes, report an error otherwise"]
@@ -15594,6 +15761,65 @@ unsafe extern "C" {
         query: *const ::std::os::raw::c_void,
         result: *mut MeosArray,
     ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Insert a bounding box into the RTree index"]
+    pub fn rtree_insert(rtree: *mut RTree, bbox: *mut ::std::os::raw::c_void, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an RTree from all of its entries at once"]
+    pub fn rtree_load(
+        rtree: *mut RTree,
+        boxes: *const ::std::os::raw::c_void,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an RTree with a bounding box, collecting matching IDs into a MeosArray"]
+    pub fn rtree_search(
+        rtree: *const RTree,
+        op: IndexSearchOp,
+        query: *const ::std::os::raw::c_void,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour cursor that yields the ids stored in an RTree in order of increasing distance to a query bounding box"]
+    pub fn rtree_nn_cursor_open(
+        rtree: *const RTree,
+        query: *const ::std::os::raw::c_void,
+    ) -> *mut RTreeNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a bounding box into an in-memory space-partitioning index"]
+    pub fn sptree_insert(sptree: *mut SPTree, bbox: *mut ::std::os::raw::c_void, id: int64)
+    -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an in-memory space-partitioning index from all of its entries at once"]
+    pub fn sptree_load(
+        sptree: *mut SPTree,
+        boxes: *const ::std::os::raw::c_void,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an in-memory space-partitioning index with a bounding box, collecting matching ids into a MeosArray"]
+    pub fn sptree_search(
+        sptree: *const SPTree,
+        op: IndexSearchOp,
+        query: *const ::std::os::raw::c_void,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour cursor that yields the ids stored in an SPTree in order of increasing distance to a query bounding box"]
+    pub fn sptree_nn_cursor_open(
+        sptree: *const SPTree,
+        query: *const ::std::os::raw::c_void,
+    ) -> *mut SPNNCursor;
 }
 unsafe extern "C" {
     #[doc = " Decompose a temporal value into an array of tight per-segment bounding boxes whose element type matches the given bounding box type"]
@@ -18637,6 +18863,14 @@ unsafe extern "C" {
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return a temporal Boolean that states whether a temporal geometric point with linear interpolation is on the boundary of a 2D collection, read as the union of its members, or NULL where the point reaches the box of the collection and #geom_union_boundary_edges returns none"]
+    pub fn tpoint_linear_union_boundary(
+        temp: *const Temporal,
+        gs: *const GSERIALIZED,
+        flat: *const GSERIALIZED,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
     #[doc = " Return the temporal intersection/intersects of a temporal geometric point with linear interpolation and the geometry of a edge context"]
     pub fn tpoint_linear_inter_geom_ctx(
         temp: *const Temporal,
@@ -19267,6 +19501,14 @@ unsafe extern "C" {
     pub fn json_typeof(js: *const text) -> *mut text;
 }
 unsafe extern "C" {
+    #[doc = " Return true if the first JSON value is contained into the second one"]
+    pub fn contained_jsonb_jsonb(jb1: *const Jsonb, jb2: *const Jsonb) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the first JSON value contains the second one"]
+    pub fn contains_jsonb_jsonb(jb1: *const Jsonb, jb2: *const Jsonb) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return a JSONB array element given by an index"]
     pub fn jsonb_array_element(jb: *const Jsonb, element: ::std::os::raw::c_int) -> *mut Jsonb;
 }
@@ -19291,14 +19533,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Returns the length of a JSONB array"]
     pub fn jsonb_array_length(jb: *const Jsonb) -> ::std::os::raw::c_int;
-}
-unsafe extern "C" {
-    #[doc = " Return true if the first JSON value is contained into the second one"]
-    pub fn jsonb_contained(jb1: *const Jsonb, jb2: *const Jsonb) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if the first JSON value contains the second one"]
-    pub fn jsonb_contains(jb1: *const Jsonb, jb2: *const Jsonb) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return two arrays of keys and values of a JSONB value"]
@@ -21597,6 +21831,64 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Create an in-memory space-partitioning index for point cloud boxes"]
     pub fn sptree_create_tpcbox(kind: SPTreeKind) -> *mut SPTree;
+}
+unsafe extern "C" {
+    #[doc = " Insert a point cloud box into an R-tree index"]
+    pub fn rtree_insert_tpcbox(rtree: *mut RTree, bbox: *const TPCBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build an R-tree index from all of its point cloud boxes at once"]
+    pub fn rtree_load_tpcbox(
+        rtree: *mut RTree,
+        boxes: *const TPCBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search an R-tree index with a point cloud box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn rtree_search_tpcbox(
+        rtree: *const RTree,
+        op: IndexSearchOp,
+        query: *const TPCBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of an R-tree index from a point cloud box"]
+    pub fn rtree_nn_cursor_open_tpcbox(
+        rtree: *const RTree,
+        query: *const TPCBox,
+    ) -> *mut RTreeNNCursor;
+}
+unsafe extern "C" {
+    #[doc = " Insert a point cloud box into a space-partitioning index"]
+    pub fn sptree_insert_tpcbox(sptree: *mut SPTree, bbox: *const TPCBox, id: int64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Build a space-partitioning index from all of its point cloud boxes at once"]
+    pub fn sptree_load_tpcbox(
+        sptree: *mut SPTree,
+        boxes: *const TPCBox,
+        ids: *const int64,
+        count: ::std::os::raw::c_int,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Search a space-partitioning index with a point cloud box, collecting the identifiers of the matching boxes into a MeosArray"]
+    pub fn sptree_search_tpcbox(
+        sptree: *const SPTree,
+        op: IndexSearchOp,
+        query: *const TPCBox,
+        result: *mut MeosArray,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Open a nearest-neighbour scan of a space-partitioning index from a point cloud box"]
+    pub fn sptree_nn_cursor_open_tpcbox(
+        sptree: *const SPTree,
+        query: *const TPCBox,
+    ) -> *mut SPNNCursor;
 }
 unsafe extern "C" {
     #[doc = " Compare two pcpoints, first by their pcid as a number, then by the bytes stored after it"]
