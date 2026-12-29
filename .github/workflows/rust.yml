@@ -55,10 +55,17 @@ jobs:
       run: cargo build --verbose --no-default-features --features geos
 
     - name: Clippy
-      run: cargo clippy --no-default-features --features geos -- -D warnings
+      run: cargo clippy --all-targets --no-default-features --features geos -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --no-default-features --features geos
+
+    # The crate without the geos feature: the spatiotemporal types, the examples and the
+    # README examples are left out.
+    - name: Build, lint and test without the geos feature
+      run: |
+        cargo clippy --no-default-features -- -D warnings
+        cargo test --no-default-features
 
     - name: Download example data
       run: |
@@ -204,7 +211,7 @@ jobs:
       run: cargo build --verbose --features bundled
 
     - name: Clippy
-      run: cargo clippy --features bundled -- -D warnings
+      run: cargo clippy --all-targets --features bundled -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --features bundled
