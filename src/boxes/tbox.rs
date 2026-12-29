@@ -43,10 +43,10 @@ use crate::{
     WKBVariant,
 };
 
-use super::r#box::Box as MeosBox;
+use super::bounding_box::BoundingBox;
 use crate::generated::TBox;
 
-impl MeosBox for TBox {
+impl BoundingBox for TBox {
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
         crate::read_with(|| unsafe { meos_sys::tbox_from_wkb(wkb.as_ptr(), wkb.len()) })
             .map(Self::from_inner)
@@ -75,7 +75,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 5, 15, 12, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
@@ -95,7 +95,7 @@ impl MeosBox for TBox {
     /// ## Example
     /// ```
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::meos_initialize;
     /// use chrono::{Utc, TimeZone, TimeDelta};
     /// # meos_initialize();
@@ -134,7 +134,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_int(5);
     /// assert!(tbox.has_x());
     /// ```
@@ -152,7 +152,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
@@ -172,7 +172,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.14);
     /// assert_eq!(tbox.xmin(), Some(3.14));
     /// ```
@@ -198,7 +198,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.14);
     /// assert_eq!(tbox.xmax(), Some(3.14));
     /// ```
@@ -224,7 +224,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
@@ -252,7 +252,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
@@ -279,7 +279,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_int(5);
     /// assert_eq!(tbox.is_tmin_inclusive(), None); // No temporal dimension
     /// ```
@@ -305,7 +305,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
@@ -336,11 +336,11 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone, TimeDelta};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
-    /// let expanded_tbox = Box::expand_time(&tbox, TimeDelta::days(1));
+    /// let expanded_tbox = BoundingBox::expand_time(&tbox, TimeDelta::days(1));
     ///
     /// assert!(expanded_tbox.tmin().unwrap() < datetime);
     /// assert!(expanded_tbox.tmax().unwrap() > datetime);
@@ -368,7 +368,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.141592);
     /// let rounded_tbox = tbox.round(2);
     /// assert_eq!(rounded_tbox.xmin(), Some(3.14));
@@ -392,7 +392,7 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox1 = TBox::from_float(1.0);
     /// let tbox2 = TBox::from_float(5.0);
     /// let distance = tbox1.nearest_approach_distance(&tbox2);
@@ -416,14 +416,14 @@ impl MeosBox for TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::TsTzSpan;
     /// use chrono::{Utc, TimeZone, TimeDelta};
     /// let datetime1 = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let datetime2 = Utc.with_ymd_and_hms(2020, 2, 1, 0, 0, 0).unwrap();
     /// let tspan: TsTzSpan = (datetime1..datetime2).into();
     /// let tbox = TBox::from_temporal_span(tspan);
-    /// let shifted_scaled_tbox = Box::shift_scale_time(&tbox, Some(TimeDelta::days(1)), Some(TimeDelta::days(2)));
+    /// let shifted_scaled_tbox = BoundingBox::shift_scale_time(&tbox, Some(TimeDelta::days(1)), Some(TimeDelta::days(2)));
     ///
     /// assert_eq!(shifted_scaled_tbox.tmin().unwrap(), datetime1 + TimeDelta::days(1));
     /// assert_eq!(shifted_scaled_tbox.tmax().unwrap(), Utc.with_ymd_and_hms(2020, 1, 4, 0, 0, 0).unwrap());
@@ -490,7 +490,7 @@ impl TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::Span;
     /// # use meos::FloatSpan;
     ///
@@ -520,7 +520,7 @@ impl TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::IntSpan;
     ///
     /// let tbox = TBox::from_int(5);
@@ -541,7 +541,7 @@ impl TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::FloatSpan;
     ///
     /// let tbox = TBox::from_float(5.0);
@@ -589,7 +589,7 @@ impl TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.14);
     /// assert_eq!(tbox.xmax_is_inclusive(), Some(true)); // Assuming inclusivity is true by default
     /// ```
@@ -619,7 +619,7 @@ impl TBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.0);
     /// let expanded_tbox = tbox.expand_value(2.0);
     /// assert_eq!(expanded_tbox.xmin(), Some(1.0));
@@ -641,7 +641,7 @@ impl TBox {
     /// ## Example
     /// ```
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use std::str::FromStr;
     /// # use meos::meos_initialize;
     /// # meos_initialize();
@@ -689,7 +689,7 @@ impl std::str::FromStr for TBox {
     /// ## Example
     /// ```
     /// # use meos::TBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// # use meos::Span;
     /// # use meos::IntSpan;
     /// # use meos::TsTzSpan;

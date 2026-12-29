@@ -31,7 +31,6 @@ use crate::{
     collections::{base::{Collection, Span, impl_collection}},
     errors::ParseError,
     utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp},
-    BoundingBox,
 };
 use crate::generated::TsTzSpan;
 
@@ -284,8 +283,6 @@ impl Span for TsTzSpan {
         }
     }
 }
-
-impl BoundingBox for TsTzSpan {}
 
 impl std::str::FromStr for TsTzSpan {
     type Err = ParseError;

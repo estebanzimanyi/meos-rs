@@ -1911,8 +1911,9 @@ pub(super) use impl_tgeo_type;
 mod tests {
     use super::TGeoTrait;
     use crate::{
-        meos_initialize, meos_initialize_timezone, Box as _, Collection, TBool, TFloat, TGeogPoint,
-        TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry, Temporal,
+        meos_initialize, meos_initialize_timezone, BoundingBox as _, Collection, TBool, TFloat,
+        TGeogPoint, TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry,
+        Temporal,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
     use geos::{Geom, Geometry};
@@ -2055,8 +2056,8 @@ mod tests {
             .parse()
             .unwrap();
         let boxes = tpoint.stboxes();
-        let xmins: Vec<_> = boxes.iter().map(|b| b.xmin()).collect();
-        assert_eq!(xmins, [Some(0.0), Some(2.0)]);
+        assert_eq!(boxes.len(), 2);
+        assert_eq!([boxes[0].xmin(), boxes[1].xmin()], [Some(0.0), Some(2.0)]);
         let copy = boxes[1].clone();
         drop(boxes);
         assert_eq!(copy.xmin(), Some(2.0));

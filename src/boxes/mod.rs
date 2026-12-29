@@ -23,9 +23,9 @@
  *
  *****************************************************************************/
 
-mod r#box;
+mod bounding_box;
 mod stbox;
 mod tbox;
 
-pub use r#box::Box;
+pub use bounding_box::BoundingBox;
 pub use crate::generated::{STBox, TBox};

@@ -30,7 +30,7 @@ use crate::{
     ParseError, WKBVariant,
 };
 
-pub trait Box: Collection {
+pub trait BoundingBox: Collection {
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError>;
     fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError>;
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self;

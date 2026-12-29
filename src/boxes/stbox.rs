@@ -42,10 +42,10 @@ use crate::{
     WKBVariant,
 };
 
-use super::r#box::Box as MeosBox;
+use super::bounding_box::BoundingBox;
 use crate::generated::STBox;
 
-impl MeosBox for STBox {
+impl BoundingBox for STBox {
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
         crate::read_with(|| unsafe { meos_sys::stbox_from_wkb(wkb.as_ptr(), wkb.len()) })
             .map(Self::from_inner)
@@ -73,7 +73,7 @@ impl MeosBox for STBox {
     /// # use meos::meos_initialize;
     /// # meos_initialize();
     /// # use meos::STBox;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 5, 15, 12, 0, 0).unwrap();
     /// let stbox = STBox::from_time(datetime);
@@ -329,7 +329,7 @@ impl std::str::FromStr for STBox {
     /// # use meos::STBox;
     /// # use meos::Span;
     /// # use meos::TsTzSpan;
-    /// use meos::Box;
+    /// use meos::BoundingBox;
     /// use std::str::FromStr;
     /// # use meos::meos_initialize;
     /// # meos_initialize();

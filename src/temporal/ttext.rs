@@ -716,7 +716,7 @@ mod tests {
         let expected: TText = "\"a\"@2001-01-01".parse().unwrap();
         assert_eq!(TText::from(instant.clone()), expected);
         let joined: TText = "\"ab\"@2001-01-01".parse().unwrap();
-        assert_eq!(TText::from(instant.t_concat("b")), joined);
+        assert_eq!(instant.t_concat("b"), joined);
         let span: TsTzSpan = "[2001-01-01, 2001-01-02]".parse().unwrap();
         let sequence = TTextSequence::from_value_and_tstz_span::<chrono::Utc>("a", &span);
         assert_eq!(sequence.start_value(), "a");

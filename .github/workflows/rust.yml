@@ -55,10 +55,17 @@ jobs:
       run: cargo build --verbose --no-default-features --features geos
 
     - name: Clippy
-      run: cargo clippy --no-default-features --features geos -- -D warnings
+      run: cargo clippy --all-targets --no-default-features --features geos -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --no-default-features --features geos
+
+    # The crate without the geos feature: the spatiotemporal types, the examples and the
+    # README examples are left out.
+    - name: Build, lint and test without the geos feature
+      run: |
+        cargo clippy --no-default-features -- -D warnings
+        cargo test --no-default-features
 
     - name: Download example data
       run: |
@@ -153,15 +160,20 @@ jobs:
 
     # The pinned bindgen over the installed headers, keeping the catalog's names, must write
     # the committed FFI: a MEOS change the FFI has not taken surfaces here.
+    # Where tools/refresh.conf's CATALOG_DEST stages it, which regenerate.sh and
+    # check_drift.py read
+    - name: Stage the catalog
+      run: cp "${{ steps.provision.outputs.catalog-path }}" sys/meos-idl.json
+
     - name: Regenerate the FFI with bindgen
-      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
+      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}"
 
     - name: Assert the committed FFI is bindgen's output
       run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt sys/src/no_answer.rs sys/src/errors.rs
 
     # Every bound function is a catalog function of the same arity.
     - name: Check the FFI against the catalog
-      run: python3 sys/check_drift.py "${{ steps.provision.outputs.catalog-path }}" sys/prebuilt-bindings/meos.rs
+      run: python3 sys/check_drift.py
 
     # Each rule of the generator, over a catalog entry of its kind.
     - name: Test the rules of the object layer's generator
@@ -214,7 +226,7 @@ jobs:
       run: cargo build --verbose --features bundled
 
     - name: Clippy
-      run: cargo clippy --features bundled -- -D warnings
+      run: cargo clippy --all-targets --features bundled -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --features bundled

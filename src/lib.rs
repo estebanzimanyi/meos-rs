@@ -25,7 +25,8 @@
  *****************************************************************************/
 
 #![crate_type = "lib"]
-#![cfg_attr(doc, doc = include_str!("../README.md"))]
+// The examples of the README read temporal points, which come with the geos feature.
+#![cfg_attr(all(doc, feature = "geos"), doc = include_str!("../README.md"))]
 #![doc(html_logo_url = "https://libmeos.org/brand.svg")]
 #![allow(refining_impl_trait)]
 #![allow(clippy::non_canonical_partial_ord_impl)]
@@ -48,7 +49,6 @@ use std::{
 };
 
 use bitmask_enum::bitmask;
-use boxes::Box as MeosBox;
 pub use meos_sys as sys;
 
 thread_local! {
@@ -113,7 +113,7 @@ macro_rules! meos_call {
 mod call;
 
 mod boxes;
-pub use boxes::{Box, STBox, TBox};
+pub use boxes::{BoundingBox, STBox, TBox};
 
 mod cells;
 pub use cells::{H3Index, Quadbin, S2Cell};
@@ -135,6 +135,10 @@ pub use generated::{
     TsTzSet,
 };
 
+// The version pair of this binding and of the MEOS it links, which build.rs writes from the
+// binding's name (#binding_version)
+include!(concat!(env!("OUT_DIR"), "/version.rs"));
+
 mod temporal;
 pub use temporal::*;
 
@@ -148,10 +152,6 @@ extern "C" fn finalize() {
         meos_call!(meos_sys::meos_finalize());
     }
 }
-
-pub trait BoundingBox: Collection {}
-
-impl<T> BoundingBox for T where T: MeosBox {}
 
 /// The MEOS error handler: it records the code and message of an error for
 /// `check_meos_error` and returns, so the MEOS function returns its sentinel to the
@@ -390,6 +390,24 @@ pub(crate) use impl_from_str;
 
 #[cfg(test)]
 #[serial_test::serial]
+mod version_tests {
+    use super::*;
+
+    #[test]
+    fn the_version_of_meos_rs_names_the_binding_and_its_crate_version() {
+        assert_eq!(meos_rs_version(), format!("meos-rs {}", env!("CARGO_PKG_VERSION")));
+    }
+
+    #[test]
+    fn the_full_version_of_meos_rs_names_the_meos_it_links() {
+        meos_initialize();
+        assert!(meos_version().starts_with("MEOS "), "meos_version answered {}", meos_version());
+        assert_eq!(meos_rs_full_version(), format!("{}, {}", meos_rs_version(), meos_full_version()));
+    }
+}
+
+#[cfg(test)]
+#[serial_test::serial]
 mod error_tests {
     use std::str::FromStr;
 
@@ -459,7 +477,7 @@ mod width_tests {
 #[cfg(test)]
 #[serial_test::serial]
 mod display_tests {
-    use crate::{meos_initialize_timezone, FloatSpan, TFloat, TGeomPoint};
+    use crate::{meos_initialize_timezone, FloatSpan, TFloat};
 
     #[test]
     fn a_value_displays_as_the_text_it_reads_from() {
@@ -472,6 +490,13 @@ mod display_tests {
         assert_eq!(tfloat.to_string().parse::<TFloat>().unwrap(), tfloat);
         let span: FloatSpan = "[1.123456789, 2]".parse().unwrap();
         assert_eq!(span.to_string(), "[1.123456789, 2]");
+    }
+
+    #[cfg(feature = "geos")]
+    #[test]
+    fn a_temporal_point_displays_as_the_text_it_reads_from() {
+        use crate::TGeomPoint;
+        meos_initialize_timezone("UTC");
         let tpoint: TGeomPoint = "SRID=4326;[Point(1 1)@2001-01-01, Point(2 2)@2001-01-02]"
             .parse()
             .unwrap();
@@ -493,7 +518,7 @@ mod display_tests {
 #[serial_test::serial]
 mod wkb_tests {
     use crate::{
-        meos_initialize, meos_initialize_timezone, Box as _, FloatSpan, FloatSpanSet, MeosEnum,
+        meos_initialize, meos_initialize_timezone, BoundingBox as _, FloatSpan, FloatSpanSet, MeosEnum,
         STBox, TBox, TFloat, WKBVariant,
     };
 

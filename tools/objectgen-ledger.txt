@@ -3414,6 +3414,7 @@ TGeogPoint.linear_inter_geom tpoint_linear_inter_geom	ooExclude: the model leave
 TGeogPoint.linear_inter_geom_ctx tpoint_linear_inter_geom_ctx	ooExclude: the model leaves it out
 TGeogPoint.linear_restrict_geom tpoint_linear_restrict_geom	ooExclude: the model leaves it out
 TGeogPoint.linear_trajectory tpointseq_linear_trajectory	ooExclude: the model leaves it out
+TGeogPoint.linear_union_boundary tpoint_linear_union_boundary	ooExclude: the model leaves it out
 TGeogPoint.lower_inc temporal_lower_inc	generated
 TGeogPoint.lt temporal_lt	the crate implements PartialOrd
 TGeogPoint.make tgeoinst_make	argument gs names no class
@@ -4673,6 +4674,7 @@ TGeomPoint.linear_inter_geom tpoint_linear_inter_geom	ooExclude: the model leave
 TGeomPoint.linear_inter_geom_ctx tpoint_linear_inter_geom_ctx	ooExclude: the model leaves it out
 TGeomPoint.linear_restrict_geom tpoint_linear_restrict_geom	ooExclude: the model leaves it out
 TGeomPoint.linear_trajectory tpointseq_linear_trajectory	ooExclude: the model leaves it out
+TGeomPoint.linear_union_boundary tpoint_linear_union_boundary	ooExclude: the model leaves it out
 TGeomPoint.lower_inc temporal_lower_inc	generated
 TGeomPoint.lt temporal_lt	the crate implements PartialOrd
 TGeomPoint.make tgeoinst_make	argument gs names no class
