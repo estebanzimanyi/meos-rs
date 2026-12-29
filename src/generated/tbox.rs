@@ -159,7 +159,7 @@ impl TBox {
 
     /// Return a tile in the time grid of a temporal box.
     #[doc(alias = "tbox_get_time_tile")]
-    fn get_time_tile(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>) -> TBox = tbox_get_time_tile(t, duration, torigin);
+    fn get_time_tile(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TBox = tbox_get_time_tile(t, duration, torigin, zone);
 
     /// Return a tile in the value grid of a temporal box.
     #[doc(alias = "tbox_get_value_tile")]
@@ -167,7 +167,7 @@ impl TBox {
 
     /// Return a tile in the value and time grid of a temporal box.
     #[doc(alias = "tbox_get_value_time_tile")]
-    fn get_value_time_tile(value: impl Into<f64>, t: DateTime<Utc>, vsize: impl Into<f64>, duration: TimeDelta, vorigin: impl Into<f64>, torigin: DateTime<Utc>) -> TBox = tbox_get_value_time_tile(Into::<f64>::into(value), t, Into::<f64>::into(vsize), duration, Into::<f64>::into(vorigin), torigin);
+    fn get_value_time_tile(value: impl Into<f64>, t: DateTime<Utc>, vsize: impl Into<f64>, duration: TimeDelta, vorigin: impl Into<f64>, torigin: DateTime<Utc>, zone: &str) -> TBox = tbox_get_value_time_tile(Into::<f64>::into(value), t, Into::<f64>::into(vsize), duration, Into::<f64>::into(vorigin), torigin, zone);
 
     /// Return true if a temporal box has time dimension.
     #[doc(alias = "tbox_hast")]
@@ -279,19 +279,19 @@ impl TBox {
 
     /// Return the time tiles of a temporal box.
     #[doc(alias = "tbox_time_tiles")]
-    fn time_tiles(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn time_tiles(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the time tiles of a temporal big integer box.
     #[doc(alias = "tbigintbox_time_tiles")]
-    fn time_tiles_bigint(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tbigintbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn time_tiles_bigint(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tbigintbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the time tiles of a temporal float box.
     #[doc(alias = "tfloatbox_time_tiles")]
-    fn time_tiles_float(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tfloatbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn time_tiles_float(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tfloatbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the time tiles of a temporal integer box.
     #[doc(alias = "tintbox_time_tiles")]
-    fn time_tiles_int(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tintbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn time_tiles_int(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tintbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Convert a temporal box into a big integer span.
     #[doc(alias = "tbox_to_bigintspan")]
@@ -327,15 +327,15 @@ impl TBox {
 
     /// Return the tiles of a temporal big integer box.
     #[doc(alias = "tbigintbox_value_time_tiles")]
-    fn value_time_tiles_bigint(&self, vsize: impl Into<i64>, duration: TimeDelta, vorigin: impl Into<i64>, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tbigintbox_value_time_tiles(self.inner(), Into::<i64>::into(vsize), duration, Into::<i64>::into(vorigin), torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn value_time_tiles_bigint(&self, vsize: impl Into<i64>, duration: TimeDelta, vorigin: impl Into<i64>, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tbigintbox_value_time_tiles(self.inner(), Into::<i64>::into(vsize), duration, Into::<i64>::into(vorigin), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the tiles of a temporal float box.
     #[doc(alias = "tfloatbox_value_time_tiles")]
-    fn value_time_tiles_float(&self, vsize: impl Into<f64>, duration: TimeDelta, vorigin: impl Into<f64>, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tfloatbox_value_time_tiles(self.inner(), Into::<f64>::into(vsize), duration, Into::<f64>::into(vorigin), torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn value_time_tiles_float(&self, vsize: impl Into<f64>, duration: TimeDelta, vorigin: impl Into<f64>, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tfloatbox_value_time_tiles(self.inner(), Into::<f64>::into(vsize), duration, Into::<f64>::into(vorigin), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the tiles of a temporal integer box.
     #[doc(alias = "tintbox_value_time_tiles")]
-    fn value_time_tiles_int(&self, vsize: impl Into<i32>, duration: TimeDelta, vorigin: impl Into<i32>, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tintbox_value_time_tiles(self.inner(), Into::<i32>::into(vsize), duration, Into::<i32>::into(vorigin), torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn value_time_tiles_int(&self, vsize: impl Into<i32>, duration: TimeDelta, vorigin: impl Into<i32>, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tintbox_value_time_tiles(self.inner(), Into::<i32>::into(vsize), duration, Into::<i32>::into(vorigin), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return in the last argument the maximum X value of a temporal box as a double.
     #[doc(alias = "tbox_xmax")]

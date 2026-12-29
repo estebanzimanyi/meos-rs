@@ -31,7 +31,7 @@ use crate::{
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     factory, factory_or_none,
-    utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp, Owned},
+    utils::{create_interval, from_meos_timestamp, from_owned_interval, to_ctext, to_meos_timestamp, Owned},
     MeosEnum,
 };
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -388,6 +388,7 @@ pub trait Temporal: Collection + Hash {
                 ptr::addr_of!(interval),
                 to_meos_timestamp(&start),
                 interpolation as u32,
+                to_ctext("UTC").as_ptr(),
             ))
         })
     }
@@ -405,6 +406,7 @@ pub trait Temporal: Collection + Hash {
                 self.inner(),
                 ptr::addr_of!(interval),
                 to_meos_timestamp(&start),
+                to_ctext("UTC").as_ptr(),
             ))
         })
     }
@@ -851,7 +853,8 @@ pub trait Temporal: Collection + Hash {
     }
 
     // ------------------------- Split Operations ------------------------------
-    /// Splits the temporal object into multiple pieces based on the given duration.
+    /// Splits the temporal object into multiple pieces based on the given duration, whose bins
+    /// are those of UTC.
     ///
     /// ## Arguments
     /// * `duration` - Duration of each temporal tile.
@@ -872,6 +875,7 @@ pub trait Temporal: Collection + Hash {
                 ptr::addr_of!(duration),
                 start,
                 true,
+                to_ctext("UTC").as_ptr(),
                 ptr::addr_of_mut!(bins),
                 ptr::addr_of_mut!(count),
             ))

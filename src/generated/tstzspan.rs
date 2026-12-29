@@ -83,7 +83,7 @@ impl TsTzSpan {
 
     /// Return the bins of a timestamptz span.
     #[doc(alias = "tstzspan_bins")]
-    fn bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TsTzSpan> = tstzspan_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TsTzSpan> = tstzspan_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the duration of a timestamptz span as an interval.
     #[doc(alias = "tstzspan_duration")]
@@ -111,7 +111,7 @@ impl TsTzSpan {
 
     /// Return the bin that contains a timestamptz.
     #[doc(alias = "tstzspan_get_bin")]
-    fn get_bin(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan = tstzspan_get_bin(t, duration, torigin);
+    fn get_bin(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TsTzSpan = tstzspan_get_bin(t, duration, torigin, zone);
 
     /// Return the 64-bit hash of a span using a seed.
     #[doc(alias = "span_hash_extended")]
@@ -163,7 +163,7 @@ impl TsTzSpan {
 
     /// Return a timestamptz span with the precision set to a time bin.
     #[doc(alias = "tstzspan_tprecision")]
-    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan = tstzspan_tprecision(self.inner(), duration, torigin);
+    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TsTzSpan = tstzspan_tprecision(self.inner(), duration, torigin, zone);
 
     /// Return the upper bound of a timestamptz span.
     #[doc(alias = "tstzspan_upper")]

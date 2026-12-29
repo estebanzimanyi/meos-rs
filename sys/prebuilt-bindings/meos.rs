@@ -784,6 +784,11 @@ const _: () = {
 };
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct SpanStats {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct ReachabilityState {
     _unused: [u8; 0],
 }
@@ -2351,6 +2356,7 @@ unsafe extern "C" {
         t: TimestampTz,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> TimestampTz;
 }
 unsafe extern "C" {
@@ -2375,6 +2381,7 @@ unsafe extern "C" {
         s: *const Set,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut Set;
 }
 unsafe extern "C" {
@@ -2399,6 +2406,7 @@ unsafe extern "C" {
         s: *const Span,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut Span;
 }
 unsafe extern "C" {
@@ -2423,6 +2431,7 @@ unsafe extern "C" {
         ss: *const SpanSet,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut SpanSet;
 }
 unsafe extern "C" {
@@ -4274,6 +4283,40 @@ unsafe extern "C" {
     pub fn timestamptz_union_transfn(state: *mut Set, t: TimestampTz) -> *mut Set;
 }
 unsafe extern "C" {
+    #[doc = " Return a copy of the histogram of the bounds of the statistics of spans"]
+    pub fn span_stats_bounds(
+        stats: *const SpanStats,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return the statistics of spans written by #span_stats_serialize"]
+    pub fn span_stats_deserialize(bytes: *const uint8, size: usize) -> *mut SpanStats;
+}
+unsafe extern "C" {
+    #[doc = " Free the statistics of an array of spans"]
+    pub fn span_stats_free(stats: *mut SpanStats);
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of the histogram of the lengths of the statistics of spans"]
+    pub fn span_stats_lengths(
+        stats: *const SpanStats,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut f64;
+}
+unsafe extern "C" {
+    #[doc = " Statistics of spans from which the selectivity of their operators is estimated"]
+    pub fn span_stats_make(
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        nbins: ::std::os::raw::c_int,
+    ) -> *mut SpanStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the bytes of the statistics of spans, read back by #span_stats_deserialize"]
+    pub fn span_stats_serialize(stats: *const SpanStats, size_out: *mut usize) -> *mut uint8;
+}
+unsafe extern "C" {
     #[doc = " Return the initial value of the bin that contains an integer"]
     pub fn bigint_get_bin(value: int64, vsize: int64, vorigin: int64) -> int64;
 }
@@ -4391,6 +4434,7 @@ unsafe extern "C" {
         t: TimestampTz,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> TimestampTz;
 }
 unsafe extern "C" {
@@ -4400,6 +4444,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
 }
@@ -4409,6 +4454,7 @@ unsafe extern "C" {
         t: TimestampTz,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut Span;
 }
 unsafe extern "C" {
@@ -4418,6 +4464,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
 }
@@ -8055,6 +8102,7 @@ unsafe extern "C" {
         temp: *const Temporal,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -8064,6 +8112,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         interp: interpType,
+        zone: *const text,
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -8202,6 +8251,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
 }
@@ -8212,6 +8262,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
@@ -8223,6 +8274,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8266,6 +8318,7 @@ unsafe extern "C" {
         vorigin: int64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8278,6 +8331,7 @@ unsafe extern "C" {
         vorigin: int64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         value_bins: *mut *mut int64,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
@@ -8290,6 +8344,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8312,6 +8367,7 @@ unsafe extern "C" {
         vorigin: int64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8321,6 +8377,7 @@ unsafe extern "C" {
         t: TimestampTz,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut TBox;
 }
 unsafe extern "C" {
@@ -8336,6 +8393,7 @@ unsafe extern "C" {
         duration: *const Interval,
         vorigin: f64,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut TBox;
 }
 unsafe extern "C" {
@@ -8345,6 +8403,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8355,6 +8414,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8398,6 +8458,7 @@ unsafe extern "C" {
         vorigin: f64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8410,6 +8471,7 @@ unsafe extern "C" {
         vorigin: f64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         value_bins: *mut *mut f64,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
@@ -8422,6 +8484,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8444,6 +8507,7 @@ unsafe extern "C" {
         vorigin: f64,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8454,6 +8518,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8497,6 +8562,7 @@ unsafe extern "C" {
         vorigin: int32,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8509,6 +8575,7 @@ unsafe extern "C" {
         vorigin: int32,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         value_bins: *mut *mut int32,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
@@ -8521,6 +8588,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -8543,6 +8611,7 @@ unsafe extern "C" {
         vorigin: ::std::os::raw::c_int,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -11153,6 +11222,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -11168,6 +11238,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -12160,6 +12231,7 @@ unsafe extern "C" {
         duration: *const Interval,
         sorigin: *const GSERIALIZED,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut STBox;
 }
 unsafe extern "C" {
@@ -12168,6 +12240,7 @@ unsafe extern "C" {
         t: TimestampTz,
         duration: *const Interval,
         torigin: TimestampTz,
+        zone: *const text,
     ) -> *mut STBox;
 }
 unsafe extern "C" {
@@ -12193,6 +12266,7 @@ unsafe extern "C" {
         sorigin: *const GSERIALIZED,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -12203,6 +12277,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -12232,6 +12307,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        zone: *const text,
         space_bins: *mut *mut *mut GSERIALIZED,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
@@ -18075,6 +18151,7 @@ unsafe extern "C" {
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
 }
@@ -18097,6 +18174,7 @@ unsafe extern "C" {
         vorigin: Datum,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -18122,6 +18200,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         basetype: MeosType,
         spantype: MeosType,
+        zone: *const text,
     ) -> *mut TBox;
 }
 unsafe extern "C" {
@@ -18133,6 +18212,7 @@ unsafe extern "C" {
         vorigin: Datum,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
@@ -18145,6 +18225,7 @@ unsafe extern "C" {
         vorigin: Datum,
         torigin: TimestampTz,
         border_inc: bool,
+        zone: *const text,
         value_bins: *mut *mut Datum,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
@@ -18849,10 +18930,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Free an edge context built by #geo_edge_ctx_make"]
     pub fn geo_edge_ctx_free(ctx: *mut ::std::os::raw::c_void);
-}
-unsafe extern "C" {
-    #[doc = " Return true if the first 2D geometry covers the second, computed natively"]
-    pub fn geo_covers2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal intersection/intersects of a temporal geometric point with linear interpolation and a 2D geometry"]
@@ -26965,6 +27042,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -26980,6 +27058,7 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        zone: *const text,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -28123,8 +28202,8 @@ unsafe extern "C" {
     pub fn add_date_int(date: DateADT, days: int32) -> DateADT;
 }
 unsafe extern "C" {
-    #[doc = " Add an interval to a date, giving a new date"]
-    pub fn add_date_interval(date: DateADT, interv: *mut Interval) -> DateADT;
+    #[doc = " Add an interval to a date, giving a timestamp"]
+    pub fn add_date_interval(date: DateADT, interv: *mut Interval) -> Timestamp;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether a date is less than, equal to, or greater than a timestamp"]
@@ -28299,8 +28378,8 @@ unsafe extern "C" {
     pub fn minus_date_int(date: DateADT, days: int32) -> DateADT;
 }
 unsafe extern "C" {
-    #[doc = " Subtract an interval from a date, giving a new date"]
-    pub fn minus_date_interval(date: DateADT, span: *mut Interval) -> DateADT;
+    #[doc = " Subtract an interval from a date, giving a timestamp"]
+    pub fn minus_date_interval(date: DateADT, span: *mut Interval) -> Timestamp;
 }
 unsafe extern "C" {
     #[doc = " Return true if two dates are not equal"]

@@ -211,7 +211,7 @@ impl TsTzSet {
 
     /// Return a timestamptz set with the precision set to a time bin.
     #[doc(alias = "tstzset_tprecision")]
-    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSet = tstzset_tprecision(self.inner(), duration, torigin);
+    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TsTzSet = tstzset_tprecision(self.inner(), duration, torigin, zone);
 
     /// Return in the last argument the n-th value of a timestamptz set.
     #[doc(alias = "tstzset_value_n")]

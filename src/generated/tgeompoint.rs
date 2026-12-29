@@ -409,7 +409,7 @@ fn space_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl 
 /// Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid.
 #[doc(alias = "tgeo_space_time_boxes")]
 #[allow(clippy::too_many_arguments)]
-fn space_time_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &geos::Geometry, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>) -> Vec<STBox> = tgeo_space_time_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, crate::call::Geometry(sorigin), torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn space_time_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &geos::Geometry, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_space_time_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, crate::call::Geometry(sorigin), torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return the space-time volume of a temporal geo that is not a point, the integral of its area over its time.
 #[doc(alias = "tgeo_space_time_volume")]
@@ -463,7 +463,7 @@ fn temporal_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeomPoint>, dist
 
 /// Return the spatiotemporal boxes of a temporal geo split with respect to a time grid.
 #[doc(alias = "tgeo_time_boxes")]
-fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>) -> Vec<STBox> = tgeo_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return in last argument the n-th distinct timestamptz of a temporal value.
 #[doc(alias = "temporal_timestamptz_n")]
@@ -491,7 +491,7 @@ fn to_tstzspan(&self) -> TsTzSpan = temporal_to_tstzspan(self.inner());
 
 /// Return a temporal value with the precision set to time bins.
 #[doc(alias = "temporal_tprecision")]
-fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TGeomPoint = temporal_tprecision(self.inner(), duration, torigin);
+fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TGeomPoint = temporal_tprecision(self.inner(), duration, torigin, zone);
 
 /// Return a spatiotemporal value transformed to another SRID using a pipeline.
 #[doc(alias = "tspatial_transform_pipeline")]
@@ -507,7 +507,7 @@ fn transscale(&self, deltax: impl Into<f64>, deltay: impl Into<f64>, xfactor: im
 
 /// Return a temporal value sampled according to time bins.
 #[doc(alias = "temporal_tsample")]
-fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str) -> Option<TGeomPoint> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)));
+fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str, zone: &str) -> Option<TGeomPoint> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)), zone);
 
 /// Return the time-weighed centroid of a temporal geometry point.
 #[doc(alias = "tpoint_twcentroid")]

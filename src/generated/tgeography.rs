@@ -373,7 +373,7 @@ fn temporal_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeography>, dist
 
 /// Return the spatiotemporal boxes of a temporal geo split with respect to a time grid.
 #[doc(alias = "tgeo_time_boxes")]
-fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>) -> Vec<STBox> = tgeo_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return in last argument the n-th distinct timestamptz of a temporal value.
 #[doc(alias = "temporal_timestamptz_n")]
@@ -397,7 +397,7 @@ fn to_tstzspan(&self) -> TsTzSpan = temporal_to_tstzspan(self.inner());
 
 /// Return a temporal value with the precision set to time bins.
 #[doc(alias = "temporal_tprecision")]
-fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TGeography = temporal_tprecision(self.inner(), duration, torigin);
+fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TGeography = temporal_tprecision(self.inner(), duration, torigin, zone);
 
 /// Return a spatiotemporal value transformed to another SRID using a pipeline.
 #[doc(alias = "tspatial_transform_pipeline")]
@@ -413,7 +413,7 @@ fn transscale(&self, deltax: impl Into<f64>, deltay: impl Into<f64>, xfactor: im
 
 /// Return a temporal value sampled according to time bins.
 #[doc(alias = "temporal_tsample")]
-fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str) -> Option<TGeography> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)));
+fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str, zone: &str) -> Option<TGeography> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)), zone);
 
 /// Return true if the end instant of a temporal value is inclusive.
 #[doc(alias = "temporal_upper_inc")]

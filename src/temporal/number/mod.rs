@@ -167,6 +167,20 @@ mod tests {
     }
 
     #[test]
+    fn time_bins_are_the_days_of_the_zone() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        // Midnight in Brussels is 22:00 UTC in summer, and 23:00 UTC from 27 October 2019 on,
+        // when the clock goes back an hour.
+        let tint: TInt = "[1@2019-10-26 12:00:00, 5@2019-10-28 12:00:00]".parse().unwrap();
+        let origin = Utc.with_ymd_and_hms(2019, 9, 30, 22, 0, 0).unwrap();
+        let bins = tint.time_bins(TimeDelta::days(1), origin, true, "Europe/Brussels");
+        let starts: Vec<String> =
+            bins.iter().map(|bin| bin.lower().format("%d %H").to_string()).collect();
+        assert_eq!(starts, ["25 22", "26 22", "27 23"]);
+    }
+
+    #[test]
     fn removing_all_of_a_temporal_number_leaves_none() {
         meos_initialize();
         meos_initialize_timezone("UTC");
@@ -385,11 +399,11 @@ mod tests {
         meos_initialize_timezone("UTC");
         let within_a_day: TFloat = "[1@2001-01-01 10:00, 2@2001-01-01 11:00]".parse().unwrap();
         let sampled =
-            within_a_day.tsample(TimeDelta::days(1), day(1), "linear");
+            within_a_day.tsample(TimeDelta::days(1), day(1), "linear", "UTC");
         assert_eq!(sampled, None);
         let sequence_set: TFloat = "{[1@2001-01-01, 3@2001-01-03]}".parse().unwrap();
         let sampled =
-            sequence_set.tsample(TimeDelta::days(1), day(1), "discrete");
+            sequence_set.tsample(TimeDelta::days(1), day(1), "discrete", "UTC");
         assert_eq!(
             format!("{sampled:?}"),
             "Some(Sequence({1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, \

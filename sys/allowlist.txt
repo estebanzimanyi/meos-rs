@@ -1396,7 +1396,6 @@ function geo_collect_garray
 function geo_contains
 function geo_copy
 function geo_covers
-function geo_covers2d
 function geo_disjoint
 function geo_distance
 function geo_dwithin
@@ -3500,6 +3499,12 @@ function span_same
 function span_set
 function span_sortkey
 function span_sortkey_intl
+function span_stats_bounds
+function span_stats_deserialize
+function span_stats_free
+function span_stats_lengths
+function span_stats_make
+function span_stats_serialize
 function span_tbox_type
 function span_to_spanset
 function span_to_tbox
@@ -5746,6 +5751,7 @@ type SkipListElem
 type SkipListType
 type Span
 type SpanSet
+type SpanStats
 type TBox
 type TInstant
 type TPCBox

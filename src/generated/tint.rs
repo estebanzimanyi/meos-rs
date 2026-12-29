@@ -315,11 +315,11 @@ fn tboxes(&self) -> Vec<TBox> = tnumber_tboxes(self.inner(), &raw mut count) [bl
 
 /// Return the time bins of a temporal value.
 #[doc(alias = "temporal_time_bins")]
-fn time_bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TsTzSpan> = temporal_time_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn time_bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TsTzSpan> = temporal_time_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return the temporal boxes of a temporal number split with respect to a time grid.
 #[doc(alias = "tint_time_boxes")]
-fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tint_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tint_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return in last argument the n-th distinct timestamptz of a temporal value.
 #[doc(alias = "temporal_timestamptz_n")]
@@ -343,7 +343,7 @@ fn to_tstzspan(&self) -> TsTzSpan = temporal_to_tstzspan(self.inner());
 
 /// Return a temporal value with the precision set to time bins.
 #[doc(alias = "temporal_tprecision")]
-fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TFloat = temporal_tprecision(self.inner(), duration, torigin);
+fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>, zone: &str) -> TFloat = temporal_tprecision(self.inner(), duration, torigin, zone);
 
 /// Return the trend of a temporal number.
 #[doc(alias = "tnumber_trend")]
@@ -351,7 +351,7 @@ fn trend(&self) -> Option<TInt> = tnumber_trend(self.inner());
 
 /// Return a temporal value sampled according to time bins.
 #[doc(alias = "temporal_tsample")]
-fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str) -> Option<TInt> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)));
+fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str, zone: &str) -> Option<TInt> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)), zone);
 
 /// Return the time-weighted average of a temporal number.
 #[doc(alias = "tnumber_twavg")]
@@ -375,7 +375,7 @@ fn value_n(&self, n: impl Into<i32>) -> Option<i32> = tint_value_n(self.inner(),
 
 /// Return the temporal boxes of a temporal number split with respect to a value and a time grid.
 #[doc(alias = "tint_value_time_boxes")]
-fn value_time_boxes(&self, vsize: impl Into<i32>, duration: TimeDelta, vorigin: impl Into<i32>, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TBox> = tint_value_time_boxes(self.inner(), Into::<i32>::into(vsize), duration, Into::<i32>::into(vorigin), torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn value_time_boxes(&self, vsize: impl Into<i32>, duration: TimeDelta, vorigin: impl Into<i32>, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TBox> = tint_value_time_boxes(self.inner(), Into::<i32>::into(vsize), duration, Into::<i32>::into(vorigin), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return the base values of a temporal value as a set.
 #[doc(alias = "temporal_valueset")]

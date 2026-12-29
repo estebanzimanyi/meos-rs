@@ -255,7 +255,7 @@ fn start_timestamptz(&self) -> DateTime<Utc> = temporal_start_timestamptz(self.i
 
 /// Return the time bins of a temporal value.
 #[doc(alias = "temporal_time_bins")]
-fn time_bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TsTzSpan> = temporal_time_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn time_bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<TsTzSpan> = temporal_time_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return in last argument the n-th distinct timestamptz of a temporal value.
 #[doc(alias = "temporal_timestamptz_n")]
@@ -267,7 +267,7 @@ fn to_tstzspan(&self) -> TsTzSpan = temporal_to_tstzspan(self.inner());
 
 /// Return a temporal value sampled according to time bins.
 #[doc(alias = "temporal_tsample")]
-fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str) -> Option<TText> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)));
+fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str, zone: &str) -> Option<TText> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)), zone);
 
 /// Return a temporal text transformed to uppercase.
 #[doc(alias = "ttext_upper")]
