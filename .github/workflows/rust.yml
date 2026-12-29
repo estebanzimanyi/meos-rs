@@ -67,17 +67,6 @@ jobs:
         cargo clippy --no-default-features -- -D warnings
         cargo test --no-default-features
 
-    - name: Download example data
-      run: |
-        mkdir -p data
-        curl -o data/ais_instants.csv https://raw.githubusercontent.com/MobilityDB/MobilityDB/master/meos/examples/data/ais_instants.csv
-
-    - name: Run examples
-      run: |
-        cargo run --example 01_hello_world --no-default-features --features geos
-        cargo run --example 02_ais_read --no-default-features --features geos
-        cargo run --example 03_ais_assemble --no-default-features --features geos
-
   memory:
     name: Memory (valgrind)
     runs-on: ubuntu-latest
@@ -111,23 +100,15 @@ jobs:
     - name: Add library to LDPATH
       run: echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib" >> $GITHUB_ENV
 
-    - name: Download example data
-      run: |
-        mkdir -p data
-        curl -o data/ais_instants.csv https://raw.githubusercontent.com/MobilityDB/MobilityDB/master/meos/examples/data/ais_instants.csv
-
-    # Cargo runs the test binary and each example through valgrind, which fails the step on a
+    # Cargo runs the test binary through valgrind, which fails the step on a
     # definite leak or an invalid access. .github/valgrind.supp names what MEOS keeps per thread.
-    - name: Run the unit tests and examples under valgrind
+    - name: Run the unit tests under valgrind
       env:
         CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: >-
           valgrind --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
           --suppressions=.github/valgrind.supp
       run: |
         cargo test --lib --no-default-features --features geos -- --test-threads=1
-        cargo run --example 01_hello_world --no-default-features --features geos
-        cargo run --example 02_ais_read --no-default-features --features geos
-        cargo run --example 03_ais_assemble --no-default-features --features geos
 
   ffi-drift:
     name: FFI matches bindgen over the headers and the catalog
@@ -230,14 +211,3 @@ jobs:
 
     - name: Run tests
       run: cargo test --verbose --features bundled
-
-    - name: Download example data
-      run: |
-        mkdir -p data
-        curl -o data/ais_instants.csv https://raw.githubusercontent.com/MobilityDB/MobilityDB/master/meos/examples/data/ais_instants.csv
-
-    - name: Run examples
-      run: |
-        cargo run --example 01_hello_world --features bundled
-        cargo run --example 02_ais_read --features bundled
-        cargo run --example 03_ais_assemble --features bundled

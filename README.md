@@ -80,7 +80,9 @@ The grid cells `H3Index`, `Quadbin` and `S2Cell` are values of their own, each h
 
 ## Usage example
 
-You can check more examples in the `examples/` directory.
+You can check more examples in the `examples/` directory, and in
+[meos-rs-examples](https://github.com/MobilityDB/meos-rs-examples) the Rust ports of the C programs of
+MobilityDB's `meos/examples`, each printing what its C program prints.
 
 ### Constructing trajectories from text:
 
@@ -229,7 +231,7 @@ and CI checks that the committed files and deprecations are the tool's output.
 A class or member missing from the generated classes is added to the catalog or to the generator,
 never written by hand beside them.
 
-All added features needs to be tested and this being a C wrapper, CI runs the unit tests and examples under valgrind
+All added features needs to be tested and this being a C wrapper, CI runs the unit tests under valgrind
 to check that no bugs / memory leaks are lurking.
 
 ## Acknowledgments
