@@ -96,22 +96,21 @@ let trajectory: TGeomPoint = "[POINT(1 1)@2000-01-01 08:00, POINT(2 2)@2000-01-0
 
 ```rust
     use chrono::{DateTime, TimeZone, Utc};
-    use geos::Geometry;
-    use meos::{meos_initialize, TGeomPointSequence};
+    use meos::{meos_initialize, Geometry, TGeomPointSequence};
 
     meos_initialize();
 
     let geometries_with_time: Vec<(Geometry, DateTime<Utc>)> = vec![
         (
-            Geometry::new_from_wkt("POINT(1 1)").unwrap(),
+            "POINT(1 1)".parse().unwrap(),
             Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap(),
         ),
         (
-            Geometry::new_from_wkt("POINT(3 2)").unwrap(),
+            "POINT(3 2)".parse().unwrap(),
             Utc.with_ymd_and_hms(2020, 1, 1, 0, 1, 0).unwrap(),
         ),
         (
-            Geometry::new_from_wkt("POINT(3 3)").unwrap(),
+            "POINT(3 3)".parse().unwrap(),
             Utc.with_ymd_and_hms(2020, 1, 1, 0, 2, 0).unwrap(),
         ),
     ];
@@ -141,18 +140,17 @@ let distance = tpoint1.nearest_approach_distance(&tpoint2).unwrap();
 println!("{distance}"); // Prints 0.5
 ```
 
-### Check if a trajectory ever goes through a point (using `geos`)
+### Check if a trajectory ever goes through a point
 
 ```rust
-use geos::Geometry;
-use meos::{meos_initialize, TGeomPoint, Temporal};
+use meos::{meos_initialize, Geometry, TGeomPoint, Temporal};
 
 meos_initialize();
 
 let trajectory: TGeomPoint = "[Point(0 0 0)@2001-01-01, Point(2 2 2)@2001-01-05)"
     .parse()
     .unwrap();
-let geom = Geometry::new_from_wkt("Point (1 1 1)").expect("Invalid geometry");
+let geom: Geometry = "Point (1 1 1)".parse().expect("Invalid geometry");
 
 println!(
     "Does go through `geom`: {}",
@@ -198,8 +196,11 @@ crate's, and the generator gives each of them the members the catalog assigns it
 family's ancestors (`TFloat` those of `TFloat`, `TNumber` and `Temporal`), and each struct the
 members of its subtype class (`TFloatInstant` those of `TFloatInst` and `TInstant`). A member
 answering a temporal value answers the family's enum, or its struct where MEOS answers an
-instant, a sequence or a sequence set (`start_sequence`, `sequences`); a geometry is a
-`geos::Geometry`, and the members taking or answering one come with the `geos` feature.
+instant, a sequence or a sequence set (`start_sequence`, `sequences`); the value
+of a planar type is a `Geometry` and that of a geodetic type a `Geography`, the values MEOS holds.
+Both are read with `parse` from WKT, EWKT, hex-encoded EWKB or GeoJSON, written in each of those
+forms, and exchanged with another geometry library as WKB (`Geometry::from_ewkb`, `as_ewkb`); the
+crate depends on none.
 
 A name a trait of the crate gives a temporal type stays the trait's, so a call of meos 0.3.0
 resolves as before; `tools/crate-methods.txt` lists those names. A method of meos 0.3.0 that

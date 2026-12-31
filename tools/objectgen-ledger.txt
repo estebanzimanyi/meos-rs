@@ -1176,6 +1176,461 @@ FloatSpanSet.upper floatspanset_upper	generated
 FloatSpanSet.upper spanset_upper	ooExclude: the model leaves it out
 FloatSpanSet.upper_inc spanset_upper_inc	generated
 FloatSpanSet.width floatspanset_width	generated
+Geography.a_contains acontains_geo_tgeo	generated
+Geography.a_covers acovers_geo_tgeo	generated
+Geography.a_disjoint adisjoint_geo_tgeo	generated
+Geography.a_dwithin adwithin_geo_tgeo	generated
+Geography.a_equal always_eq_geo_tgeo	generated
+Geography.a_intersects aintersects_geo_tgeo	generated
+Geography.a_not_equal always_ne_geo_tgeo	generated
+Geography.a_touches atouches_geo_tpoint	generated
+Geography.affine geo_affine	generated
+Geography.always_contains acontains_geo_tgeo	generated
+Geography.always_covers acovers_geo_tgeo	generated
+Geography.always_disjoint adisjoint_geo_tgeo	generated
+Geography.always_dwithin adwithin_geo_tgeo	generated
+Geography.always_equal always_eq_geo_tgeo	generated
+Geography.always_intersects aintersects_geo_tgeo	generated
+Geography.always_not_equal always_ne_geo_tgeo	generated
+Geography.always_touches atouches_geo_tpoint	generated
+Geography.area geo_area	generated
+Geography.area geog_area	ooExclude: the model leaves it out
+Geography.array_union geog_array_union	array argument gsarr of GSERIALIZED *
+Geography.as_binary geo_as_wkb	generated
+Geography.as_ewkb geo_as_ewkb	generated
+Geography.as_ewkt geo_as_ewkt	generated
+Geography.as_geo_json geo_as_geojson	generated
+Geography.as_hexewkb geo_as_hexewkb	generated
+Geography.as_hexwkb geo_as_hexwkb	generated
+Geography.as_svg geo_as_svg	generated
+Geography.as_text geo_as_text	generated
+Geography.basetype geo_basetype	ooExclude: the model leaves it out
+Geography.bearing bearing_point_point	generated
+Geography.bearing bearing_point_tpoint	generated
+Geography.centroid geo_centroid	generated
+Geography.centroid geog_centroid	ooExclude: the model leaves it out
+Geography.clip_linear_geom geo_clip_linear_geom	ooExclude: the model leaves it out
+Geography.clip_subject geo_clip_subject	ooExclude: the model leaves it out
+Geography.cluster_dbscan geo_cluster_dbscan	array argument geoms of GSERIALIZED *
+Geography.cluster_intersecting geo_cluster_intersecting	array argument geoms of GSERIALIZED *
+Geography.cluster_k_means geo_cluster_kmeans	array argument geoms of GSERIALIZED *
+Geography.cluster_within geo_cluster_within	array argument geoms of GSERIALIZED *
+Geography.collect_garray geo_collect_garray	array argument gsarr of GSERIALIZED *
+Geography.contained contained_geo_set	argument s is a GeogSet, a class the layer does not generate
+Geography.contains geo_contains	generated
+Geography.contains geog_contains	ooExclude: the model leaves it out
+Geography.copy geo_copy	generated as Clone
+Geography.covers geo_covers	generated
+Geography.covers geog_covers	ooExclude: the model leaves it out
+Geography.disjoint geo_disjoint	argument gs2 names no class
+Geography.disjoint geog_disjoint	ooExclude: the model leaves it out
+Geography.distance geo_distance	generated
+Geography.distance geog_distance	ooExclude: the model leaves it out
+Geography.dwithin geo_dwithin	generated
+Geography.dwithin geog_dwithin	ooExclude: the model leaves it out
+Geography.e_contains econtains_geo_tgeo	generated
+Geography.e_covers ecovers_geo_tgeo	generated
+Geography.e_disjoint edisjoint_geo_tgeo	generated
+Geography.e_dwithin edwithin_geo_tgeo	argument temp is a TH3Index, a class the layer does not generate
+Geography.e_dwithin edwithin_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geography.e_dwithin edwithin_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geography.e_dwithin edwithin_geo_tgeo	argument temp is a TS2Cell, a class the layer does not generate
+Geography.e_dwithin edwithin_geo_tgeo	generated
+Geography.e_equal ever_eq_geo_tgeo	generated
+Geography.e_intersects eintersects_geo_tgeo	argument temp is a TH3Index, a class the layer does not generate
+Geography.e_intersects eintersects_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geography.e_intersects eintersects_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geography.e_intersects eintersects_geo_tgeo	argument temp is a TS2Cell, a class the layer does not generate
+Geography.e_intersects eintersects_geo_tgeo	generated
+Geography.e_not_equal ever_ne_geo_tgeo	generated
+Geography.e_touches etouches_geo_tpoint	generated
+Geography.edge_ctx_free geo_edge_ctx_free	ooExclude: the model leaves it out
+Geography.edge_ctx_make geo_edge_ctx_make	ooExclude: the model leaves it out
+Geography.equals geo_equals	argument gs2 names no class
+Geography.ever_contains econtains_geo_tgeo	generated
+Geography.ever_covers ecovers_geo_tgeo	generated
+Geography.ever_disjoint edisjoint_geo_tgeo	generated
+Geography.ever_dwithin edwithin_geo_tgeo	argument temp is a TH3Index, a class the layer does not generate
+Geography.ever_dwithin edwithin_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geography.ever_dwithin edwithin_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geography.ever_dwithin edwithin_geo_tgeo	argument temp is a TS2Cell, a class the layer does not generate
+Geography.ever_dwithin edwithin_geo_tgeo	generated
+Geography.ever_equal ever_eq_geo_tgeo	generated
+Geography.ever_intersects eintersects_geo_tgeo	argument temp is a TH3Index, a class the layer does not generate
+Geography.ever_intersects eintersects_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geography.ever_intersects eintersects_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geography.ever_intersects eintersects_geo_tgeo	argument temp is a TS2Cell, a class the layer does not generate
+Geography.ever_intersects eintersects_geo_tgeo	generated
+Geography.ever_not_equal ever_ne_geo_tgeo	generated
+Geography.ever_touches etouches_geo_tpoint	generated
+Geography.every_part_bounds_area geo_every_part_bounds_area	ooExclude: the model leaves it out
+Geography.from_ewkb geo_from_ewkb	a static form beside the instance forms of its name
+Geography.from_ewkb geog_from_ewkb	a static form beside the instance forms of its name
+Geography.from_ewkt geog_from_ewkt	generated
+Geography.from_geo_json geo_from_geojson	takes the arguments of geog_from_geojson
+Geography.from_geo_json geog_from_geojson	generated
+Geography.from_hexewkb geog_from_hexewkb	generated
+Geography.from_text geo_from_text	generated
+Geography.geometry_n geo_geometry_n	generated
+Geography.in_ geog_in	generated
+Geography.intersection intersection_geo_set	argument s is a GeogSet, a class the layer does not generate
+Geography.intersects geo_intersects	argument gs2 names no class
+Geography.intersects geog_intersects	ooExclude: the model leaves it out
+Geography.is_empty geo_is_empty	generated
+Geography.is_planar_areal geo_is_planar_areal	ooExclude: the model leaves it out
+Geography.is_planar_linear geo_is_planar_linear	ooExclude: the model leaves it out
+Geography.is_point_set geo_is_point_set	ooExclude: the model leaves it out
+Geography.is_unitary geo_is_unitary	generated
+Geography.length geo_length	generated
+Geography.length geog_length	ooExclude: the model leaves it out
+Geography.makeline_garray geo_makeline_garray	array argument gsarr of GSERIALIZED *
+Geography.max_distance geo_max_distance	argument gs2 names no class
+Geography.mem_size geo_mem_size	generated
+Geography.meos_coverage geo_meos_coverage	ooExclude: the model leaves it out
+Geography.merge_each_n_stboxes geo_merge_each_n_stboxes	generated
+Geography.merge_n_stboxes geo_merge_n_stboxes	generated
+Geography.merge_query_stboxes geo_merge_query_stboxes	generated
+Geography.minus minus_geo_set	argument s is a GeogSet, a class the layer does not generate
+Geography.num_geometries geo_num_geometries	generated
+Geography.num_points geo_num_points	generated
+Geography.out geo_out	generated
+Geography.perimeter geo_perimeter	generated
+Geography.perimeter geog_perimeter	ooExclude: the model leaves it out
+Geography.pointarr geo_pointarr	answers an array of GSERIALIZED *
+Geography.points geo_points	generated
+Geography.points_covered geo_points_covered	ooExclude: the model leaves it out
+Geography.relate geo_relate	argument gs2 names no class
+Geography.relate_pattern geo_relate_pattern	argument gs2 names no class
+Geography.reverse geo_reverse	generated
+Geography.rotate geo_rotate	generated
+Geography.rotate_origin geo_rotate_origin	argument origin names no class
+Geography.rotate_x geo_rotate_x	generated
+Geography.rotate_y geo_rotate_y	generated
+Geography.rotate_z geo_rotate_z	generated
+Geography.round geo_round	generated
+Geography.same geo_same	argument gs2 names no class
+Geography.scale geo_scale	generated
+Geography.scale_geo geo_scale_geo	argument scale names no class
+Geography.scale_geo_intl geo_scale_geo_intl	ooExclude: the model leaves it out
+Geography.scale_geo_origin geo_scale_geo_origin	argument scale names no class
+Geography.segmentize geo_segmentize	generated
+Geography.set_srid geo_set_srid	generated
+Geography.set_stbox geo_set_stbox	ooExclude: the model leaves it out
+Geography.shortest_line geo_shortestline	generated
+Geography.shortestline geog_shortestline	ooExclude: the model leaves it out
+Geography.split_each_n_stboxes geo_split_each_n_stboxes	generated
+Geography.split_n_stboxes geo_split_n_stboxes	generated
+Geography.srid geo_srid	generated
+Geography.stboxes geo_stboxes	generated
+Geography.t_contains tcontains_geo_tgeo	generated
+Geography.t_covers tcovers_geo_tgeo	generated
+Geography.t_disjoint tdisjoint_geo_tgeo	generated
+Geography.t_dwithin tdwithin_geo_tgeo	generated
+Geography.t_equal teq_geo_tgeo	generated
+Geography.t_intersects tintersects_geo_tgeo	generated
+Geography.t_not_equal tne_geo_tgeo	generated
+Geography.t_touches ttouches_geo_tgeo	generated
+Geography.temporal_contains tcontains_geo_tgeo	generated
+Geography.temporal_covers tcovers_geo_tgeo	generated
+Geography.temporal_disjoint tdisjoint_geo_tgeo	generated
+Geography.temporal_dwithin tdwithin_geo_tgeo	generated
+Geography.temporal_equal teq_geo_tgeo	generated
+Geography.temporal_intersects tintersects_geo_tgeo	generated
+Geography.temporal_not_equal tne_geo_tgeo	generated
+Geography.temporal_touches ttouches_geo_tgeo	generated
+Geography.to_geom geog_to_geom	generated
+Geography.to_h3index_cell geo_to_h3index_cell	generated
+Geography.to_h3index_set geo_to_h3index_set	answer (Set *) names no class
+Geography.to_quadbin_cell geo_to_quadbin_cell	generated
+Geography.to_quadbin_set geo_to_quadbin_set	answer (Set *) names no class
+Geography.to_s2cell_cell geo_to_s2cell_cell	generated
+Geography.to_s2cell_set geo_to_s2cell_set	answers a S2CellSet, a class the layer does not generate
+Geography.to_set geo_to_set	answers a GeogSet, a class the layer does not generate
+Geography.to_stbox geo_to_stbox	generated
+Geography.touches geo_touches	generated
+Geography.touches geog_touches	ooExclude: the model leaves it out
+Geography.transform geo_transform	generated
+Geography.transform_pipeline geo_transform_pipeline	generated
+Geography.translate geo_translate	generated
+Geography.transscale geo_transscale	generated
+Geography.typename geo_typename	answers a value MEOS keeps
+Geography.union union_geo_set	argument s is a GeogSet, a class the layer does not generate
+Geography.union_transfn geo_union_transfn	ooExclude: the model leaves it out
+Geometry.a_contains acontains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_contains acontains_geo_tgeo	generated
+Geometry.a_contains acontains_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.a_covers acovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_covers acovers_geo_tgeo	generated
+Geometry.a_covers acovers_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.a_disjoint adisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_disjoint adisjoint_geo_tgeo	generated
+Geometry.a_dwithin adwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_dwithin adwithin_geo_tgeo	generated
+Geometry.a_equal always_eq_geo_tgeo	generated
+Geometry.a_equal always_eq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.a_intersects aintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_intersects aintersects_geo_tgeo	generated
+Geometry.a_not_equal always_ne_geo_tgeo	generated
+Geometry.a_not_equal always_ne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.a_touches atouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.a_touches atouches_geo_tgeo	generated
+Geometry.a_touches atouches_geo_tpoint	generated
+Geometry.affine geo_affine	generated
+Geometry.always_contains acontains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_contains acontains_geo_tgeo	generated
+Geometry.always_contains acontains_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.always_covers acovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_covers acovers_geo_tgeo	generated
+Geometry.always_covers acovers_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.always_disjoint adisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_disjoint adisjoint_geo_tgeo	generated
+Geometry.always_dwithin adwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_dwithin adwithin_geo_tgeo	generated
+Geometry.always_equal always_eq_geo_tgeo	generated
+Geometry.always_equal always_eq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.always_intersects aintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_intersects aintersects_geo_tgeo	generated
+Geometry.always_not_equal always_ne_geo_tgeo	generated
+Geometry.always_not_equal always_ne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.always_touches atouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.always_touches atouches_geo_tgeo	generated
+Geometry.always_touches atouches_geo_tpoint	generated
+Geometry.area geo_area	generated
+Geometry.area geom_area	ooExclude: the model leaves it out
+Geometry.array_union geom_array_union	array argument gsarr of GSERIALIZED *
+Geometry.as_binary geo_as_wkb	generated
+Geometry.as_ewkb geo_as_ewkb	generated
+Geometry.as_ewkt geo_as_ewkt	generated
+Geometry.as_geo_json geo_as_geojson	generated
+Geometry.as_hexewkb geo_as_hexewkb	generated
+Geometry.as_hexwkb geo_as_hexwkb	generated
+Geometry.as_svg geo_as_svg	generated
+Geometry.as_text geo_as_text	generated
+Geometry.azimuth geom_azimuth	generated
+Geometry.basetype geo_basetype	ooExclude: the model leaves it out
+Geometry.bearing bearing_point_point	generated
+Geometry.bearing bearing_point_tpoint	generated
+Geometry.boundary geom_boundary	generated
+Geometry.buffer geom_buffer	generated
+Geometry.centroid geo_centroid	generated
+Geometry.centroid geom_centroid	ooExclude: the model leaves it out
+Geometry.clip_linear_geom geo_clip_linear_geom	ooExclude: the model leaves it out
+Geometry.clip_subject geo_clip_subject	ooExclude: the model leaves it out
+Geometry.cluster_dbscan geo_cluster_dbscan	array argument geoms of GSERIALIZED *
+Geometry.cluster_intersecting geo_cluster_intersecting	array argument geoms of GSERIALIZED *
+Geometry.cluster_k_means geo_cluster_kmeans	array argument geoms of GSERIALIZED *
+Geometry.cluster_within geo_cluster_within	array argument geoms of GSERIALIZED *
+Geometry.collect_garray geo_collect_garray	array argument gsarr of GSERIALIZED *
+Geometry.contained contained_geo_set	argument s is a GeomSet, a class the layer does not generate
+Geometry.contains geo_contains	generated
+Geometry.contains geom_contains	ooExclude: the model leaves it out
+Geometry.convex_hull geom_convex_hull	generated
+Geometry.copy geo_copy	generated as Clone
+Geometry.covers geo_covers	generated
+Geometry.covers geom_covers	ooExclude: the model leaves it out
+Geometry.difference2d geom_difference2d	generated
+Geometry.disjoint geo_disjoint	argument gs2 names no class
+Geometry.disjoint geom_disjoint	ooExclude: the model leaves it out
+Geometry.disjoint2d geom_disjoint2d	ooExclude: the model leaves it out
+Geometry.distance geo_distance	generated
+Geometry.distance geom_distance	ooExclude: the model leaves it out
+Geometry.distance2d geom_distance2d	ooExclude: the model leaves it out
+Geometry.distance3d geom_distance3d	ooExclude: the model leaves it out
+Geometry.dwithin geo_dwithin	generated
+Geometry.dwithin geom_dwithin	ooExclude: the model leaves it out
+Geometry.dwithin2d geom_dwithin2d	ooExclude: the model leaves it out
+Geometry.dwithin3d geom_dwithin3d	ooExclude: the model leaves it out
+Geometry.e_contains econtains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_contains econtains_geo_tgeo	generated
+Geometry.e_contains econtains_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.e_covers ecovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_covers ecovers_geo_tgeo	generated
+Geometry.e_covers ecovers_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.e_disjoint edisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_disjoint edisjoint_geo_tgeo	generated
+Geometry.e_dwithin edwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_dwithin edwithin_geo_tgeo	argument temp is a TNPoint, a class the layer does not generate
+Geometry.e_dwithin edwithin_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geometry.e_dwithin edwithin_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geometry.e_dwithin edwithin_geo_tgeo	argument temp is a TQuadbin, a class the layer does not generate
+Geometry.e_dwithin edwithin_geo_tgeo	generated
+Geometry.e_equal ever_eq_geo_tgeo	generated
+Geometry.e_equal ever_eq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tgeo	argument temp is a TNPoint, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tgeo	argument temp is a TQuadbin, a class the layer does not generate
+Geometry.e_intersects eintersects_geo_tgeo	generated
+Geometry.e_not_equal ever_ne_geo_tgeo	generated
+Geometry.e_not_equal ever_ne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.e_touches etouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.e_touches etouches_geo_tgeo	generated
+Geometry.e_touches etouches_geo_tpoint	generated
+Geometry.edge_ctx_free geo_edge_ctx_free	ooExclude: the model leaves it out
+Geometry.edge_ctx_make geo_edge_ctx_make	ooExclude: the model leaves it out
+Geometry.equals geo_equals	generated
+Geometry.ever_contains econtains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_contains econtains_geo_tgeo	generated
+Geometry.ever_contains econtains_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.ever_covers ecovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_covers ecovers_geo_tgeo	generated
+Geometry.ever_covers ecovers_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.ever_disjoint edisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_disjoint edisjoint_geo_tgeo	generated
+Geometry.ever_dwithin edwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_dwithin edwithin_geo_tgeo	argument temp is a TNPoint, a class the layer does not generate
+Geometry.ever_dwithin edwithin_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geometry.ever_dwithin edwithin_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geometry.ever_dwithin edwithin_geo_tgeo	argument temp is a TQuadbin, a class the layer does not generate
+Geometry.ever_dwithin edwithin_geo_tgeo	generated
+Geometry.ever_equal ever_eq_geo_tgeo	generated
+Geometry.ever_equal ever_eq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tgeo	argument temp is a TNPoint, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tgeo	argument temp is a TPose, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tgeo	argument temp is a TPoseChain, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tgeo	argument temp is a TQuadbin, a class the layer does not generate
+Geometry.ever_intersects eintersects_geo_tgeo	generated
+Geometry.ever_not_equal ever_ne_geo_tgeo	generated
+Geometry.ever_not_equal ever_ne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.ever_touches etouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.ever_touches etouches_geo_tgeo	generated
+Geometry.ever_touches etouches_geo_tpoint	generated
+Geometry.every_part_bounds_area geo_every_part_bounds_area	ooExclude: the model leaves it out
+Geometry.from_cbufferarr cbufferarr_to_geom	array argument cbarr of Cbuffer *
+Geometry.from_ewkb geo_from_ewkb	generated
+Geometry.from_ewkt geom_from_ewkt	generated
+Geometry.from_geo_json geo_from_geojson	generated
+Geometry.from_hexewkb geom_from_hexewkb	generated
+Geometry.from_text geo_from_text	generated
+Geometry.geometry_n geo_geometry_n	generated
+Geometry.in_ geom_in	generated
+Geometry.intersection intersection_geo_set	argument s is a GeomSet, a class the layer does not generate
+Geometry.intersection2d geom_intersection2d	generated
+Geometry.intersection2d_coll geom_intersection2d_coll	argument gs2 names no class
+Geometry.intersects geo_intersects	argument gs2 names no class
+Geometry.intersects geom_intersects	ooExclude: the model leaves it out
+Geometry.intersects2d geom_intersects2d	ooExclude: the model leaves it out
+Geometry.intersects3d geom_intersects3d	ooExclude: the model leaves it out
+Geometry.is_empty geo_is_empty	generated
+Geometry.is_planar_areal geo_is_planar_areal	ooExclude: the model leaves it out
+Geometry.is_planar_linear geo_is_planar_linear	ooExclude: the model leaves it out
+Geometry.is_point_set geo_is_point_set	ooExclude: the model leaves it out
+Geometry.is_simple geom_is_simple	generated
+Geometry.is_unitary geo_is_unitary	generated
+Geometry.length geo_length	generated
+Geometry.length geom_length	ooExclude: the model leaves it out
+Geometry.makeline_garray geo_makeline_garray	array argument gsarr of GSERIALIZED *
+Geometry.max_distance geo_max_distance	generated
+Geometry.max_distance geom_max_distance	ooExclude: the model leaves it out
+Geometry.max_distance2d geom_max_distance2d	ooExclude: the model leaves it out
+Geometry.max_distance3d geom_max_distance3d	ooExclude: the model leaves it out
+Geometry.mem_size geo_mem_size	generated
+Geometry.meos_coverage geo_meos_coverage	ooExclude: the model leaves it out
+Geometry.meos_coverage geom_meos_coverage	ooExclude: the model leaves it out
+Geometry.merge_each_n_stboxes geo_merge_each_n_stboxes	generated
+Geometry.merge_n_stboxes geo_merge_n_stboxes	generated
+Geometry.merge_query_stboxes geo_merge_query_stboxes	generated
+Geometry.minimum_bounding_radius geom_minimum_bounding_radius	out-parameter radius (double *)
+Geometry.minus minus_geo_set	argument s is a GeomSet, a class the layer does not generate
+Geometry.num_geometries geo_num_geometries	generated
+Geometry.num_points geo_num_points	generated
+Geometry.oriented_envelope geom_oriented_envelope	generated
+Geometry.out geo_out	generated
+Geometry.perimeter geo_perimeter	generated
+Geometry.perimeter geom_perimeter	ooExclude: the model leaves it out
+Geometry.pointarr geo_pointarr	answers an array of GSERIALIZED *
+Geometry.points geo_points	generated
+Geometry.points_covered geo_points_covered	ooExclude: the model leaves it out
+Geometry.relate geo_relate	generated
+Geometry.relate geom_relate	ooExclude: the model leaves it out
+Geometry.relate_pattern geo_relate_pattern	generated
+Geometry.relate_pattern geom_relate_pattern	ooExclude: the model leaves it out
+Geometry.reverse geo_reverse	generated
+Geometry.rotate geo_rotate	generated
+Geometry.rotate_origin geo_rotate_origin	generated
+Geometry.rotate_x geo_rotate_x	generated
+Geometry.rotate_y geo_rotate_y	generated
+Geometry.rotate_z geo_rotate_z	generated
+Geometry.round geo_round	generated
+Geometry.same geo_same	generated
+Geometry.scale geo_scale	generated
+Geometry.scale_geo geo_scale_geo	generated
+Geometry.scale_geo_intl geo_scale_geo_intl	ooExclude: the model leaves it out
+Geometry.scale_geo_origin geo_scale_geo_origin	generated
+Geometry.segmentize geo_segmentize	generated
+Geometry.set_srid geo_set_srid	generated
+Geometry.set_stbox geo_set_stbox	ooExclude: the model leaves it out
+Geometry.shortest_line geo_shortestline	generated
+Geometry.shortestline geom_shortestline	ooExclude: the model leaves it out
+Geometry.shortestline2d geom_shortestline2d	ooExclude: the model leaves it out
+Geometry.shortestline3d geom_shortestline3d	ooExclude: the model leaves it out
+Geometry.split_each_n_stboxes geo_split_each_n_stboxes	generated
+Geometry.split_n_stboxes geo_split_n_stboxes	generated
+Geometry.srid geo_srid	generated
+Geometry.stboxes geo_stboxes	generated
+Geometry.symdifference2d geom_symdifference2d	generated
+Geometry.t_contains tcontains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_contains tcontains_geo_tgeo	generated
+Geometry.t_covers tcovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_covers tcovers_geo_tgeo	generated
+Geometry.t_disjoint tdisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_disjoint tdisjoint_geo_tgeo	generated
+Geometry.t_disjoint tdisjoint_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.t_dwithin tdwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_dwithin tdwithin_geo_tgeo	generated
+Geometry.t_dwithin tdwithin_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.t_equal teq_geo_tgeo	generated
+Geometry.t_equal teq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.t_intersects tintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_intersects tintersects_geo_tgeo	generated
+Geometry.t_intersects tintersects_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.t_not_equal tne_geo_tgeo	generated
+Geometry.t_not_equal tne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.t_touches ttouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.t_touches ttouches_geo_tgeo	generated
+Geometry.temporal_contains tcontains_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_contains tcontains_geo_tgeo	generated
+Geometry.temporal_covers tcovers_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_covers tcovers_geo_tgeo	generated
+Geometry.temporal_disjoint tdisjoint_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_disjoint tdisjoint_geo_tgeo	generated
+Geometry.temporal_disjoint tdisjoint_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.temporal_dwithin tdwithin_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_dwithin tdwithin_geo_tgeo	generated
+Geometry.temporal_dwithin tdwithin_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.temporal_equal teq_geo_tgeo	generated
+Geometry.temporal_equal teq_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.temporal_intersects tintersects_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_intersects tintersects_geo_tgeo	generated
+Geometry.temporal_intersects tintersects_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.temporal_not_equal tne_geo_tgeo	generated
+Geometry.temporal_not_equal tne_geo_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+Geometry.temporal_touches ttouches_geo_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+Geometry.temporal_touches ttouches_geo_tgeo	generated
+Geometry.to_cbuffer geom_to_cbuffer	answers a CBuffer, a class the layer does not generate
+Geometry.to_geog geom_to_geog	generated
+Geometry.to_h3index_cell geo_to_h3index_cell	generated
+Geometry.to_h3index_set geo_to_h3index_set	answers a H3IndexSet, a class the layer does not generate
+Geometry.to_nsegment geom_to_nsegment	answers a NSegment, a class the layer does not generate
+Geometry.to_quadbin_cell geo_to_quadbin_cell	generated
+Geometry.to_quadbin_set geo_to_quadbin_set	answers a QuadbinSet, a class the layer does not generate
+Geometry.to_s2cell_cell geo_to_s2cell_cell	generated
+Geometry.to_s2cell_set geo_to_s2cell_set	answer (Set *) names no class
+Geometry.to_set geo_to_set	answers a GeomSet, a class the layer does not generate
+Geometry.to_stbox geo_to_stbox	generated
+Geometry.touches geo_touches	generated
+Geometry.touches geom_touches	ooExclude: the model leaves it out
+Geometry.transform geo_transform	generated
+Geometry.transform_pipeline geo_transform_pipeline	generated
+Geometry.translate geo_translate	generated
+Geometry.transscale geo_transscale	generated
+Geometry.typename geo_typename	answers a value MEOS keeps
+Geometry.unary_union geom_unary_union	generated
+Geometry.union union_geo_set	argument s is a GeomSet, a class the layer does not generate
+Geometry.union2d geom_union2d	generated
+Geometry.union_transfn geo_union_transfn	ooExclude: the model leaves it out
 IntSet.as_binary set_as_wkb	generated
 IntSet.as_hexwkb set_as_hexwkb	generated
 IntSet.as_text set_out	generated
@@ -1991,7 +2446,7 @@ STBox.time_tiles stbox_time_tiles	generated
 STBox.timestamptz timestamptz_set_stbox	ooExclude: the model leaves it out
 STBox.to_box3d stbox_to_box3d	answer (BOX3D *) names no class
 STBox.to_gbox stbox_to_gbox	answer (GBOX *) names no class
-STBox.to_geo stbox_to_geo	answer (GSERIALIZED *) names no class
+STBox.to_geo stbox_to_geo	generated
 STBox.to_geog stbox_to_geog	generated
 STBox.to_geom stbox_to_geom	generated
 STBox.to_tstzspan stbox_to_tstzspan	generated
@@ -3323,7 +3778,7 @@ TFloatSeqSet.value_np tsequenceset_value_n_p	ooExclude: the model leaves it out
 TFloatSeqSet.values_p tsequenceset_values_p	ooExclude: the model leaves it out
 TGeogPoint.a_disjoint adisjoint_tgeo_geo	generated
 TGeogPoint.a_disjoint adisjoint_tgeo_tgeo	generated
-TGeogPoint.a_dwithin adwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.a_dwithin adwithin_tgeo_geo	generated
 TGeogPoint.a_dwithin adwithin_tgeo_tgeo	generated
 TGeogPoint.a_equal always_eq_tgeo_geo	generated
 TGeogPoint.a_equal always_eq_tgeo_tgeo	generated
@@ -3348,7 +3803,7 @@ TGeogPoint.after after_tspatial_tspatial	generated
 TGeogPoint.after_timestamptz temporal_after_timestamptz	generated
 TGeogPoint.always_disjoint adisjoint_tgeo_geo	generated
 TGeogPoint.always_disjoint adisjoint_tgeo_tgeo	generated
-TGeogPoint.always_dwithin adwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.always_dwithin adwithin_tgeo_geo	generated
 TGeogPoint.always_dwithin adwithin_tgeo_tgeo	generated
 TGeogPoint.always_eq always_eq_base_temporal	ooExclude: the model leaves it out
 TGeogPoint.always_eq always_eq_temporal_base	ooExclude: the model leaves it out
@@ -3384,7 +3839,7 @@ TGeogPoint.as_hexewkb tspatial_as_hexewkb	generated
 TGeogPoint.as_hexwkb temporal_as_hexwkb	the crate's trait MeosEnum holds the name
 TGeogPoint.as_mfjson temporal_as_mfjson	the crate's trait MeosEnum holds the name
 TGeogPoint.as_mvt_geom tpoint_as_mvtgeom	argument bounds names no class
-TGeogPoint.as_text tspatial_as_text	one name over signatures that are not one operand each
+TGeogPoint.as_text tspatial_as_text	generated
 TGeogPoint.as_tinstant temporal_as_tinstant	generated
 TGeogPoint.as_tsequence temporal_as_tsequence	generated
 TGeogPoint.as_tsequenceset temporal_as_tsequenceset	generated
@@ -3397,7 +3852,7 @@ TGeogPoint.at_timestamptz temporal_at_timestamptz	generated
 TGeogPoint.at_tstzset temporal_at_tstzset	generated
 TGeogPoint.at_tstzspan temporal_at_tstzspan	generated
 TGeogPoint.at_tstzspanset temporal_at_tstzspanset	generated
-TGeogPoint.at_value tgeo_at_value	the crate's trait Temporal holds the name
+TGeogPoint.at_value tgeo_at_value	argument gs (GSERIALIZED *) has no rule
 TGeogPoint.at_values temporal_at_values	argument set is a GeogSet, a class the layer does not generate
 TGeogPoint.average_hausdorff_distance temporal_average_hausdorff_distance	generated
 TGeogPoint.azimuth tpoint_azimuth	the crate's trait TGeoTrait holds the name
@@ -3428,7 +3883,7 @@ TGeogPoint.contains contains_temporal_tstzspan	the crate's trait Collection hold
 TGeogPoint.contains contains_temporal_tstzspanset	the crate's trait Collection holds the name
 TGeogPoint.contains contains_tspatial_stbox	the crate's trait Collection holds the name
 TGeogPoint.contains contains_tspatial_tspatial	the crate's trait Collection holds the name
-TGeogPoint.convex_hull tgeo_convex_hull	answer (GSERIALIZED *) names no class
+TGeogPoint.convex_hull tgeo_convex_hull	the crate's trait TGeoTrait holds the name
 TGeogPoint.coords tpoint_coords	generated
 TGeogPoint.copy temporal_copy	answer (Temporal *) names no class
 TGeogPoint.cumulative_length tpoint_cumulative_length	the crate's trait TGeoTrait holds the name
@@ -3446,7 +3901,7 @@ TGeogPoint.dyn_time_warp_distance temporal_dyn_time_warp_distance	generated
 TGeogPoint.dyn_time_warp_path temporal_dyn_time_warp_path	answers an array of Match
 TGeogPoint.e_disjoint edisjoint_tgeo_geo	generated
 TGeogPoint.e_disjoint edisjoint_tgeo_tgeo	generated
-TGeogPoint.e_dwithin edwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.e_dwithin edwithin_tgeo_geo	generated
 TGeogPoint.e_dwithin edwithin_tgeo_tgeo	generated
 TGeogPoint.e_equal ever_eq_tgeo_geo	generated
 TGeogPoint.e_equal ever_eq_tgeo_tgeo	generated
@@ -3466,7 +3921,7 @@ TGeogPoint.end_value tgeo_end_value	the crate's trait Temporal holds the name
 TGeogPoint.eq temporal_eq	the crate implements PartialEq
 TGeogPoint.ever_disjoint edisjoint_tgeo_geo	generated
 TGeogPoint.ever_disjoint edisjoint_tgeo_tgeo	generated
-TGeogPoint.ever_dwithin edwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.ever_dwithin edwithin_tgeo_geo	generated
 TGeogPoint.ever_dwithin edwithin_tgeo_tgeo	generated
 TGeogPoint.ever_eq ever_eq_base_temporal	ooExclude: the model leaves it out
 TGeogPoint.ever_eq ever_eq_temporal_base	ooExclude: the model leaves it out
@@ -3588,7 +4043,7 @@ TGeogPoint.minus_timestamptz temporal_minus_timestamptz	generated
 TGeogPoint.minus_tstzset temporal_minus_tstzset	generated
 TGeogPoint.minus_tstzspan temporal_minus_tstzspan	generated
 TGeogPoint.minus_tstzspanset temporal_minus_tstzspanset	generated
-TGeogPoint.minus_value tgeo_minus_value	the crate's trait Temporal holds the name
+TGeogPoint.minus_value tgeo_minus_value	argument gs (GSERIALIZED *) has no rule
 TGeogPoint.minus_values temporal_minus_values	argument set is a GeogSet, a class the layer does not generate
 TGeogPoint.nad nad_tgeo_geo	generated
 TGeogPoint.nad nad_tgeo_stbox	generated
@@ -3603,7 +4058,7 @@ TGeogPoint.occurrence temporal_occurrence	generated
 TGeogPoint.occurrence_origins temporal_occurrence_origins	generated
 TGeogPoint.occurrences temporal_occurrences	answers an array of Temporal *
 TGeogPoint.occurrences_rows temporal_occurrences_rows	argument s names no class
-TGeogPoint.out temporal_out	one name over signatures that are not one operand each
+TGeogPoint.out temporal_out	tspatial_as_text answers it for the class
 TGeogPoint.overabove overabove_tspatial_stbox	generated
 TGeogPoint.overabove overabove_tspatial_tspatial	generated
 TGeogPoint.overafter overafter_temporal_tstzspan	generated
@@ -3678,8 +4133,8 @@ TGeogPoint.set_tstzspan temporal_set_tstzspan	ooExclude: the model leaves it out
 TGeogPoint.shift_scale_time temporal_shift_scale_time	the crate's trait Temporal holds the name
 TGeogPoint.shift_scale_time_intl temporal_shift_scale_time_intl	ooExclude: the model leaves it out
 TGeogPoint.shift_time temporal_shift_time	the crate's trait Temporal holds the name
-TGeogPoint.shortest_line shortestline_tgeo_geo	answers a geometry MEOS may not give
-TGeogPoint.shortest_line shortestline_tgeo_tgeo	answers a geometry MEOS may not give
+TGeogPoint.shortest_line shortestline_tgeo_geo	the crate's trait TGeoTrait holds the name
+TGeogPoint.shortest_line shortestline_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeogPoint.skiplist_make temporal_skiplist_make	ooExclude: the model leaves it out
 TGeogPoint.skiplist_splice temporal_skiplist_splice	ooExclude: the model leaves it out
 TGeogPoint.sortkey temporal_sortkey	generated
@@ -3721,9 +4176,9 @@ TGeogPoint.stops temporal_stops	the crate's trait Temporal holds the name
 TGeogPoint.subtype temporal_subtype	answers a value MEOS keeps
 TGeogPoint.t_disjoint tdisjoint_tgeo_geo	generated
 TGeogPoint.t_disjoint tdisjoint_tgeo_tgeo	generated
-TGeogPoint.t_distance tdistance_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.t_distance tdistance_tgeo_geo	generated
 TGeogPoint.t_distance tdistance_tgeo_tgeo	generated
-TGeogPoint.t_dwithin tdwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.t_dwithin tdwithin_tgeo_geo	generated
 TGeogPoint.t_dwithin tdwithin_tgeo_tgeo	generated
 TGeogPoint.t_equal teq_temporal_temporal	generated
 TGeogPoint.t_equal teq_tgeo_geo	generated
@@ -3740,7 +4195,7 @@ TGeogPoint.tcount_combinefn temporal_tcount_combinefn	ooExclude: the model leave
 TGeogPoint.tcount_transfn temporal_tcount_transfn	ooExclude: the model leaves it out
 TGeogPoint.temporal_disjoint tdisjoint_tgeo_geo	the crate's trait TGeoTrait holds the name
 TGeogPoint.temporal_disjoint tdisjoint_tgeo_tgeo	the crate's trait TGeoTrait holds the name
-TGeogPoint.temporal_dwithin tdwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeogPoint.temporal_dwithin tdwithin_tgeo_geo	generated
 TGeogPoint.temporal_dwithin tdwithin_tgeo_tgeo	generated
 TGeogPoint.temporal_equal teq_temporal_temporal	generated
 TGeogPoint.temporal_equal teq_tgeo_geo	generated
@@ -3773,7 +4228,9 @@ TGeogPoint.tmax_combinefn temporal_tmax_combinefn	ooExclude: the model leaves it
 TGeogPoint.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TGeogPoint.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeogPoint.tne tne_temporal_base	ooExclude: the model leaves it out
+TGeogPoint.to_geomeas tgeo_to_geomeas	tpoint_to_geomeas answers it for the class
 TGeogPoint.to_geomeas tpoint_to_geomeas	generated
+TGeogPoint.to_geomeas_intl tspatial_to_geomeas_intl	ooExclude: the model leaves it out
 TGeogPoint.to_stbox tspatial_to_stbox	generated
 TGeogPoint.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeogPoint.to_tgeography tgeogpoint_to_tgeography	generated
@@ -3789,7 +4246,7 @@ TGeogPoint.transform tspatial_transform	the crate's trait TGeoTrait holds the na
 TGeogPoint.transform_pipeline tspatial_transform_pipeline	generated
 TGeogPoint.translate tgeo_translate	generated
 TGeogPoint.transscale tgeo_transscale	generated
-TGeogPoint.traversed_area tgeo_traversed_area	answer (GSERIALIZED *) names no class
+TGeogPoint.traversed_area tgeo_traversed_area	the crate's trait TGeoTrait holds the name
 TGeogPoint.tsample temporal_tsample	generated
 TGeogPoint.tsequence temporal_tsequence	ooExclude: the model leaves it out
 TGeogPoint.tsequenceset temporal_tsequenceset	ooExclude: the model leaves it out
@@ -3983,7 +4440,7 @@ TGeogPointSeqSet.value_np tsequenceset_value_n_p	ooExclude: the model leaves it 
 TGeogPointSeqSet.values_p tsequenceset_values_p	ooExclude: the model leaves it out
 TGeography.a_disjoint adisjoint_tgeo_geo	generated
 TGeography.a_disjoint adisjoint_tgeo_tgeo	generated
-TGeography.a_dwithin adwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.a_dwithin adwithin_tgeo_geo	generated
 TGeography.a_dwithin adwithin_tgeo_tgeo	generated
 TGeography.a_equal always_eq_tgeo_geo	generated
 TGeography.a_equal always_eq_tgeo_tgeo	generated
@@ -4007,7 +4464,7 @@ TGeography.after after_tspatial_tspatial	generated
 TGeography.after_timestamptz temporal_after_timestamptz	generated
 TGeography.always_disjoint adisjoint_tgeo_geo	generated
 TGeography.always_disjoint adisjoint_tgeo_tgeo	generated
-TGeography.always_dwithin adwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.always_dwithin adwithin_tgeo_geo	generated
 TGeography.always_dwithin adwithin_tgeo_tgeo	generated
 TGeography.always_eq always_eq_base_temporal	ooExclude: the model leaves it out
 TGeography.always_eq always_eq_temporal_base	ooExclude: the model leaves it out
@@ -4040,7 +4497,7 @@ TGeography.as_ewkt tspatial_as_ewkt	the crate's trait TGeoTrait holds the name
 TGeography.as_hexewkb tspatial_as_hexewkb	generated
 TGeography.as_hexwkb temporal_as_hexwkb	the crate's trait MeosEnum holds the name
 TGeography.as_mfjson temporal_as_mfjson	the crate's trait MeosEnum holds the name
-TGeography.as_text tspatial_as_text	one name over signatures that are not one operand each
+TGeography.as_text tspatial_as_text	generated
 TGeography.as_tinstant temporal_as_tinstant	generated
 TGeography.as_tsequence temporal_as_tsequence	generated
 TGeography.as_tsequenceset temporal_as_tsequenceset	generated
@@ -4052,7 +4509,7 @@ TGeography.at_timestamptz temporal_at_timestamptz	generated
 TGeography.at_tstzset temporal_at_tstzset	generated
 TGeography.at_tstzspan temporal_at_tstzspan	generated
 TGeography.at_tstzspanset temporal_at_tstzspanset	generated
-TGeography.at_value tgeo_at_value	the crate's trait Temporal holds the name
+TGeography.at_value tgeo_at_value	argument gs (GSERIALIZED *) has no rule
 TGeography.at_values temporal_at_values	argument set is a GeogSet, a class the layer does not generate
 TGeography.average_hausdorff_distance temporal_average_hausdorff_distance	argument temp2 names no class
 TGeography.basetype temporal_basetype	ooExclude: the model leaves it out
@@ -4079,7 +4536,7 @@ TGeography.contains contains_temporal_tstzspan	the crate's trait Collection hold
 TGeography.contains contains_temporal_tstzspanset	the crate's trait Collection holds the name
 TGeography.contains contains_tspatial_stbox	the crate's trait Collection holds the name
 TGeography.contains contains_tspatial_tspatial	the crate's trait Collection holds the name
-TGeography.convex_hull tgeo_convex_hull	answer (GSERIALIZED *) names no class
+TGeography.convex_hull tgeo_convex_hull	the crate's trait TGeoTrait holds the name
 TGeography.copy temporal_copy	answer (Temporal *) names no class
 TGeography.delete_timestamptz temporal_delete_timestamptz	generated
 TGeography.delete_tstzset temporal_delete_tstzset	generated
@@ -4092,7 +4549,7 @@ TGeography.dyn_time_warp_distance temporal_dyn_time_warp_distance	argument temp2
 TGeography.dyn_time_warp_path temporal_dyn_time_warp_path	argument temp2 names no class
 TGeography.e_disjoint edisjoint_tgeo_geo	generated
 TGeography.e_disjoint edisjoint_tgeo_tgeo	generated
-TGeography.e_dwithin edwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.e_dwithin edwithin_tgeo_geo	generated
 TGeography.e_dwithin edwithin_tgeo_tgeo	generated
 TGeography.e_equal ever_eq_tgeo_geo	generated
 TGeography.e_equal ever_eq_tgeo_tgeo	generated
@@ -4111,7 +4568,7 @@ TGeography.end_value tgeo_end_value	the crate's trait Temporal holds the name
 TGeography.eq temporal_eq	the crate implements PartialEq
 TGeography.ever_disjoint edisjoint_tgeo_geo	generated
 TGeography.ever_disjoint edisjoint_tgeo_tgeo	generated
-TGeography.ever_dwithin edwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.ever_dwithin edwithin_tgeo_geo	generated
 TGeography.ever_dwithin edwithin_tgeo_tgeo	generated
 TGeography.ever_eq ever_eq_base_temporal	ooExclude: the model leaves it out
 TGeography.ever_eq ever_eq_temporal_base	ooExclude: the model leaves it out
@@ -4201,7 +4658,7 @@ TGeography.minus_timestamptz temporal_minus_timestamptz	generated
 TGeography.minus_tstzset temporal_minus_tstzset	generated
 TGeography.minus_tstzspan temporal_minus_tstzspan	generated
 TGeography.minus_tstzspanset temporal_minus_tstzspanset	generated
-TGeography.minus_value tgeo_minus_value	the crate's trait Temporal holds the name
+TGeography.minus_value tgeo_minus_value	argument gs (GSERIALIZED *) has no rule
 TGeography.minus_values temporal_minus_values	argument set is a GeogSet, a class the layer does not generate
 TGeography.nad nad_tgeo_geo	generated
 TGeography.nad nad_tgeo_stbox	generated
@@ -4216,7 +4673,7 @@ TGeography.occurrence temporal_occurrence	generated
 TGeography.occurrence_origins temporal_occurrence_origins	generated
 TGeography.occurrences temporal_occurrences	answers an array of Temporal *
 TGeography.occurrences_rows temporal_occurrences_rows	argument s names no class
-TGeography.out temporal_out	one name over signatures that are not one operand each
+TGeography.out temporal_out	tspatial_as_text answers it for the class
 TGeography.overabove overabove_tspatial_stbox	generated
 TGeography.overabove overabove_tspatial_tspatial	generated
 TGeography.overafter overafter_temporal_tstzspan	generated
@@ -4289,8 +4746,8 @@ TGeography.set_tstzspan temporal_set_tstzspan	ooExclude: the model leaves it out
 TGeography.shift_scale_time temporal_shift_scale_time	the crate's trait Temporal holds the name
 TGeography.shift_scale_time_intl temporal_shift_scale_time_intl	ooExclude: the model leaves it out
 TGeography.shift_time temporal_shift_time	the crate's trait Temporal holds the name
-TGeography.shortest_line shortestline_tgeo_geo	answers a geometry MEOS may not give
-TGeography.shortest_line shortestline_tgeo_tgeo	answers a geometry MEOS may not give
+TGeography.shortest_line shortestline_tgeo_geo	the crate's trait TGeoTrait holds the name
+TGeography.shortest_line shortestline_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeography.skiplist_make temporal_skiplist_make	ooExclude: the model leaves it out
 TGeography.skiplist_splice temporal_skiplist_splice	ooExclude: the model leaves it out
 TGeography.sortkey temporal_sortkey	generated
@@ -4333,7 +4790,7 @@ TGeography.t_disjoint tdisjoint_tgeo_geo	generated
 TGeography.t_disjoint tdisjoint_tgeo_tgeo	generated
 TGeography.t_distance tdistance_tgeo_geo	generated
 TGeography.t_distance tdistance_tgeo_tgeo	generated
-TGeography.t_dwithin tdwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.t_dwithin tdwithin_tgeo_geo	generated
 TGeography.t_dwithin tdwithin_tgeo_tgeo	generated
 TGeography.t_equal teq_temporal_temporal	generated
 TGeography.t_equal teq_tgeo_geo	generated
@@ -4346,7 +4803,7 @@ TGeography.tcount_combinefn temporal_tcount_combinefn	ooExclude: the model leave
 TGeography.tcount_transfn temporal_tcount_transfn	ooExclude: the model leaves it out
 TGeography.temporal_disjoint tdisjoint_tgeo_geo	the crate's trait TGeoTrait holds the name
 TGeography.temporal_disjoint tdisjoint_tgeo_tgeo	the crate's trait TGeoTrait holds the name
-TGeography.temporal_dwithin tdwithin_tgeo_geo	argument gs is a Geography, a class the layer does not generate
+TGeography.temporal_dwithin tdwithin_tgeo_geo	generated
 TGeography.temporal_dwithin tdwithin_tgeo_tgeo	generated
 TGeography.temporal_equal teq_temporal_temporal	generated
 TGeography.temporal_equal teq_tgeo_geo	generated
@@ -4376,6 +4833,8 @@ TGeography.tmax_combinefn temporal_tmax_combinefn	ooExclude: the model leaves it
 TGeography.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TGeography.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeography.tne tne_temporal_base	ooExclude: the model leaves it out
+TGeography.to_geomeas tgeo_to_geomeas	generated
+TGeography.to_geomeas_intl tspatial_to_geomeas_intl	ooExclude: the model leaves it out
 TGeography.to_stbox tspatial_to_stbox	generated
 TGeography.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeography.to_tgeogpoint tgeography_to_tgeogpoint	generated
@@ -4577,7 +5036,7 @@ TGeographySeqSet.value_np tsequenceset_value_n_p	ooExclude: the model leaves it 
 TGeographySeqSet.values_p tsequenceset_values_p	ooExclude: the model leaves it out
 TGeomPoint.a_disjoint adisjoint_tgeo_geo	generated
 TGeomPoint.a_disjoint adisjoint_tgeo_tgeo	generated
-TGeomPoint.a_dwithin adwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.a_dwithin adwithin_tgeo_geo	generated
 TGeomPoint.a_dwithin adwithin_tgeo_tgeo	generated
 TGeomPoint.a_equal always_eq_tgeo_geo	generated
 TGeomPoint.a_equal always_eq_tgeo_tgeo	generated
@@ -4602,7 +5061,7 @@ TGeomPoint.after after_tspatial_tspatial	generated
 TGeomPoint.after_timestamptz temporal_after_timestamptz	generated
 TGeomPoint.always_disjoint adisjoint_tgeo_geo	generated
 TGeomPoint.always_disjoint adisjoint_tgeo_tgeo	generated
-TGeomPoint.always_dwithin adwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.always_dwithin adwithin_tgeo_geo	generated
 TGeomPoint.always_dwithin adwithin_tgeo_tgeo	generated
 TGeomPoint.always_eq always_eq_base_temporal	ooExclude: the model leaves it out
 TGeomPoint.always_eq always_eq_temporal_base	ooExclude: the model leaves it out
@@ -4638,7 +5097,7 @@ TGeomPoint.as_hexewkb tspatial_as_hexewkb	generated
 TGeomPoint.as_hexwkb temporal_as_hexwkb	the crate's trait MeosEnum holds the name
 TGeomPoint.as_mfjson temporal_as_mfjson	the crate's trait MeosEnum holds the name
 TGeomPoint.as_mvt_geom tpoint_as_mvtgeom	out-parameter timesarr (int64_t **)
-TGeomPoint.as_text tspatial_as_text	one name over signatures that are not one operand each
+TGeomPoint.as_text tspatial_as_text	generated
 TGeomPoint.as_tinstant temporal_as_tinstant	generated
 TGeomPoint.as_tsequence temporal_as_tsequence	generated
 TGeomPoint.as_tsequenceset temporal_as_tsequenceset	generated
@@ -4651,7 +5110,7 @@ TGeomPoint.at_timestamptz temporal_at_timestamptz	generated
 TGeomPoint.at_tstzset temporal_at_tstzset	generated
 TGeomPoint.at_tstzspan temporal_at_tstzspan	generated
 TGeomPoint.at_tstzspanset temporal_at_tstzspanset	generated
-TGeomPoint.at_value tgeo_at_value	the crate's trait Temporal holds the name
+TGeomPoint.at_value tgeo_at_value	argument gs (GSERIALIZED *) has no rule
 TGeomPoint.at_values temporal_at_values	argument set is a GeomSet, a class the layer does not generate
 TGeomPoint.average_hausdorff_distance temporal_average_hausdorff_distance	generated
 TGeomPoint.azimuth tpoint_azimuth	the crate's trait TGeoTrait holds the name
@@ -4703,7 +5162,7 @@ TGeomPoint.dyn_time_warp_distance temporal_dyn_time_warp_distance	generated
 TGeomPoint.dyn_time_warp_path temporal_dyn_time_warp_path	answers an array of Match
 TGeomPoint.e_disjoint edisjoint_tgeo_geo	generated
 TGeomPoint.e_disjoint edisjoint_tgeo_tgeo	generated
-TGeomPoint.e_dwithin edwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.e_dwithin edwithin_tgeo_geo	generated
 TGeomPoint.e_dwithin edwithin_tgeo_tgeo	generated
 TGeomPoint.e_equal ever_eq_tgeo_geo	generated
 TGeomPoint.e_equal ever_eq_tgeo_tgeo	generated
@@ -4723,7 +5182,7 @@ TGeomPoint.end_value tgeo_end_value	the crate's trait Temporal holds the name
 TGeomPoint.eq temporal_eq	the crate implements PartialEq
 TGeomPoint.ever_disjoint edisjoint_tgeo_geo	generated
 TGeomPoint.ever_disjoint edisjoint_tgeo_tgeo	generated
-TGeomPoint.ever_dwithin edwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.ever_dwithin edwithin_tgeo_geo	generated
 TGeomPoint.ever_dwithin edwithin_tgeo_tgeo	generated
 TGeomPoint.ever_eq ever_eq_base_temporal	ooExclude: the model leaves it out
 TGeomPoint.ever_eq ever_eq_temporal_base	ooExclude: the model leaves it out
@@ -4848,7 +5307,7 @@ TGeomPoint.minus_timestamptz temporal_minus_timestamptz	generated
 TGeomPoint.minus_tstzset temporal_minus_tstzset	generated
 TGeomPoint.minus_tstzspan temporal_minus_tstzspan	generated
 TGeomPoint.minus_tstzspanset temporal_minus_tstzspanset	generated
-TGeomPoint.minus_value tgeo_minus_value	the crate's trait Temporal holds the name
+TGeomPoint.minus_value tgeo_minus_value	argument gs (GSERIALIZED *) has no rule
 TGeomPoint.minus_values temporal_minus_values	argument set is a GeomSet, a class the layer does not generate
 TGeomPoint.nad nad_tgeo_geo	generated
 TGeomPoint.nad nad_tgeo_stbox	generated
@@ -4863,7 +5322,7 @@ TGeomPoint.occurrence temporal_occurrence	generated
 TGeomPoint.occurrence_origins temporal_occurrence_origins	generated
 TGeomPoint.occurrences temporal_occurrences	answers an array of Temporal *
 TGeomPoint.occurrences_rows temporal_occurrences_rows	argument s names no class
-TGeomPoint.out temporal_out	one name over signatures that are not one operand each
+TGeomPoint.out temporal_out	tspatial_as_text answers it for the class
 TGeomPoint.overabove overabove_tspatial_stbox	generated
 TGeomPoint.overabove overabove_tspatial_tspatial	generated
 TGeomPoint.overafter overafter_temporal_tstzspan	generated
@@ -4948,8 +5407,8 @@ TGeomPoint.set_tstzspan temporal_set_tstzspan	ooExclude: the model leaves it out
 TGeomPoint.shift_scale_time temporal_shift_scale_time	the crate's trait Temporal holds the name
 TGeomPoint.shift_scale_time_intl temporal_shift_scale_time_intl	ooExclude: the model leaves it out
 TGeomPoint.shift_time temporal_shift_time	the crate's trait Temporal holds the name
-TGeomPoint.shortest_line shortestline_tgeo_geo	answers a geometry MEOS may not give
-TGeomPoint.shortest_line shortestline_tgeo_tgeo	answers a geometry MEOS may not give
+TGeomPoint.shortest_line shortestline_tgeo_geo	the crate's trait TGeoTrait holds the name
+TGeomPoint.shortest_line shortestline_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeomPoint.skiplist_make temporal_skiplist_make	ooExclude: the model leaves it out
 TGeomPoint.skiplist_splice temporal_skiplist_splice	ooExclude: the model leaves it out
 TGeomPoint.sortkey temporal_sortkey	generated
@@ -4991,9 +5450,9 @@ TGeomPoint.stops temporal_stops	the crate's trait Temporal holds the name
 TGeomPoint.subtype temporal_subtype	answers a value MEOS keeps
 TGeomPoint.t_disjoint tdisjoint_tgeo_geo	generated
 TGeomPoint.t_disjoint tdisjoint_tgeo_tgeo	generated
-TGeomPoint.t_distance tdistance_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.t_distance tdistance_tgeo_geo	generated
 TGeomPoint.t_distance tdistance_tgeo_tgeo	generated
-TGeomPoint.t_dwithin tdwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.t_dwithin tdwithin_tgeo_geo	generated
 TGeomPoint.t_dwithin tdwithin_tgeo_tgeo	generated
 TGeomPoint.t_equal teq_temporal_temporal	generated
 TGeomPoint.t_equal teq_tgeo_geo	generated
@@ -5010,7 +5469,7 @@ TGeomPoint.tcount_combinefn temporal_tcount_combinefn	ooExclude: the model leave
 TGeomPoint.tcount_transfn temporal_tcount_transfn	ooExclude: the model leaves it out
 TGeomPoint.temporal_disjoint tdisjoint_tgeo_geo	the crate's trait TGeoTrait holds the name
 TGeomPoint.temporal_disjoint tdisjoint_tgeo_tgeo	the crate's trait TGeoTrait holds the name
-TGeomPoint.temporal_dwithin tdwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeomPoint.temporal_dwithin tdwithin_tgeo_geo	generated
 TGeomPoint.temporal_dwithin tdwithin_tgeo_tgeo	generated
 TGeomPoint.temporal_equal teq_temporal_temporal	generated
 TGeomPoint.temporal_equal teq_tgeo_geo	generated
@@ -5043,7 +5502,9 @@ TGeomPoint.tmax_combinefn temporal_tmax_combinefn	ooExclude: the model leaves it
 TGeomPoint.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TGeomPoint.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeomPoint.tne tne_temporal_base	ooExclude: the model leaves it out
+TGeomPoint.to_geomeas tgeo_to_geomeas	tpoint_to_geomeas answers it for the class
 TGeomPoint.to_geomeas tpoint_to_geomeas	generated
+TGeomPoint.to_geomeas_intl tspatial_to_geomeas_intl	ooExclude: the model leaves it out
 TGeomPoint.to_stbox tspatial_to_stbox	generated
 TGeomPoint.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeomPoint.to_tgeogpoint tgeompoint_to_tgeogpoint	generated
@@ -5060,7 +5521,7 @@ TGeomPoint.transform tspatial_transform	the crate's trait TGeoTrait holds the na
 TGeomPoint.transform_pipeline tspatial_transform_pipeline	generated
 TGeomPoint.translate tgeo_translate	generated
 TGeomPoint.transscale tgeo_transscale	generated
-TGeomPoint.traversed_area tgeo_traversed_area	answer (GSERIALIZED *) names no class
+TGeomPoint.traversed_area tgeo_traversed_area	the crate's trait TGeoTrait holds the name
 TGeomPoint.tsample temporal_tsample	generated
 TGeomPoint.tsequence temporal_tsequence	ooExclude: the model leaves it out
 TGeomPoint.tsequenceset temporal_tsequenceset	ooExclude: the model leaves it out
@@ -5258,7 +5719,7 @@ TGeometry.a_covers acovers_tgeo_geo	generated
 TGeometry.a_covers acovers_tgeo_tgeo	generated
 TGeometry.a_disjoint adisjoint_tgeo_geo	generated
 TGeometry.a_disjoint adisjoint_tgeo_tgeo	generated
-TGeometry.a_dwithin adwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.a_dwithin adwithin_tgeo_geo	generated
 TGeometry.a_dwithin adwithin_tgeo_tgeo	generated
 TGeometry.a_equal always_eq_tgeo_geo	generated
 TGeometry.a_equal always_eq_tgeo_tgeo	generated
@@ -5288,7 +5749,7 @@ TGeometry.always_covers acovers_tgeo_geo	generated
 TGeometry.always_covers acovers_tgeo_tgeo	generated
 TGeometry.always_disjoint adisjoint_tgeo_geo	generated
 TGeometry.always_disjoint adisjoint_tgeo_tgeo	generated
-TGeometry.always_dwithin adwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.always_dwithin adwithin_tgeo_geo	generated
 TGeometry.always_dwithin adwithin_tgeo_tgeo	generated
 TGeometry.always_eq always_eq_base_temporal	ooExclude: the model leaves it out
 TGeometry.always_eq always_eq_temporal_base	ooExclude: the model leaves it out
@@ -5323,7 +5784,7 @@ TGeometry.as_ewkt tspatial_as_ewkt	the crate's trait TGeoTrait holds the name
 TGeometry.as_hexewkb tspatial_as_hexewkb	generated
 TGeometry.as_hexwkb temporal_as_hexwkb	the crate's trait MeosEnum holds the name
 TGeometry.as_mfjson temporal_as_mfjson	the crate's trait MeosEnum holds the name
-TGeometry.as_text tspatial_as_text	one name over signatures that are not one operand each
+TGeometry.as_text tspatial_as_text	generated
 TGeometry.as_tinstant temporal_as_tinstant	generated
 TGeometry.as_tsequence temporal_as_tsequence	generated
 TGeometry.as_tsequenceset temporal_as_tsequenceset	generated
@@ -5335,7 +5796,7 @@ TGeometry.at_timestamptz temporal_at_timestamptz	generated
 TGeometry.at_tstzset temporal_at_tstzset	generated
 TGeometry.at_tstzspan temporal_at_tstzspan	generated
 TGeometry.at_tstzspanset temporal_at_tstzspanset	generated
-TGeometry.at_value tgeo_at_value	the crate's trait Temporal holds the name
+TGeometry.at_value tgeo_at_value	argument gs (GSERIALIZED *) has no rule
 TGeometry.at_values temporal_at_values	argument set is a GeomSet, a class the layer does not generate
 TGeometry.average_hausdorff_distance temporal_average_hausdorff_distance	argument temp2 names no class
 TGeometry.back back_tspatial_stbox	generated
@@ -5381,7 +5842,7 @@ TGeometry.e_covers ecovers_tgeo_geo	generated
 TGeometry.e_covers ecovers_tgeo_tgeo	generated
 TGeometry.e_disjoint edisjoint_tgeo_geo	generated
 TGeometry.e_disjoint edisjoint_tgeo_tgeo	generated
-TGeometry.e_dwithin edwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.e_dwithin edwithin_tgeo_geo	generated
 TGeometry.e_dwithin edwithin_tgeo_tgeo	generated
 TGeometry.e_equal ever_eq_tgeo_geo	generated
 TGeometry.e_equal ever_eq_tgeo_tgeo	generated
@@ -5406,7 +5867,7 @@ TGeometry.ever_covers ecovers_tgeo_geo	the crate's trait TGeoTrait holds the nam
 TGeometry.ever_covers ecovers_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeometry.ever_disjoint edisjoint_tgeo_geo	generated
 TGeometry.ever_disjoint edisjoint_tgeo_tgeo	generated
-TGeometry.ever_dwithin edwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.ever_dwithin edwithin_tgeo_geo	generated
 TGeometry.ever_dwithin edwithin_tgeo_tgeo	generated
 TGeometry.ever_eq ever_eq_base_temporal	ooExclude: the model leaves it out
 TGeometry.ever_eq ever_eq_temporal_base	ooExclude: the model leaves it out
@@ -5502,7 +5963,7 @@ TGeometry.minus_timestamptz temporal_minus_timestamptz	generated
 TGeometry.minus_tstzset temporal_minus_tstzset	generated
 TGeometry.minus_tstzspan temporal_minus_tstzspan	generated
 TGeometry.minus_tstzspanset temporal_minus_tstzspanset	generated
-TGeometry.minus_value tgeo_minus_value	the crate's trait Temporal holds the name
+TGeometry.minus_value tgeo_minus_value	argument gs (GSERIALIZED *) has no rule
 TGeometry.minus_values temporal_minus_values	argument set is a GeomSet, a class the layer does not generate
 TGeometry.nad nad_tgeo_geo	generated
 TGeometry.nad nad_tgeo_stbox	generated
@@ -5517,7 +5978,7 @@ TGeometry.occurrence temporal_occurrence	generated
 TGeometry.occurrence_origins temporal_occurrence_origins	generated
 TGeometry.occurrences temporal_occurrences	answers an array of Temporal *
 TGeometry.occurrences_rows temporal_occurrences_rows	argument s names no class
-TGeometry.out temporal_out	one name over signatures that are not one operand each
+TGeometry.out temporal_out	tspatial_as_text answers it for the class
 TGeometry.overabove overabove_tspatial_stbox	generated
 TGeometry.overabove overabove_tspatial_tspatial	generated
 TGeometry.overafter overafter_temporal_tstzspan	generated
@@ -5600,8 +6061,8 @@ TGeometry.set_tstzspan temporal_set_tstzspan	ooExclude: the model leaves it out
 TGeometry.shift_scale_time temporal_shift_scale_time	the crate's trait Temporal holds the name
 TGeometry.shift_scale_time_intl temporal_shift_scale_time_intl	ooExclude: the model leaves it out
 TGeometry.shift_time temporal_shift_time	the crate's trait Temporal holds the name
-TGeometry.shortest_line shortestline_tgeo_geo	answers a geometry MEOS may not give
-TGeometry.shortest_line shortestline_tgeo_tgeo	answers a geometry MEOS may not give
+TGeometry.shortest_line shortestline_tgeo_geo	the crate's trait TGeoTrait holds the name
+TGeometry.shortest_line shortestline_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeometry.skiplist_make temporal_skiplist_make	ooExclude: the model leaves it out
 TGeometry.skiplist_splice temporal_skiplist_splice	ooExclude: the model leaves it out
 TGeometry.sortkey temporal_sortkey	generated
@@ -5648,7 +6109,7 @@ TGeometry.t_disjoint tdisjoint_tgeo_geo	generated
 TGeometry.t_disjoint tdisjoint_tgeo_tgeo	generated
 TGeometry.t_distance tdistance_tgeo_geo	generated
 TGeometry.t_distance tdistance_tgeo_tgeo	generated
-TGeometry.t_dwithin tdwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.t_dwithin tdwithin_tgeo_geo	generated
 TGeometry.t_dwithin tdwithin_tgeo_tgeo	generated
 TGeometry.t_equal teq_temporal_temporal	generated
 TGeometry.t_equal teq_tgeo_geo	generated
@@ -5667,7 +6128,7 @@ TGeometry.temporal_covers tcovers_tgeo_geo	the crate's trait TGeoTrait holds the
 TGeometry.temporal_covers tcovers_tgeo_tgeo	the crate's trait TGeoTrait holds the name
 TGeometry.temporal_disjoint tdisjoint_tgeo_geo	the crate's trait TGeoTrait holds the name
 TGeometry.temporal_disjoint tdisjoint_tgeo_tgeo	the crate's trait TGeoTrait holds the name
-TGeometry.temporal_dwithin tdwithin_tgeo_geo	argument gs is a Geometry, a class the layer does not generate
+TGeometry.temporal_dwithin tdwithin_tgeo_geo	generated
 TGeometry.temporal_dwithin tdwithin_tgeo_tgeo	generated
 TGeometry.temporal_equal teq_temporal_temporal	generated
 TGeometry.temporal_equal teq_tgeo_geo	generated
@@ -5699,6 +6160,8 @@ TGeometry.tmax_combinefn temporal_tmax_combinefn	ooExclude: the model leaves it 
 TGeometry.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TGeometry.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeometry.tne tne_temporal_base	ooExclude: the model leaves it out
+TGeometry.to_geomeas tgeo_to_geomeas	generated
+TGeometry.to_geomeas_intl tspatial_to_geomeas_intl	ooExclude: the model leaves it out
 TGeometry.to_stbox tspatial_to_stbox	generated
 TGeometry.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeometry.to_tcbuffer tgeometry_to_tcbuffer	answers a TCBuffer, a class the layer does not generate

@@ -24,8 +24,7 @@
  *****************************************************************************/
 
 use chrono::{NaiveDateTime, TimeZone, Utc};
-use geos::Geometry;
-use meos::{meos_initialize, TGeomPointSequence};
+use meos::{meos_initialize, Geometry, TGeomPointSequence};
 use polars::prelude::*;
 use std::{collections::HashMap, process};
 
@@ -59,7 +58,7 @@ fn main() {
 
         let t = Utc
             .from_utc_datetime(&NaiveDateTime::parse_from_str(t_str, "%Y-%m-%d %H:%M:%S").unwrap());
-        let geom = Geometry::new_from_wkt(&format!("POINT({lon} {lat})")).unwrap();
+        let geom: Geometry = format!("POINT({lon} {lat})").parse().unwrap();
         ship_points.entry(mmsi).or_default().push((geom, t));
     }
 

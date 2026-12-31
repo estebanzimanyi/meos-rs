@@ -31,9 +31,7 @@ pub use number::tfloat::*;
 pub use number::tint::*;
 pub use number::tnumber::TNumber;
 
-#[cfg(feature = "geos")]
 mod geo;
-#[cfg(feature = "geos")]
 pub use geo::{tgeo::*, tgeogpoint::*, tgeography::*, tgeometry::*, tgeompoint::*};
 
 mod tbool;

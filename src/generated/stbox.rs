@@ -25,10 +25,14 @@
 
 //! The class of its name; see the module of the generated layer.
 // The documentation of each member is the catalog's prose, and a parameter keeps
-// the name of its C function (scalex, scaley).
-#![allow(clippy::doc_markdown, clippy::similar_names)]
+// the name of its C function (scalex, scaley, the a to i of an affine matrix).
+#![allow(
+    clippy::doc_markdown,
+    clippy::many_single_char_names,
+    clippy::similar_names
+)]
 
-use super::{ops, TsTzSpan};
+use super::{ops, Geography, Geometry, TsTzSpan};
 use crate::ParseError;
 use chrono::{DateTime, TimeDelta, Utc};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -122,15 +126,13 @@ impl STBox {
     #[doc(alias = "stbox_from_wkb")]
     fn from_binary(wkb: &[u8]) -> Result<STBox, ParseError> = stbox_from_wkb(wkb, wkb.len()) [read];
 
-    #[cfg(feature = "geos")]
     /// Return a spatiotemporal box from a geometry/geography and a timestamptz.
     #[doc(alias = "geo_timestamptz_to_stbox")]
-    fn from_geo_timestamptz(gs: &geos::Geometry, t: DateTime<Utc>) -> Option<STBox> = geo_timestamptz_to_stbox(crate::call::Geometry(gs), t);
+    fn from_geo_timestamptz(gs: &Geometry, t: DateTime<Utc>) -> Option<STBox> = geo_timestamptz_to_stbox(gs.inner(), t);
 
-    #[cfg(feature = "geos")]
     /// Return a spatiotemporal box from a geometry/geography and a timestamptz span.
     #[doc(alias = "geo_tstzspan_to_stbox")]
-    fn from_geo_tstzspan(gs: &geos::Geometry, s: &TsTzSpan) -> Option<STBox> = geo_tstzspan_to_stbox(crate::call::Geometry(gs), s.inner());
+    fn from_geo_tstzspan(gs: &Geometry, s: &TsTzSpan) -> Option<STBox> = geo_tstzspan_to_stbox(gs.inner(), s.inner());
 
     /// Return the spatiotemporal bounding box of an H3 cell and a timestamptz.
     #[doc(alias = "h3index_timestamptz_to_stbox")]
@@ -176,16 +178,14 @@ impl STBox {
     #[doc(alias = "stbox_get_space")]
     fn get_space(&self) -> STBox = stbox_get_space(self.inner());
 
-    #[cfg(feature = "geos")]
     /// Return a tile in the spatial grid of a spatiotemporal box.
     #[doc(alias = "stbox_get_space_tile")]
-    fn get_space_tile(point: &geos::Geometry, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &geos::Geometry) -> Option<STBox> = stbox_get_space_tile(crate::call::Geometry(point), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), crate::call::Geometry(sorigin));
+    fn get_space_tile(point: &Geometry, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &Geometry) -> Option<STBox> = stbox_get_space_tile(point.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), sorigin.inner());
 
-    #[cfg(feature = "geos")]
     /// Return a tile in the spatiotemporal grid of a spatiotemporal box.
     #[doc(alias = "stbox_get_space_time_tile")]
     #[allow(clippy::too_many_arguments)]
-    fn get_space_time_tile(point: &geos::Geometry, t: DateTime<Utc>, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &geos::Geometry, torigin: DateTime<Utc>, zone: &str) -> Option<STBox> = stbox_get_space_time_tile(crate::call::Geometry(point), t, Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, crate::call::Geometry(sorigin), torigin, zone);
+    fn get_space_time_tile(point: &Geometry, t: DateTime<Utc>, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &Geometry, torigin: DateTime<Utc>, zone: &str) -> Option<STBox> = stbox_get_space_time_tile(point.inner(), t, Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, sorigin.inner(), torigin, zone);
 
     /// Return a tile in the temporal grid of a spatiotemporal box.
     #[doc(alias = "stbox_get_time_tile")]
@@ -283,16 +283,14 @@ impl STBox {
     #[doc(alias = "stbox_sortkey")]
     fn sortkey(&self) -> Vec<u8> = stbox_sortkey(self.inner(), &raw mut size_out) [sized size_out];
 
-    #[cfg(feature = "geos")]
     /// Return the spatial grid of a spatiotemporal box.
     #[doc(alias = "stbox_space_tiles")]
-    fn space_tiles(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &geos::Geometry, border_inc: impl Into<bool>) -> Vec<STBox> = stbox_space_tiles(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), crate::call::Geometry(sorigin), Into::<bool>::into(border_inc), &raw mut count) [block count];
+    fn space_tiles(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &Geometry, border_inc: impl Into<bool>) -> Vec<STBox> = stbox_space_tiles(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), sorigin.inner(), Into::<bool>::into(border_inc), &raw mut count) [block count];
 
-    #[cfg(feature = "geos")]
     /// Return the spatiotemporal grid of a spatiotemporal box.
     #[doc(alias = "stbox_space_time_tiles")]
     #[allow(clippy::too_many_arguments)]
-    fn space_time_tiles(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &geos::Geometry, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = stbox_space_time_tiles(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, crate::call::Geometry(sorigin), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
+    fn space_time_tiles(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &Geometry, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = stbox_space_time_tiles(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, sorigin.inner(), torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
     /// Return the SRID of a spatiotemporal box.
     #[doc(alias = "stbox_srid")]
@@ -318,15 +316,17 @@ impl STBox {
     #[doc(alias = "stbox_time_tiles")]
     fn time_tiles(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = stbox_time_tiles(self.inner(), duration, torigin, Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
-    #[cfg(feature = "geos")]
+    /// Return a spatiotemporal box converted as a geometry/geography.
+    #[doc(alias = "stbox_to_geo")]
+    fn to_geo(&self) -> Geometry = stbox_to_geo(self.inner());
+
     /// Convert a spatiotemporal box, planar or geodetic, into a geography.
     #[doc(alias = "stbox_to_geog")]
-    fn to_geog(&self) -> Result<geos::Geometry, geos::Error> = stbox_to_geog(self.inner());
+    fn to_geog(&self) -> Geography = stbox_to_geog(self.inner());
 
-    #[cfg(feature = "geos")]
     /// Convert a spatiotemporal box, planar or geodetic, into a geometry.
     #[doc(alias = "stbox_to_geom")]
-    fn to_geom(&self) -> Result<geos::Geometry, geos::Error> = stbox_to_geom(self.inner());
+    fn to_geom(&self) -> Geometry = stbox_to_geom(self.inner());
 
     /// Convert a spatiotemporal box into a timestamptz span.
     #[doc(alias = "stbox_to_tstzspan")]

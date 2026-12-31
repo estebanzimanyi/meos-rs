@@ -144,6 +144,14 @@ macro_rules! impl_meos_arg_by_value {
 
 impl_meos_arg_by_value!(bool, i32, f64);
 
+/// A value a class owns, which MEOS reads through its pointer.
+impl<T> MeosArg for *const T {
+    type Arg = *const T;
+    fn as_arg(&self) -> *const T {
+        *self
+    }
+}
+
 impl<T> MeosArg for Owned<T> {
     type Arg = *mut T;
     fn as_arg(&self) -> *mut T {

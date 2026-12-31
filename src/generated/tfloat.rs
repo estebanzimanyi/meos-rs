@@ -25,14 +25,17 @@
 
 //! The class of its name; see the module of the generated layer.
 // The documentation of each member is the catalog's prose, and a parameter keeps
-// the name of its C function (scalex, scaley).
-#![allow(clippy::doc_markdown, clippy::similar_names)]
+// the name of its C function (scalex, scaley, the a to i of an affine matrix).
+#![allow(
+    clippy::doc_markdown,
+    clippy::many_single_char_names,
+    clippy::similar_names
+)]
 
 use super::{ops, FloatSet, FloatSpan, FloatSpanSet, TBox, TsTzSet, TsTzSpan, TsTzSpanSet};
-#[cfg(feature = "geos")]
-use crate::TGeomPoint;
 use crate::{
-    ParseError, TFloat, TFloatInstant, TFloatSequence, TFloatSequenceSet, TInt, Temporal as _,
+    ParseError, TFloat, TFloatInstant, TFloatSequence, TFloatSequenceSet, TGeomPoint, TInt,
+    Temporal as _,
 };
 use chrono::{DateTime, TimeDelta, Utc};
 
@@ -50,7 +53,6 @@ fn after_timestamptz(&self, t: DateTime<Utc>, strict: impl Into<bool>) -> Option
 #[doc(alias = "temporal_as_wkb")]
 fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = temporal_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
-#[cfg(feature = "geos")]
 /// Return the values a trajectory reads as a CoverageJSON coverage.
 #[doc(alias = "tfloat_as_coveragejson")]
 fn as_coverage_json(&self, traj: &impl crate::Temporal<Enum = TGeomPoint>) -> String = tfloat_as_coveragejson(self.inner(), traj.inner(), &raw mut size_out) [sized size_out];

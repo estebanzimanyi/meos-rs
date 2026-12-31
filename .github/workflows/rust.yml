@@ -42,30 +42,17 @@ jobs:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
 
-    # The geos crate is the object layer's geometry type, so its library stays.
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y --fix-missing libgeos-dev
-
     - name: Add library to LDPATH
       run: echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib" >> $GITHUB_ENV
 
     - name: Build
-      run: cargo build --verbose --no-default-features --features geos
+      run: cargo build --verbose
 
     - name: Clippy
-      run: cargo clippy --all-targets --no-default-features --features geos -- -D warnings
+      run: cargo clippy --all-targets -- -D warnings
 
     - name: Run tests
-      run: cargo test --verbose --no-default-features --features geos
-
-    # The crate without the geos feature: the spatiotemporal types, the examples and the
-    # README examples are left out.
-    - name: Build, lint and test without the geos feature
-      run: |
-        cargo clippy --no-default-features -- -D warnings
-        cargo test --no-default-features
+      run: cargo test --verbose
 
     - name: Download example data
       run: |
@@ -74,9 +61,9 @@ jobs:
 
     - name: Run examples
       run: |
-        cargo run --example 01_hello_world --no-default-features --features geos
-        cargo run --example 02_ais_read --no-default-features --features geos
-        cargo run --example 03_ais_assemble --no-default-features --features geos
+        cargo run --example 01_hello_world
+        cargo run --example 02_ais_read
+        cargo run --example 03_ais_assemble
 
   memory:
     name: Memory (valgrind)
@@ -106,7 +93,7 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y --fix-missing libgeos-dev valgrind
+        sudo apt-get install -y --fix-missing valgrind
 
     - name: Add library to LDPATH
       run: echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib" >> $GITHUB_ENV
@@ -124,10 +111,10 @@ jobs:
           valgrind --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
           --suppressions=.github/valgrind.supp
       run: |
-        cargo test --lib --no-default-features --features geos -- --test-threads=1
-        cargo run --example 01_hello_world --no-default-features --features geos
-        cargo run --example 02_ais_read --no-default-features --features geos
-        cargo run --example 03_ais_assemble --no-default-features --features geos
+        cargo test --lib -- --test-threads=1
+        cargo run --example 01_hello_world
+        cargo run --example 02_ais_read
+        cargo run --example 03_ais_assemble
 
   ffi-drift:
     name: FFI matches bindgen over the headers and the catalog
@@ -200,12 +187,11 @@ jobs:
         submodules: recursive
 
     # The libraries a MEOS build with every family finds on the system beside the ones
-    # meos-src builds: libxml2 and zlib, PROJ and SQLite for the GDAL below, and GEOS, which
-    # the geos crate links as the geometry type of the object layer.
+    # meos-src builds: libxml2 and zlib, and PROJ and SQLite for the GDAL below.
     - name: Install build tools
       run: |
         sudo apt-get update
-        sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev libnetcdf-dev libgeos-dev
+        sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev libnetcdf-dev
 
     # The RASTER family links GDAL, built without GEOS by the script MEOS-API's
     # provision-meos action builds it with, at the commit the system job pins.

@@ -200,7 +200,7 @@ fn main() {
     writer.write_record(["mmsi", "trip", "sog"]).unwrap();
 
     for trip in &trips {
-        let trip_str = trip.trip.as_ref().unwrap().as_wkt(5); // Adjust as per actual method in `pymeos`
+        let trip_str = trip.trip.as_ref().unwrap().as_text(5); // Adjust as per actual method in `pymeos`
         let sog_str = format!("{:?}", trip.sog.as_ref().unwrap());
         writer
             .write_record(&[trip.mmsi.to_string(), trip_str, sog_str])

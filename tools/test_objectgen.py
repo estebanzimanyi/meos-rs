@@ -202,6 +202,29 @@ class Lines(unittest.TestCase):
             "fn coords(&self) -> Vec<Option<f64>> = floatspan_coords(self.inner(), &raw mut ycoords,"
             " &raw mut count) [flagged count ycoords];")
 
+    def test_a_geometry_is_a_geometry_of_the_class_its_sql_type_names(self):
+        # One C type, told apart by the SQL type with its modifier left out.
+        for sql, cls in (("geometry(Point)", "Geometry"), ("geography", "Geography")):
+            f = function("floatspan_geo", "GSERIALIZED *", [SELF, param("gs", "const GSERIALIZED *")],
+                         [{"args": ["floatspan", sql], "ret": sql}], {"nullableResult": "if (! result)"})
+            self.assertEqual(
+                self.line(f, ooName="geo"),
+                f"fn geo(&self, gs: &{cls}) -> Option<{cls}> = floatspan_geo(self.inner(), gs.inner());")
+
+    def test_a_member_named_from_a_format_reads_it(self):
+        f = function("floatspan_from_text", "Span *", [param("wkt", "const char *")],
+                     [{"args": ["text"], "ret": "floatspan"}])
+        self.assertEqual(
+            self.line(f, ooName="fromText", role="accessor", scope="companion"),
+            "fn from_text(wkt: &str) -> Result<FloatSpan, ParseError> = floatspan_from_text(wkt) [read wkt];")
+
+    def test_the_arguments_after_an_operand_are_its_method_s(self):
+        f = function("floatspan_near", "bool", [SELF, param("t", "const Span *"), param("dist", "double")],
+                     [{"args": ["floatspan", "floatspan", "float"], "ret": "boolean"}])
+        gen, meth = generate(f, ooName="near", role="operator", otherClass="FloatSpan")
+        self.assertIsNotNone(meth, gen.ledger)
+        self.assertEqual((meth.operand, [n for n, _t in meth.extra]), (("t", "&FloatSpan"), ["dist"]))
+
 
 class Bound(unittest.TestCase):
     """The value of an argument an SQL signature binds, typed as its C parameter."""

@@ -26,7 +26,6 @@
 //! With every trait of the crate in scope, as `use meos::*` brings them, each method name resolves
 //! to one method: a name two traits of one type define makes the call ambiguous (E0034).
 
-use geos::Geometry;
 use meos::*;
 
 #[test]
@@ -52,7 +51,7 @@ fn the_relationships_of_a_temporal_point_resolve_with_every_trait_in_scope() {
     let q: TGeomPoint = "[Point(0 0)@2001-01-01, Point(2 2)@2001-01-02]"
         .parse()
         .unwrap();
-    let origin = Geometry::new_from_wkt("Point(0 0)").unwrap();
+    let origin = "Point(0 0)".parse::<meos::Geometry>().unwrap();
     assert!(p.contains(&origin));
     assert!(p.temporal_contains(&q).is_some());
     assert!(p.temporally_contains(&q));

@@ -31,7 +31,6 @@
 #![allow(deprecated)]
 
 use chrono::{TimeZone, Utc};
-use geos::Geom;
 use meos::*;
 
 /// A temporal float of two instants, the value each test reads.
@@ -82,10 +81,20 @@ fn a_member_answering_an_instant_or_a_sequence_answers_the_struct_of_the_family(
 
 #[test]
 fn a_spatial_member_takes_and_answers_a_geometry() {
-    let point = geos::Geometry::new_from_wkt("POINT(2 2)").unwrap();
+    let point = "POINT(2 2)".parse::<Geometry>().unwrap();
     assert_eq!(tpoint().e_touches(&point), Some(false));
-    let centroid = tpoint().tw_centroid().unwrap();
-    assert_eq!(centroid.to_wkt().unwrap(), "POINT (2 2)");
+    assert_eq!(tpoint().tw_centroid(), point);
+}
+
+/// A name over a geometry and a temporal point is one method, its further arguments after the
+/// operand (`#a_spatial_member_takes_and_answers_a_geometry` reads one of a geometry alone).
+#[test]
+fn an_operation_takes_a_geometry_and_a_temporal_point() {
+    let far = "POINT(100 100)".parse::<Geometry>().unwrap();
+    assert_eq!(tpoint().e_dwithin(&far, 1.0, true), Some(0));
+    assert_eq!(tpoint().e_dwithin(&tpoint(), 1.0, true), Some(1));
+    assert!(tpoint().t_distance(&far).unwrap().min_value() > 100.0);
+    assert_eq!(tpoint().t_distance(&tpoint()).unwrap().max_value(), 0.0);
 }
 
 #[test]
@@ -142,7 +151,7 @@ fn a_renamed_spatial_member_answers_as_its_successor() {
 /// members bind the spheroid argument to its SQL default.
 #[test]
 fn a_renamed_geodetic_member_answers_as_its_successor_on_the_spheroid() {
-    let east = geos::Geometry::new_from_wkt("POINT(3 0)").unwrap();
+    let east = "POINT(3 0)".parse::<Geography>().unwrap();
     let point: TGeogPoint = "[POINT(0 0)@2001-01-01, POINT(2 0)@2001-01-02]".parse().unwrap();
     assert_eq!(Some(point.nearest_approach_distance_to_geometry(&east)), point.nad(&east));
     assert_eq!(point.nearest_approach_distance(&point), point.nad(&point));

@@ -35,6 +35,8 @@ mod datespanset;
 mod floatset;
 mod floatspan;
 mod floatspanset;
+mod geography;
+mod geometry;
 mod intset;
 mod intspan;
 mod intspanset;
@@ -54,37 +56,21 @@ mod tfloat;
 mod tfloatinst;
 mod tfloatseq;
 mod tfloatseqset;
-#[cfg(feature = "geos")]
 mod tgeogpoint;
-#[cfg(feature = "geos")]
 mod tgeogpointinst;
-#[cfg(feature = "geos")]
 mod tgeogpointseq;
-#[cfg(feature = "geos")]
 mod tgeogpointseqset;
-#[cfg(feature = "geos")]
 mod tgeography;
-#[cfg(feature = "geos")]
 mod tgeographyinst;
-#[cfg(feature = "geos")]
 mod tgeographyseq;
-#[cfg(feature = "geos")]
 mod tgeographyseqset;
-#[cfg(feature = "geos")]
 mod tgeometry;
-#[cfg(feature = "geos")]
 mod tgeometryinst;
-#[cfg(feature = "geos")]
 mod tgeometryseq;
-#[cfg(feature = "geos")]
 mod tgeometryseqset;
-#[cfg(feature = "geos")]
 mod tgeompoint;
-#[cfg(feature = "geos")]
 mod tgeompointinst;
-#[cfg(feature = "geos")]
 mod tgeompointseq;
-#[cfg(feature = "geos")]
 mod tgeompointseqset;
 mod tint;
 mod tintinst;
@@ -108,6 +94,8 @@ pub use datespanset::DateSpanSet;
 pub use floatset::FloatSet;
 pub use floatspan::FloatSpan;
 pub use floatspanset::FloatSpanSet;
+pub use geography::Geography;
+pub use geometry::Geometry;
 pub use intset::IntSet;
 pub use intspan::IntSpan;
 pub use intspanset::IntSpanSet;

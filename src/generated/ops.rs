@@ -30,20 +30,16 @@
 
 use super::{
     BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, DateSpan, DateSpanSet, FloatSet, FloatSpan,
-    FloatSpanSet, IntSet, IntSpan, IntSpanSet, Raster, STBox, TBox, TextSet, TsTzSet, TsTzSpan,
-    TsTzSpanSet,
+    FloatSpanSet, Geography, Geometry, IntSet, IntSpan, IntSpanSet, Raster, STBox, TBox, TextSet,
+    TsTzSet, TsTzSpan, TsTzSpanSet,
 };
 use crate::{
     TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet, TFloat, TFloatInstant, TFloatSequence,
-    TFloatSequenceSet, TInt, TIntInstant, TIntSequence, TIntSequenceSet, TText, TTextInstant,
-    TTextSequence, TTextSequenceSet, Temporal as _,
-};
-#[cfg(feature = "geos")]
-use crate::{
-    TGeogPoint, TGeogPointInstant, TGeogPointSequence, TGeogPointSequenceSet, TGeography,
-    TGeographyInstant, TGeographySequence, TGeographySequenceSet, TGeomPoint, TGeomPointInstant,
-    TGeomPointSequence, TGeomPointSequenceSet, TGeometry, TGeometryInstant, TGeometrySequence,
-    TGeometrySequenceSet,
+    TFloatSequenceSet, TGeogPoint, TGeogPointInstant, TGeogPointSequence, TGeogPointSequenceSet,
+    TGeography, TGeographyInstant, TGeographySequence, TGeographySequenceSet, TGeomPoint,
+    TGeomPointInstant, TGeomPointSequence, TGeomPointSequenceSet, TGeometry, TGeometryInstant,
+    TGeometrySequence, TGeometrySequenceSet, TInt, TIntInstant, TIntSequence, TIntSequenceSet,
+    TText, TTextInstant, TTextSequence, TTextSequenceSet, Temporal as _,
 };
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 
@@ -90,6 +86,14 @@ impl Class for FloatSpanSet {
     type Ptr = *const meos_sys::SpanSet;
 }
 
+impl Class for Geography {
+    type Ptr = *const meos_sys::GSERIALIZED;
+}
+
+impl Class for Geometry {
+    type Ptr = *const meos_sys::GSERIALIZED;
+}
+
 impl Class for IntSet {
     type Ptr = *const meos_sys::Set;
 }
@@ -122,22 +126,18 @@ impl Class for TFloat {
     type Ptr = *const meos_sys::Temporal;
 }
 
-#[cfg(feature = "geos")]
 impl Class for TGeogPoint {
     type Ptr = *const meos_sys::Temporal;
 }
 
-#[cfg(feature = "geos")]
 impl Class for TGeography {
     type Ptr = *const meos_sys::Temporal;
 }
 
-#[cfg(feature = "geos")]
 impl Class for TGeomPoint {
     type Ptr = *const meos_sys::Temporal;
 }
 
-#[cfg(feature = "geos")]
 impl Class for TGeometry {
     type Ptr = *const meos_sys::Temporal;
 }
@@ -177,16 +177,78 @@ pub trait AContains<R: Class> {
     unsafe fn a_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl AContains<TGeometry> for &'_ geos::Geometry {
+impl AContains<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(acontains_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl AContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AContains<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(acontains_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl AContains<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -195,7 +257,6 @@ impl AContains<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AContains<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -204,7 +265,6 @@ impl AContains<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AContains<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -213,7 +273,6 @@ impl AContains<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AContains<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -233,16 +292,78 @@ pub trait ACovers<R: Class> {
     unsafe fn a_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl ACovers<TGeometry> for &'_ geos::Geometry {
+impl ACovers<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(acovers_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl ACovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ACovers<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(acovers_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl ACovers<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -251,7 +372,6 @@ impl ACovers<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ACovers<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -260,7 +380,6 @@ impl ACovers<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ACovers<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -269,7 +388,6 @@ impl ACovers<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ACovers<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -289,16 +407,142 @@ pub trait ADisjoint<R: Class> {
     unsafe fn a_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl ADisjoint<TGeomPoint> for &'_ geos::Geometry {
+impl ADisjoint<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl ADisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ADisjoint<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl ADisjoint<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -307,7 +551,6 @@ impl ADisjoint<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -316,7 +559,6 @@ impl ADisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -325,7 +567,6 @@ impl ADisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -334,16 +575,14 @@ impl ADisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ADisjoint<TGeogPoint> for &'_ geos::Geometry {
+impl ADisjoint<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -352,7 +591,6 @@ impl ADisjoint<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -361,7 +599,6 @@ impl ADisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -370,7 +607,6 @@ impl ADisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -379,16 +615,14 @@ impl ADisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ADisjoint<TGeometry> for &'_ geos::Geometry {
+impl ADisjoint<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -397,7 +631,6 @@ impl ADisjoint<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -406,7 +639,6 @@ impl ADisjoint<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -415,7 +647,6 @@ impl ADisjoint<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -424,16 +655,14 @@ impl ADisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ADisjoint<TGeography> for &'_ geos::Geometry {
+impl ADisjoint<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -442,7 +671,6 @@ impl ADisjoint<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -451,7 +679,6 @@ impl ADisjoint<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -460,12 +687,495 @@ impl ADisjoint<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ADisjoint<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(adisjoint_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `a_dwithin` takes, each with its own answer.
+pub trait ADwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `a_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn a_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl ADwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeography> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl ADwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn a_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
     }
 }
 
@@ -478,6 +1188,134 @@ pub trait AEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn a_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl AEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
 }
 
 impl AEqual<TBool> for bool {
@@ -664,16 +1502,14 @@ impl AEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AEqual<TGeomPoint> for &'_ geos::Geometry {
+impl AEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -682,7 +1518,6 @@ impl AEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -691,7 +1526,6 @@ impl AEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -700,7 +1534,6 @@ impl AEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -709,16 +1542,14 @@ impl AEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AEqual<TGeogPoint> for &'_ geos::Geometry {
+impl AEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -727,7 +1558,6 @@ impl AEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -736,7 +1566,6 @@ impl AEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -745,7 +1574,6 @@ impl AEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -754,16 +1582,14 @@ impl AEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AEqual<TGeometry> for &'_ geos::Geometry {
+impl AEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -772,7 +1598,6 @@ impl AEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -781,7 +1606,6 @@ impl AEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -790,7 +1614,6 @@ impl AEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -799,16 +1622,14 @@ impl AEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AEqual<TGeography> for &'_ geos::Geometry {
+impl AEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -817,7 +1638,6 @@ impl AEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -826,7 +1646,6 @@ impl AEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -835,7 +1654,6 @@ impl AEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1149,16 +1967,142 @@ pub trait AIntersects<R: Class> {
     unsafe fn a_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl AIntersects<TGeomPoint> for &'_ geos::Geometry {
+impl AIntersects<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(aintersects_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl AIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AIntersects<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(aintersects_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl AIntersects<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1167,7 +2111,6 @@ impl AIntersects<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1176,7 +2119,6 @@ impl AIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1185,7 +2127,6 @@ impl AIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1194,16 +2135,14 @@ impl AIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AIntersects<TGeogPoint> for &'_ geos::Geometry {
+impl AIntersects<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(aintersects_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(aintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1212,7 +2151,6 @@ impl AIntersects<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1221,7 +2159,6 @@ impl AIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1230,7 +2167,6 @@ impl AIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1239,16 +2175,14 @@ impl AIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AIntersects<TGeometry> for &'_ geos::Geometry {
+impl AIntersects<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(aintersects_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(aintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1257,7 +2191,6 @@ impl AIntersects<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1266,7 +2199,6 @@ impl AIntersects<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1275,7 +2207,6 @@ impl AIntersects<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1284,16 +2215,14 @@ impl AIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AIntersects<TGeography> for &'_ geos::Geometry {
+impl AIntersects<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(aintersects_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(aintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1302,7 +2231,6 @@ impl AIntersects<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1311,7 +2239,6 @@ impl AIntersects<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1320,7 +2247,6 @@ impl AIntersects<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AIntersects<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1634,6 +2560,134 @@ pub trait ANotEqual<R: Class> {
     unsafe fn a_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl ANotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ANotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
 impl ANotEqual<TBool> for bool {
     type Output = bool;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1818,16 +2872,14 @@ impl ANotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ANotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl ANotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1836,7 +2888,6 @@ impl ANotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1845,7 +2896,6 @@ impl ANotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1854,7 +2904,6 @@ impl ANotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1863,16 +2912,14 @@ impl ANotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ANotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl ANotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1881,7 +2928,6 @@ impl ANotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1890,7 +2936,6 @@ impl ANotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1899,7 +2944,6 @@ impl ANotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1908,16 +2952,14 @@ impl ANotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ANotEqual<TGeometry> for &'_ geos::Geometry {
+impl ANotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1926,7 +2968,6 @@ impl ANotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1935,7 +2976,6 @@ impl ANotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1944,7 +2984,6 @@ impl ANotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1953,16 +2992,14 @@ impl ANotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ANotEqual<TGeography> for &'_ geos::Geometry {
+impl ANotEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1971,7 +3008,6 @@ impl ANotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1980,7 +3016,6 @@ impl ANotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -1989,7 +3024,6 @@ impl ANotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ANotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2185,7 +3219,6 @@ impl AOverlaps<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeomPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2194,7 +3227,6 @@ impl AOverlaps<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2203,7 +3235,6 @@ impl AOverlaps<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2212,7 +3243,6 @@ impl AOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2221,7 +3251,6 @@ impl AOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2230,7 +3259,6 @@ impl AOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeogPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2239,7 +3267,6 @@ impl AOverlaps<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2248,7 +3275,6 @@ impl AOverlaps<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2257,7 +3283,6 @@ impl AOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2266,7 +3291,6 @@ impl AOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2275,7 +3299,6 @@ impl AOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeometry> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2284,7 +3307,6 @@ impl AOverlaps<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2293,7 +3315,6 @@ impl AOverlaps<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2302,7 +3323,6 @@ impl AOverlaps<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2311,7 +3331,6 @@ impl AOverlaps<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2320,7 +3339,6 @@ impl AOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeography> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2329,7 +3347,6 @@ impl AOverlaps<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2338,7 +3355,6 @@ impl AOverlaps<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2347,7 +3363,6 @@ impl AOverlaps<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2356,7 +3371,6 @@ impl AOverlaps<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AOverlaps<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2376,16 +3390,78 @@ pub trait ATouches<R: Class> {
     unsafe fn a_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl ATouches<TGeometry> for &'_ geos::Geometry {
+impl ATouches<Geometry> for &'_ TGeometry {
     type Output = Option<bool>;
-    unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(atouches_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl ATouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ATouches<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(atouches_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl ATouches<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2394,7 +3470,6 @@ impl ATouches<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ATouches<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2403,7 +3478,6 @@ impl ATouches<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ATouches<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2412,7 +3486,6 @@ impl ATouches<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ATouches<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn a_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2432,7 +3505,6 @@ pub trait Above<R: Class> {
     unsafe fn above_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2441,7 +3513,6 @@ impl Above<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2450,7 +3521,6 @@ impl Above<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2459,7 +3529,6 @@ impl Above<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2468,7 +3537,6 @@ impl Above<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2477,7 +3545,6 @@ impl Above<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2486,7 +3553,6 @@ impl Above<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2495,7 +3561,6 @@ impl Above<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2504,7 +3569,6 @@ impl Above<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2513,7 +3577,6 @@ impl Above<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2522,7 +3585,6 @@ impl Above<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2531,7 +3593,6 @@ impl Above<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2540,7 +3601,6 @@ impl Above<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2549,7 +3609,6 @@ impl Above<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2558,7 +3617,6 @@ impl Above<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2567,7 +3625,6 @@ impl Above<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2576,7 +3633,6 @@ impl Above<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2585,7 +3641,6 @@ impl Above<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2594,7 +3649,6 @@ impl Above<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -2603,7 +3657,6 @@ impl Above<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Above<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3282,7 +4335,6 @@ impl Adjacent<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3291,7 +4343,6 @@ impl Adjacent<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3300,7 +4351,6 @@ impl Adjacent<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3309,7 +4359,6 @@ impl Adjacent<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3318,7 +4367,6 @@ impl Adjacent<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3327,7 +4375,6 @@ impl Adjacent<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3336,7 +4383,6 @@ impl Adjacent<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3345,7 +4391,6 @@ impl Adjacent<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3354,7 +4399,6 @@ impl Adjacent<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3363,7 +4407,6 @@ impl Adjacent<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3372,7 +4415,6 @@ impl Adjacent<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3381,7 +4423,6 @@ impl Adjacent<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3390,7 +4431,6 @@ impl Adjacent<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3399,7 +4439,6 @@ impl Adjacent<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3408,7 +4447,6 @@ impl Adjacent<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3417,7 +4455,6 @@ impl Adjacent<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3426,7 +4463,6 @@ impl Adjacent<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3435,7 +4471,6 @@ impl Adjacent<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3444,7 +4479,6 @@ impl Adjacent<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3453,7 +4487,6 @@ impl Adjacent<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3462,7 +4495,6 @@ impl Adjacent<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3471,7 +4503,6 @@ impl Adjacent<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3480,7 +4511,6 @@ impl Adjacent<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3489,7 +4519,6 @@ impl Adjacent<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3498,7 +4527,6 @@ impl Adjacent<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3507,7 +4535,6 @@ impl Adjacent<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3516,7 +4543,6 @@ impl Adjacent<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -3525,7 +4551,6 @@ impl Adjacent<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Adjacent<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4009,7 +5034,6 @@ impl After<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4018,7 +5042,6 @@ impl After<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4027,7 +5050,6 @@ impl After<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4036,7 +5058,6 @@ impl After<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4045,7 +5066,6 @@ impl After<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4054,7 +5074,6 @@ impl After<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4063,7 +5082,6 @@ impl After<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4072,7 +5090,6 @@ impl After<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4081,7 +5098,6 @@ impl After<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4090,7 +5106,6 @@ impl After<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4099,7 +5114,6 @@ impl After<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4108,7 +5122,6 @@ impl After<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4117,7 +5130,6 @@ impl After<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4126,7 +5138,6 @@ impl After<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4135,7 +5146,6 @@ impl After<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4144,7 +5154,6 @@ impl After<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4153,7 +5162,6 @@ impl After<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4162,7 +5170,6 @@ impl After<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4171,7 +5178,6 @@ impl After<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4180,7 +5186,6 @@ impl After<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4189,7 +5194,6 @@ impl After<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4198,7 +5202,6 @@ impl After<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4207,7 +5210,6 @@ impl After<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4216,7 +5218,6 @@ impl After<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4225,7 +5226,6 @@ impl After<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4234,7 +5234,6 @@ impl After<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4243,7 +5242,6 @@ impl After<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4252,12 +5250,110 @@ impl After<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl After<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let ss = other;
         meos!(after_temporal_tstzspanset(receiver, ss.inner()))
+    }
+}
+
+/// The operand types `always_contains` takes, each with its own answer.
+pub trait AlwaysContains<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `always_contains` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn always_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acontains_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
@@ -4272,16 +5368,102 @@ pub trait AlwaysCovers<R: Class> {
     unsafe fn always_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysCovers<TGeometry> for &'_ geos::Geometry {
+impl AlwaysCovers<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(acovers_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl AlwaysCovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(acovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysCovers<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(acovers_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl AlwaysCovers<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4290,7 +5472,6 @@ impl AlwaysCovers<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysCovers<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4299,7 +5480,6 @@ impl AlwaysCovers<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysCovers<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4308,7 +5488,6 @@ impl AlwaysCovers<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysCovers<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4328,16 +5507,190 @@ pub trait AlwaysDisjoint<R: Class> {
     unsafe fn always_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysDisjoint<TGeomPoint> for &'_ geos::Geometry {
+impl AlwaysDisjoint<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl AlwaysDisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysDisjoint<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4346,7 +5699,6 @@ impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4355,7 +5707,6 @@ impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4364,7 +5715,6 @@ impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4373,16 +5723,14 @@ impl AlwaysDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysDisjoint<TGeogPoint> for &'_ geos::Geometry {
+impl AlwaysDisjoint<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4391,7 +5739,6 @@ impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4400,7 +5747,6 @@ impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4409,7 +5755,6 @@ impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4418,16 +5763,14 @@ impl AlwaysDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysDisjoint<TGeometry> for &'_ geos::Geometry {
+impl AlwaysDisjoint<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4436,7 +5779,6 @@ impl AlwaysDisjoint<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4445,7 +5787,6 @@ impl AlwaysDisjoint<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4454,7 +5795,6 @@ impl AlwaysDisjoint<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4463,16 +5803,14 @@ impl AlwaysDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysDisjoint<TGeography> for &'_ geos::Geometry {
+impl AlwaysDisjoint<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(adisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(adisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4481,7 +5819,6 @@ impl AlwaysDisjoint<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4490,7 +5827,6 @@ impl AlwaysDisjoint<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4499,12 +5835,495 @@ impl AlwaysDisjoint<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysDisjoint<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(adisjoint_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `always_dwithin` takes, each with its own answer.
+pub trait AlwaysDwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `always_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn always_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(adwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeography> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(adwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl AlwaysDwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn always_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(adwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
     }
 }
 
@@ -4517,6 +6336,134 @@ pub trait AlwaysEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn always_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(always_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
 }
 
 impl AlwaysEqual<TBool> for bool {
@@ -4703,16 +6650,14 @@ impl AlwaysEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysEqual<TGeomPoint> for &'_ geos::Geometry {
+impl AlwaysEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4721,7 +6666,6 @@ impl AlwaysEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4730,7 +6674,6 @@ impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4739,7 +6682,6 @@ impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4748,16 +6690,14 @@ impl AlwaysEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysEqual<TGeogPoint> for &'_ geos::Geometry {
+impl AlwaysEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4766,7 +6706,6 @@ impl AlwaysEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4775,7 +6714,6 @@ impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4784,7 +6722,6 @@ impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4793,16 +6730,14 @@ impl AlwaysEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysEqual<TGeometry> for &'_ geos::Geometry {
+impl AlwaysEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4811,7 +6746,6 @@ impl AlwaysEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4820,7 +6754,6 @@ impl AlwaysEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4829,7 +6762,6 @@ impl AlwaysEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4838,16 +6770,14 @@ impl AlwaysEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysEqual<TGeography> for &'_ geos::Geometry {
+impl AlwaysEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(always_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4856,7 +6786,6 @@ impl AlwaysEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4865,7 +6794,6 @@ impl AlwaysEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -4874,7 +6802,6 @@ impl AlwaysEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -5276,6 +7203,193 @@ impl AlwaysGreaterThan<TFloat> for &'_ TFloatSequenceSet {
     ) -> Self::Output {
         let temp2 = other;
         meos!(always_gt_temporal_temporal(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `always_intersects` takes, each with its own answer.
+pub trait AlwaysIntersects<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `always_intersects` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn always_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(aintersects_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
@@ -5686,6 +7800,182 @@ pub trait AlwaysNotEqual<R: Class> {
     unsafe fn always_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl AlwaysNotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysNotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(always_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
 impl AlwaysNotEqual<TBool> for bool {
     type Output = bool;
     unsafe fn always_not_equal_of(
@@ -5939,19 +8229,17 @@ impl AlwaysNotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysNotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl AlwaysNotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -5963,7 +8251,6 @@ impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -5975,7 +8262,6 @@ impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -5987,7 +8273,6 @@ impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -5999,19 +8284,17 @@ impl AlwaysNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysNotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl AlwaysNotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6023,7 +8306,6 @@ impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6035,7 +8317,6 @@ impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6047,7 +8328,6 @@ impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6059,19 +8339,17 @@ impl AlwaysNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysNotEqual<TGeometry> for &'_ geos::Geometry {
+impl AlwaysNotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6083,7 +8361,6 @@ impl AlwaysNotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6095,7 +8372,6 @@ impl AlwaysNotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6107,7 +8383,6 @@ impl AlwaysNotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6119,19 +8394,17 @@ impl AlwaysNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl AlwaysNotEqual<TGeography> for &'_ geos::Geometry {
+impl AlwaysNotEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(always_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(always_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6143,7 +8416,6 @@ impl AlwaysNotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6155,7 +8427,6 @@ impl AlwaysNotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6167,7 +8438,6 @@ impl AlwaysNotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysNotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_not_equal_of(
@@ -6366,7 +8636,6 @@ impl AlwaysOverlaps<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeomPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6375,7 +8644,6 @@ impl AlwaysOverlaps<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6384,7 +8652,6 @@ impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6393,7 +8660,6 @@ impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6402,7 +8668,6 @@ impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6411,7 +8676,6 @@ impl AlwaysOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeogPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6420,7 +8684,6 @@ impl AlwaysOverlaps<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6429,7 +8692,6 @@ impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6438,7 +8700,6 @@ impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6447,7 +8708,6 @@ impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6456,7 +8716,6 @@ impl AlwaysOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeometry> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6465,7 +8724,6 @@ impl AlwaysOverlaps<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6474,7 +8732,6 @@ impl AlwaysOverlaps<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6483,7 +8740,6 @@ impl AlwaysOverlaps<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6492,7 +8748,6 @@ impl AlwaysOverlaps<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6501,7 +8756,6 @@ impl AlwaysOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeography> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6510,7 +8764,6 @@ impl AlwaysOverlaps<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6519,7 +8772,6 @@ impl AlwaysOverlaps<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6528,7 +8780,6 @@ impl AlwaysOverlaps<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6537,12 +8788,110 @@ impl AlwaysOverlaps<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl AlwaysOverlaps<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn always_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(always_overlaps_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `always_touches` takes, each with its own answer.
+pub trait AlwaysTouches<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `always_touches` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn always_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl AlwaysTouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn always_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(atouches_geo_tpoint(receiver, temp.inner())[no_answer])
     }
 }
 
@@ -6557,7 +8906,6 @@ pub trait Back<R: Class> {
     unsafe fn back_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6566,7 +8914,6 @@ impl Back<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6575,7 +8922,6 @@ impl Back<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6584,7 +8930,6 @@ impl Back<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6593,7 +8938,6 @@ impl Back<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6602,7 +8946,6 @@ impl Back<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6611,7 +8954,6 @@ impl Back<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6620,7 +8962,6 @@ impl Back<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6629,7 +8970,6 @@ impl Back<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -6638,12 +8978,102 @@ impl Back<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Back<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn back_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(back_tspatial_tspatial(receiver, temp2.inner()))
+    }
+}
+
+/// The operand types `bearing` takes, each with its own answer.
+pub trait Bearing<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `bearing` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn bearing_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Bearing<Geometry> for &'_ Geometry {
+    type Output = Option<f64>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let gs2 = other;
+        meos!(bearing_point_point(receiver, gs2.inner(), &raw mut result) [found result])
+    }
+}
+
+impl Bearing<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geography> for &'_ Geography {
+    type Output = Option<f64>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let gs2 = other;
+        meos!(bearing_point_point(receiver, gs2.inner(), &raw mut result) [found result])
+    }
+}
+
+impl Bearing<Geography> for &'_ TGeogPoint {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
+    }
+}
+
+impl Bearing<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TFloat>;
+    unsafe fn bearing_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(bearing_point_tpoint(receiver, temp.inner()))
     }
 }
 
@@ -7122,7 +9552,6 @@ impl Before<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7131,7 +9560,6 @@ impl Before<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7140,7 +9568,6 @@ impl Before<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7149,7 +9576,6 @@ impl Before<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7158,7 +9584,6 @@ impl Before<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7167,7 +9592,6 @@ impl Before<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7176,7 +9600,6 @@ impl Before<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7185,7 +9608,6 @@ impl Before<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7194,7 +9616,6 @@ impl Before<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7203,7 +9624,6 @@ impl Before<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7212,7 +9632,6 @@ impl Before<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7221,7 +9640,6 @@ impl Before<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7230,7 +9648,6 @@ impl Before<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7239,7 +9656,6 @@ impl Before<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7248,7 +9664,6 @@ impl Before<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7257,7 +9672,6 @@ impl Before<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7266,7 +9680,6 @@ impl Before<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7275,7 +9688,6 @@ impl Before<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7284,7 +9696,6 @@ impl Before<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7293,7 +9704,6 @@ impl Before<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7302,7 +9712,6 @@ impl Before<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7311,7 +9720,6 @@ impl Before<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7320,7 +9728,6 @@ impl Before<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7329,7 +9736,6 @@ impl Before<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7338,7 +9744,6 @@ impl Before<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7347,7 +9752,6 @@ impl Before<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7356,7 +9760,6 @@ impl Before<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7365,7 +9768,6 @@ impl Before<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Before<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7385,7 +9787,6 @@ pub trait Below<R: Class> {
     unsafe fn below_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7394,7 +9795,6 @@ impl Below<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7403,7 +9803,6 @@ impl Below<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7412,7 +9811,6 @@ impl Below<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7421,7 +9819,6 @@ impl Below<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7430,7 +9827,6 @@ impl Below<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7439,7 +9835,6 @@ impl Below<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7448,7 +9843,6 @@ impl Below<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7457,7 +9851,6 @@ impl Below<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7466,7 +9859,6 @@ impl Below<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7475,7 +9867,6 @@ impl Below<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7484,7 +9875,6 @@ impl Below<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7493,7 +9883,6 @@ impl Below<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7502,7 +9891,6 @@ impl Below<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7511,7 +9899,6 @@ impl Below<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7520,7 +9907,6 @@ impl Below<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7529,7 +9915,6 @@ impl Below<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7538,7 +9923,6 @@ impl Below<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7547,7 +9931,6 @@ impl Below<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -7556,7 +9939,6 @@ impl Below<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Below<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn below_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8040,7 +10422,6 @@ impl Contained<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8049,7 +10430,6 @@ impl Contained<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8058,7 +10438,6 @@ impl Contained<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8067,7 +10446,6 @@ impl Contained<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8076,7 +10454,6 @@ impl Contained<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8085,7 +10462,6 @@ impl Contained<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8094,7 +10470,6 @@ impl Contained<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8103,7 +10478,6 @@ impl Contained<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8112,7 +10486,6 @@ impl Contained<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8121,7 +10494,6 @@ impl Contained<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8130,7 +10502,6 @@ impl Contained<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8139,7 +10510,6 @@ impl Contained<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8148,7 +10518,6 @@ impl Contained<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8157,7 +10526,6 @@ impl Contained<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8166,7 +10534,6 @@ impl Contained<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8175,7 +10542,6 @@ impl Contained<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8184,7 +10550,6 @@ impl Contained<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8193,7 +10558,6 @@ impl Contained<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8202,7 +10566,6 @@ impl Contained<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8211,7 +10574,6 @@ impl Contained<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8220,7 +10582,6 @@ impl Contained<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8229,7 +10590,6 @@ impl Contained<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8238,7 +10598,6 @@ impl Contained<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8247,7 +10606,6 @@ impl Contained<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8256,7 +10614,6 @@ impl Contained<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8265,7 +10622,6 @@ impl Contained<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8274,7 +10630,6 @@ impl Contained<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -8283,7 +10638,6 @@ impl Contained<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Contained<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9408,16 +11762,78 @@ pub trait EContains<R: Class> {
     unsafe fn e_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl EContains<TGeometry> for &'_ geos::Geometry {
+impl EContains<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(econtains_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl EContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EContains<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(econtains_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl EContains<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9426,7 +11842,6 @@ impl EContains<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EContains<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9435,7 +11850,6 @@ impl EContains<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EContains<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9444,7 +11858,6 @@ impl EContains<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EContains<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9464,16 +11877,78 @@ pub trait ECovers<R: Class> {
     unsafe fn e_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl ECovers<TGeometry> for &'_ geos::Geometry {
+impl ECovers<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(ecovers_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl ECovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ECovers<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(ecovers_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl ECovers<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9482,7 +11957,6 @@ impl ECovers<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ECovers<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9491,7 +11965,6 @@ impl ECovers<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ECovers<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9500,7 +11973,6 @@ impl ECovers<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ECovers<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9520,16 +11992,142 @@ pub trait EDisjoint<R: Class> {
     unsafe fn e_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl EDisjoint<TGeomPoint> for &'_ geos::Geometry {
+impl EDisjoint<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl EDisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EDisjoint<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl EDisjoint<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9538,7 +12136,6 @@ impl EDisjoint<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9547,7 +12144,6 @@ impl EDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9556,7 +12152,6 @@ impl EDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9565,16 +12160,14 @@ impl EDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EDisjoint<TGeogPoint> for &'_ geos::Geometry {
+impl EDisjoint<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9583,7 +12176,6 @@ impl EDisjoint<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9592,7 +12184,6 @@ impl EDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9601,7 +12192,6 @@ impl EDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9610,16 +12200,14 @@ impl EDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EDisjoint<TGeometry> for &'_ geos::Geometry {
+impl EDisjoint<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9628,7 +12216,6 @@ impl EDisjoint<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9637,7 +12224,6 @@ impl EDisjoint<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9646,7 +12232,6 @@ impl EDisjoint<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9655,16 +12240,14 @@ impl EDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EDisjoint<TGeography> for &'_ geos::Geometry {
+impl EDisjoint<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9673,7 +12256,6 @@ impl EDisjoint<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9682,7 +12264,6 @@ impl EDisjoint<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9691,12 +12272,495 @@ impl EDisjoint<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EDisjoint<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(edisjoint_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `e_dwithin` takes, each with its own answer.
+pub trait EDwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `e_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn e_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl EDwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeography> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EDwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn e_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
     }
 }
 
@@ -9709,6 +12773,134 @@ pub trait EEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn e_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
 }
 
 impl EEqual<TBool> for bool {
@@ -9895,16 +13087,14 @@ impl EEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EEqual<TGeomPoint> for &'_ geos::Geometry {
+impl EEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9913,7 +13103,6 @@ impl EEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9922,7 +13111,6 @@ impl EEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9931,7 +13119,6 @@ impl EEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9940,16 +13127,14 @@ impl EEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EEqual<TGeogPoint> for &'_ geos::Geometry {
+impl EEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9958,7 +13143,6 @@ impl EEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9967,7 +13151,6 @@ impl EEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9976,7 +13159,6 @@ impl EEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -9985,16 +13167,14 @@ impl EEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EEqual<TGeometry> for &'_ geos::Geometry {
+impl EEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10003,7 +13183,6 @@ impl EEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10012,7 +13191,6 @@ impl EEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10021,7 +13199,6 @@ impl EEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10030,16 +13207,14 @@ impl EEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EEqual<TGeography> for &'_ geos::Geometry {
+impl EEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10048,7 +13223,6 @@ impl EEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10057,7 +13231,6 @@ impl EEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10066,7 +13239,6 @@ impl EEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10380,16 +13552,142 @@ pub trait EIntersects<R: Class> {
     unsafe fn e_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl EIntersects<TGeomPoint> for &'_ geos::Geometry {
+impl EIntersects<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(eintersects_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl EIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EIntersects<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(eintersects_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl EIntersects<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10398,7 +13696,6 @@ impl EIntersects<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10407,7 +13704,6 @@ impl EIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10416,7 +13712,6 @@ impl EIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10425,16 +13720,14 @@ impl EIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EIntersects<TGeogPoint> for &'_ geos::Geometry {
+impl EIntersects<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(eintersects_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(eintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10443,7 +13736,6 @@ impl EIntersects<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10452,7 +13744,6 @@ impl EIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10461,7 +13752,6 @@ impl EIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10470,16 +13760,14 @@ impl EIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EIntersects<TGeometry> for &'_ geos::Geometry {
+impl EIntersects<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(eintersects_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(eintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10488,7 +13776,6 @@ impl EIntersects<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10497,7 +13784,6 @@ impl EIntersects<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10506,7 +13792,6 @@ impl EIntersects<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10515,16 +13800,14 @@ impl EIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EIntersects<TGeography> for &'_ geos::Geometry {
+impl EIntersects<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(eintersects_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(eintersects_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10533,7 +13816,6 @@ impl EIntersects<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10542,7 +13824,6 @@ impl EIntersects<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10551,7 +13832,6 @@ impl EIntersects<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EIntersects<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -10865,6 +14145,134 @@ pub trait ENotEqual<R: Class> {
     unsafe fn e_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl ENotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ENotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
 impl ENotEqual<TBool> for bool {
     type Output = bool;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11049,16 +14457,14 @@ impl ENotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ENotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl ENotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11067,7 +14473,6 @@ impl ENotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11076,7 +14481,6 @@ impl ENotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11085,7 +14489,6 @@ impl ENotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11094,16 +14497,14 @@ impl ENotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ENotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl ENotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11112,7 +14513,6 @@ impl ENotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11121,7 +14521,6 @@ impl ENotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11130,7 +14529,6 @@ impl ENotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11139,16 +14537,14 @@ impl ENotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ENotEqual<TGeometry> for &'_ geos::Geometry {
+impl ENotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11157,7 +14553,6 @@ impl ENotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11166,7 +14561,6 @@ impl ENotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11175,7 +14569,6 @@ impl ENotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11184,16 +14577,14 @@ impl ENotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl ENotEqual<TGeography> for &'_ geos::Geometry {
+impl ENotEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11202,7 +14593,6 @@ impl ENotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11211,7 +14601,6 @@ impl ENotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11220,7 +14609,6 @@ impl ENotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ENotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11416,7 +14804,6 @@ impl EOverlaps<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeomPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11425,7 +14812,6 @@ impl EOverlaps<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11434,7 +14820,6 @@ impl EOverlaps<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11443,7 +14828,6 @@ impl EOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11452,7 +14836,6 @@ impl EOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11461,7 +14844,6 @@ impl EOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeogPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11470,7 +14852,6 @@ impl EOverlaps<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11479,7 +14860,6 @@ impl EOverlaps<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11488,7 +14868,6 @@ impl EOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11497,7 +14876,6 @@ impl EOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11506,7 +14884,6 @@ impl EOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeometry> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11515,7 +14892,6 @@ impl EOverlaps<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11524,7 +14900,6 @@ impl EOverlaps<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11533,7 +14908,6 @@ impl EOverlaps<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11542,7 +14916,6 @@ impl EOverlaps<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11551,7 +14924,6 @@ impl EOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeography> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11560,7 +14932,6 @@ impl EOverlaps<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11569,7 +14940,6 @@ impl EOverlaps<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11578,7 +14948,6 @@ impl EOverlaps<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11587,7 +14956,6 @@ impl EOverlaps<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EOverlaps<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11607,16 +14975,78 @@ pub trait ETouches<R: Class> {
     unsafe fn e_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl ETouches<TGeometry> for &'_ geos::Geometry {
+impl ETouches<Geometry> for &'_ TGeometry {
     type Output = Option<bool>;
-    unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(etouches_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl ETouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl ETouches<TGeometry> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(etouches_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl ETouches<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11625,7 +15055,6 @@ impl ETouches<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ETouches<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11634,7 +15063,6 @@ impl ETouches<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ETouches<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11643,12 +15071,185 @@ impl ETouches<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl ETouches<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn e_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(etouches_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `ever_contains` takes, each with its own answer.
+pub trait EverContains<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `ever_contains` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn ever_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EverContains<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(econtains_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+/// The operand types `ever_covers` takes, each with its own answer.
+pub trait EverCovers<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `ever_covers` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn ever_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EverCovers<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverCovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ecovers_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
@@ -11663,16 +15264,190 @@ pub trait EverDisjoint<R: Class> {
     unsafe fn ever_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl EverDisjoint<TGeomPoint> for &'_ geos::Geometry {
+impl EverDisjoint<Geometry> for &'_ TGeomPoint {
     type Output = Option<bool>;
-    unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
+impl EverDisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edisjoint_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverDisjoint<TGeomPoint> for &'_ Geometry {
+    type Output = Option<bool>;
+    unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
+    }
+}
+
 impl EverDisjoint<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11681,7 +15456,6 @@ impl EverDisjoint<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11690,7 +15464,6 @@ impl EverDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11699,7 +15472,6 @@ impl EverDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11708,16 +15480,14 @@ impl EverDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverDisjoint<TGeogPoint> for &'_ geos::Geometry {
+impl EverDisjoint<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11726,7 +15496,6 @@ impl EverDisjoint<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11735,7 +15504,6 @@ impl EverDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11744,7 +15512,6 @@ impl EverDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11753,16 +15520,14 @@ impl EverDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverDisjoint<TGeometry> for &'_ geos::Geometry {
+impl EverDisjoint<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11771,7 +15536,6 @@ impl EverDisjoint<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11780,7 +15544,6 @@ impl EverDisjoint<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11789,7 +15552,6 @@ impl EverDisjoint<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11798,16 +15560,14 @@ impl EverDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverDisjoint<TGeography> for &'_ geos::Geometry {
+impl EverDisjoint<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(edisjoint_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(edisjoint_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11816,7 +15576,6 @@ impl EverDisjoint<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11825,7 +15584,6 @@ impl EverDisjoint<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -11834,12 +15592,495 @@ impl EverDisjoint<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverDisjoint<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(edisjoint_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `ever_dwithin` takes, each with its own answer.
+pub trait EverDwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `ever_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn ever_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl EverDwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(edwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeography> for &'_ Geography {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(edwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeography> for &'_ TGeography {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
+    }
+}
+
+impl EverDwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<i32>;
+    unsafe fn ever_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(edwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid)[no_answer])
     }
 }
 
@@ -11852,6 +16093,134 @@ pub trait EverEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn ever_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EverEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ever_eq_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
 }
 
 impl EverEqual<TBool> for bool {
@@ -12038,16 +16407,14 @@ impl EverEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverEqual<TGeomPoint> for &'_ geos::Geometry {
+impl EverEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12056,7 +16423,6 @@ impl EverEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12065,7 +16431,6 @@ impl EverEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12074,7 +16439,6 @@ impl EverEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12083,16 +16447,14 @@ impl EverEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverEqual<TGeogPoint> for &'_ geos::Geometry {
+impl EverEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12101,7 +16463,6 @@ impl EverEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12110,7 +16471,6 @@ impl EverEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12119,7 +16479,6 @@ impl EverEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12128,16 +16487,14 @@ impl EverEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverEqual<TGeometry> for &'_ geos::Geometry {
+impl EverEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12146,7 +16503,6 @@ impl EverEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12155,7 +16511,6 @@ impl EverEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12164,7 +16519,6 @@ impl EverEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12173,16 +16527,14 @@ impl EverEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverEqual<TGeography> for &'_ geos::Geometry {
+impl EverEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_eq_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_eq_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12191,7 +16543,6 @@ impl EverEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12200,7 +16551,6 @@ impl EverEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12209,7 +16559,6 @@ impl EverEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -12614,6 +16963,193 @@ impl EverGreaterThan<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
+/// The operand types `ever_intersects` takes, each with its own answer.
+pub trait EverIntersects<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `ever_intersects` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn ever_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EverIntersects<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(eintersects_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
 /// The operand types `ever_less_equal` takes, each with its own answer.
 pub trait EverLessEqual<R: Class> {
     /// The answer of the operation for this operand type.
@@ -12919,6 +17455,182 @@ pub trait EverNotEqual<R: Class> {
     unsafe fn ever_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl EverNotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeography {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverNotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ever_ne_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
 impl EverNotEqual<TBool> for bool {
     type Output = bool;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13103,16 +17815,14 @@ impl EverNotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverNotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl EverNotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13121,7 +17831,6 @@ impl EverNotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13130,7 +17839,6 @@ impl EverNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13139,7 +17847,6 @@ impl EverNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13148,16 +17855,14 @@ impl EverNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverNotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl EverNotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13166,7 +17871,6 @@ impl EverNotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13175,7 +17879,6 @@ impl EverNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13184,7 +17887,6 @@ impl EverNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13193,16 +17895,14 @@ impl EverNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverNotEqual<TGeometry> for &'_ geos::Geometry {
+impl EverNotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geometry(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13211,7 +17911,6 @@ impl EverNotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13220,7 +17919,6 @@ impl EverNotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13229,7 +17927,6 @@ impl EverNotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13238,16 +17935,14 @@ impl EverNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl EverNotEqual<TGeography> for &'_ geos::Geometry {
+impl EverNotEqual<TGeography> for &'_ Geography {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ever_ne_tgeo_geo(receiver, crate::call::Geography(gs))[no_answer])
+        meos!(ever_ne_tgeo_geo(receiver, gs.inner())[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13256,7 +17951,6 @@ impl EverNotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13265,7 +17959,6 @@ impl EverNotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13274,7 +17967,6 @@ impl EverNotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverNotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13470,7 +18162,6 @@ impl EverOverlaps<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeomPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13479,7 +18170,6 @@ impl EverOverlaps<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13488,7 +18178,6 @@ impl EverOverlaps<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13497,7 +18186,6 @@ impl EverOverlaps<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13506,7 +18194,6 @@ impl EverOverlaps<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13515,7 +18202,6 @@ impl EverOverlaps<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeogPoint> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13524,7 +18210,6 @@ impl EverOverlaps<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13533,7 +18218,6 @@ impl EverOverlaps<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13542,7 +18226,6 @@ impl EverOverlaps<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13551,7 +18234,6 @@ impl EverOverlaps<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13560,7 +18242,6 @@ impl EverOverlaps<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeometry> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13569,7 +18250,6 @@ impl EverOverlaps<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeometry> for &'_ TGeometry {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13578,7 +18258,6 @@ impl EverOverlaps<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13587,7 +18266,6 @@ impl EverOverlaps<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13596,7 +18274,6 @@ impl EverOverlaps<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13605,7 +18282,6 @@ impl EverOverlaps<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeography> for &'_ STBox {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13614,7 +18290,6 @@ impl EverOverlaps<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeography> for &'_ TGeography {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13623,7 +18298,6 @@ impl EverOverlaps<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeography> for &'_ TGeographyInstant {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13632,7 +18306,6 @@ impl EverOverlaps<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeography> for &'_ TGeographySequence {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13641,12 +18314,86 @@ impl EverOverlaps<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl EverOverlaps<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<bool>;
     unsafe fn ever_overlaps_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(ever_overlaps_tgeo_tgeo(receiver, temp2.inner())[no_answer])
+    }
+}
+
+/// The operand types `ever_touches` takes, each with its own answer.
+pub trait EverTouches<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `ever_touches` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn ever_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl EverTouches<Geometry> for &'_ TGeometry {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tgeo(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
+    }
+}
+
+impl EverTouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<bool>;
+    unsafe fn ever_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(etouches_geo_tpoint(receiver, temp.inner())[no_answer])
     }
 }
 
@@ -13661,7 +18408,6 @@ pub trait Front<R: Class> {
     unsafe fn front_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13670,7 +18416,6 @@ impl Front<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13679,7 +18424,6 @@ impl Front<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13688,7 +18432,6 @@ impl Front<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13697,7 +18440,6 @@ impl Front<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13706,7 +18448,6 @@ impl Front<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13715,7 +18456,6 @@ impl Front<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13724,7 +18464,6 @@ impl Front<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13733,7 +18472,6 @@ impl Front<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -13742,7 +18480,6 @@ impl Front<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Front<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn front_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14829,7 +19566,6 @@ impl Left<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14838,7 +19574,6 @@ impl Left<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14847,7 +19582,6 @@ impl Left<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14856,7 +19590,6 @@ impl Left<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14865,7 +19598,6 @@ impl Left<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14874,7 +19606,6 @@ impl Left<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14883,7 +19614,6 @@ impl Left<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14892,7 +19622,6 @@ impl Left<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14901,7 +19630,6 @@ impl Left<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -14910,7 +19638,6 @@ impl Left<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Left<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn left_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15720,16 +20447,14 @@ impl Nad<TFloat> for &'_ TBox {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nad<TGeomPoint> for &'_ geos::Geometry {
+impl Nad<TGeomPoint> for &'_ Geometry {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nad_tgeo_geo(receiver, crate::call::Geometry(gs), true)[no_answer])
+        meos!(nad_tgeo_geo(receiver, gs.inner(), true)[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeomPoint> for &'_ STBox {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15738,7 +20463,6 @@ impl Nad<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15747,7 +20471,6 @@ impl Nad<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15756,7 +20479,6 @@ impl Nad<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15765,7 +20487,6 @@ impl Nad<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15774,16 +20495,14 @@ impl Nad<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nad<TGeogPoint> for &'_ geos::Geometry {
+impl Nad<TGeogPoint> for &'_ Geography {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nad_tgeo_geo(receiver, crate::call::Geography(gs), true)[no_answer])
+        meos!(nad_tgeo_geo(receiver, gs.inner(), true)[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeogPoint> for &'_ STBox {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15792,7 +20511,6 @@ impl Nad<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15801,7 +20519,6 @@ impl Nad<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15810,7 +20527,6 @@ impl Nad<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15819,7 +20535,6 @@ impl Nad<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15828,16 +20543,14 @@ impl Nad<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nad<TGeometry> for &'_ geos::Geometry {
+impl Nad<TGeometry> for &'_ Geometry {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nad_tgeo_geo(receiver, crate::call::Geometry(gs), true)[no_answer])
+        meos!(nad_tgeo_geo(receiver, gs.inner(), true)[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeometry> for &'_ STBox {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15846,7 +20559,6 @@ impl Nad<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeometry> for &'_ TGeometry {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15855,7 +20567,6 @@ impl Nad<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15864,7 +20575,6 @@ impl Nad<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15873,7 +20583,6 @@ impl Nad<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15882,16 +20591,14 @@ impl Nad<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nad<TGeography> for &'_ geos::Geometry {
+impl Nad<TGeography> for &'_ Geography {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nad_tgeo_geo(receiver, crate::call::Geography(gs), true)[no_answer])
+        meos!(nad_tgeo_geo(receiver, gs.inner(), true)[no_answer])
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeography> for &'_ STBox {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15900,7 +20607,6 @@ impl Nad<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeography> for &'_ TGeography {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15909,7 +20615,6 @@ impl Nad<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeography> for &'_ TGeographyInstant {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15918,7 +20623,6 @@ impl Nad<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeography> for &'_ TGeographySequence {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15927,7 +20631,6 @@ impl Nad<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nad<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<f64>;
     unsafe fn nad_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15947,16 +20650,14 @@ pub trait Nai<R: Class> {
     unsafe fn nai_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl Nai<TGeomPoint> for &'_ geos::Geometry {
+impl Nai<TGeomPoint> for &'_ Geometry {
     type Output = Option<TGeomPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nai_tgeo_geo(receiver, crate::call::Geometry(gs), true))
+        meos!(nai_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TGeomPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15965,7 +20666,6 @@ impl Nai<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TGeomPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15974,7 +20674,6 @@ impl Nai<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TGeomPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15983,7 +20682,6 @@ impl Nai<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TGeomPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -15992,16 +20690,14 @@ impl Nai<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nai<TGeogPoint> for &'_ geos::Geometry {
+impl Nai<TGeogPoint> for &'_ Geography {
     type Output = Option<TGeogPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nai_tgeo_geo(receiver, crate::call::Geography(gs), true))
+        meos!(nai_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TGeogPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16010,7 +20706,6 @@ impl Nai<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TGeogPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16019,7 +20714,6 @@ impl Nai<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TGeogPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16028,7 +20722,6 @@ impl Nai<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TGeogPointInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16037,16 +20730,14 @@ impl Nai<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nai<TGeometry> for &'_ geos::Geometry {
+impl Nai<TGeometry> for &'_ Geometry {
     type Output = Option<TGeometryInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nai_tgeo_geo(receiver, crate::call::Geometry(gs), true))
+        meos!(nai_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeometry> for &'_ TGeometry {
     type Output = Option<TGeometryInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16055,7 +20746,6 @@ impl Nai<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TGeometryInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16064,7 +20754,6 @@ impl Nai<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TGeometryInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16073,7 +20762,6 @@ impl Nai<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TGeometryInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16082,16 +20770,14 @@ impl Nai<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl Nai<TGeography> for &'_ geos::Geometry {
+impl Nai<TGeography> for &'_ Geography {
     type Output = Option<TGeographyInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(nai_tgeo_geo(receiver, crate::call::Geography(gs), true))
+        meos!(nai_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeography> for &'_ TGeography {
     type Output = Option<TGeographyInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16100,7 +20786,6 @@ impl Nai<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TGeographyInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16109,7 +20794,6 @@ impl Nai<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeography> for &'_ TGeographySequence {
     type Output = Option<TGeographyInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16118,7 +20802,6 @@ impl Nai<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Nai<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TGeographyInstant>;
     unsafe fn nai_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16138,7 +20821,6 @@ pub trait Overabove<R: Class> {
     unsafe fn overabove_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16147,7 +20829,6 @@ impl Overabove<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16156,7 +20837,6 @@ impl Overabove<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16165,7 +20845,6 @@ impl Overabove<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16174,7 +20853,6 @@ impl Overabove<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16183,7 +20861,6 @@ impl Overabove<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16192,7 +20869,6 @@ impl Overabove<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16201,7 +20877,6 @@ impl Overabove<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16210,7 +20885,6 @@ impl Overabove<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16219,7 +20893,6 @@ impl Overabove<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16228,7 +20901,6 @@ impl Overabove<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16237,7 +20909,6 @@ impl Overabove<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16246,7 +20917,6 @@ impl Overabove<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16255,7 +20925,6 @@ impl Overabove<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16264,7 +20933,6 @@ impl Overabove<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16273,7 +20941,6 @@ impl Overabove<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16282,7 +20949,6 @@ impl Overabove<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16291,7 +20957,6 @@ impl Overabove<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16300,7 +20965,6 @@ impl Overabove<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16309,7 +20973,6 @@ impl Overabove<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overabove<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn overabove_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16793,7 +21456,6 @@ impl Overafter<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16802,7 +21464,6 @@ impl Overafter<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16811,7 +21472,6 @@ impl Overafter<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16820,7 +21480,6 @@ impl Overafter<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16829,7 +21488,6 @@ impl Overafter<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16838,7 +21496,6 @@ impl Overafter<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16847,7 +21504,6 @@ impl Overafter<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16856,7 +21512,6 @@ impl Overafter<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16865,7 +21520,6 @@ impl Overafter<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16874,7 +21528,6 @@ impl Overafter<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16883,7 +21536,6 @@ impl Overafter<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16892,7 +21544,6 @@ impl Overafter<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16901,7 +21552,6 @@ impl Overafter<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16910,7 +21560,6 @@ impl Overafter<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16919,7 +21568,6 @@ impl Overafter<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16928,7 +21576,6 @@ impl Overafter<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16937,7 +21584,6 @@ impl Overafter<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16946,7 +21592,6 @@ impl Overafter<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16955,7 +21600,6 @@ impl Overafter<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16964,7 +21608,6 @@ impl Overafter<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16973,7 +21616,6 @@ impl Overafter<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16982,7 +21624,6 @@ impl Overafter<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -16991,7 +21632,6 @@ impl Overafter<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17000,7 +21640,6 @@ impl Overafter<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17009,7 +21648,6 @@ impl Overafter<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17018,7 +21656,6 @@ impl Overafter<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17027,7 +21664,6 @@ impl Overafter<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17036,7 +21672,6 @@ impl Overafter<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overafter<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17056,7 +21691,6 @@ pub trait Overback<R: Class> {
     unsafe fn overback_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17065,7 +21699,6 @@ impl Overback<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17074,7 +21707,6 @@ impl Overback<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17083,7 +21715,6 @@ impl Overback<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17092,7 +21723,6 @@ impl Overback<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17101,7 +21731,6 @@ impl Overback<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17110,7 +21739,6 @@ impl Overback<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17119,7 +21747,6 @@ impl Overback<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17128,7 +21755,6 @@ impl Overback<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17137,7 +21763,6 @@ impl Overback<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overback<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overback_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17621,7 +22246,6 @@ impl Overbefore<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17630,7 +22254,6 @@ impl Overbefore<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17639,7 +22262,6 @@ impl Overbefore<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17648,7 +22270,6 @@ impl Overbefore<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17657,7 +22278,6 @@ impl Overbefore<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17666,7 +22286,6 @@ impl Overbefore<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17675,7 +22294,6 @@ impl Overbefore<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17684,7 +22302,6 @@ impl Overbefore<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17693,7 +22310,6 @@ impl Overbefore<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17702,7 +22318,6 @@ impl Overbefore<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17711,7 +22326,6 @@ impl Overbefore<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17720,7 +22334,6 @@ impl Overbefore<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17729,7 +22342,6 @@ impl Overbefore<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17738,7 +22350,6 @@ impl Overbefore<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17747,7 +22358,6 @@ impl Overbefore<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17756,7 +22366,6 @@ impl Overbefore<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17765,7 +22374,6 @@ impl Overbefore<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17774,7 +22382,6 @@ impl Overbefore<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17783,7 +22390,6 @@ impl Overbefore<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17792,7 +22398,6 @@ impl Overbefore<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17801,7 +22406,6 @@ impl Overbefore<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17810,7 +22414,6 @@ impl Overbefore<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17819,7 +22422,6 @@ impl Overbefore<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17828,7 +22430,6 @@ impl Overbefore<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17837,7 +22438,6 @@ impl Overbefore<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17846,7 +22446,6 @@ impl Overbefore<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17855,7 +22454,6 @@ impl Overbefore<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17864,7 +22462,6 @@ impl Overbefore<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbefore<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17884,7 +22481,6 @@ pub trait Overbelow<R: Class> {
     unsafe fn overbelow_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17893,7 +22489,6 @@ impl Overbelow<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17902,7 +22497,6 @@ impl Overbelow<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17911,7 +22505,6 @@ impl Overbelow<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17920,7 +22513,6 @@ impl Overbelow<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17929,7 +22521,6 @@ impl Overbelow<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17938,7 +22529,6 @@ impl Overbelow<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17947,7 +22537,6 @@ impl Overbelow<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17956,7 +22545,6 @@ impl Overbelow<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17965,7 +22553,6 @@ impl Overbelow<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17974,7 +22561,6 @@ impl Overbelow<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17983,7 +22569,6 @@ impl Overbelow<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -17992,7 +22577,6 @@ impl Overbelow<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18001,7 +22585,6 @@ impl Overbelow<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18010,7 +22593,6 @@ impl Overbelow<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18019,7 +22601,6 @@ impl Overbelow<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18028,7 +22609,6 @@ impl Overbelow<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18037,7 +22617,6 @@ impl Overbelow<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18046,7 +22625,6 @@ impl Overbelow<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18055,7 +22633,6 @@ impl Overbelow<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overbelow<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn overbelow_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18075,7 +22652,6 @@ pub trait Overfront<R: Class> {
     unsafe fn overfront_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18084,7 +22660,6 @@ impl Overfront<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18093,7 +22668,6 @@ impl Overfront<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18102,7 +22676,6 @@ impl Overfront<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18111,7 +22684,6 @@ impl Overfront<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18120,7 +22692,6 @@ impl Overfront<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18129,7 +22700,6 @@ impl Overfront<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18138,7 +22708,6 @@ impl Overfront<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18147,7 +22716,6 @@ impl Overfront<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18156,7 +22724,6 @@ impl Overfront<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overfront<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overfront_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18867,7 +23434,6 @@ impl Overleft<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18876,7 +23442,6 @@ impl Overleft<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18885,7 +23450,6 @@ impl Overleft<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18894,7 +23458,6 @@ impl Overleft<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18903,7 +23466,6 @@ impl Overleft<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18912,7 +23474,6 @@ impl Overleft<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18921,7 +23482,6 @@ impl Overleft<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18930,7 +23490,6 @@ impl Overleft<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18939,7 +23498,6 @@ impl Overleft<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -18948,7 +23506,6 @@ impl Overleft<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overleft<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19408,7 +23965,6 @@ impl Overright<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19417,7 +23973,6 @@ impl Overright<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19426,7 +23981,6 @@ impl Overright<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19435,7 +23989,6 @@ impl Overright<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19444,7 +23997,6 @@ impl Overright<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19453,7 +24005,6 @@ impl Overright<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19462,7 +24013,6 @@ impl Overright<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19471,7 +24021,6 @@ impl Overright<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19480,7 +24029,6 @@ impl Overright<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19489,7 +24037,6 @@ impl Overright<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Overright<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn overright_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19949,7 +24496,6 @@ impl Right<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19958,7 +24504,6 @@ impl Right<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19967,7 +24512,6 @@ impl Right<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19976,7 +24520,6 @@ impl Right<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19985,7 +24528,6 @@ impl Right<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -19994,7 +24536,6 @@ impl Right<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20003,7 +24544,6 @@ impl Right<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20012,7 +24552,6 @@ impl Right<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20021,7 +24560,6 @@ impl Right<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20030,7 +24568,6 @@ impl Right<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Right<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20354,7 +24891,6 @@ impl Same<TFloat> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20363,7 +24899,6 @@ impl Same<TGeomPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TGeomPoint {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20372,7 +24907,6 @@ impl Same<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20381,7 +24915,6 @@ impl Same<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20390,7 +24923,6 @@ impl Same<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20399,7 +24931,6 @@ impl Same<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20408,7 +24939,6 @@ impl Same<TGeomPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeomPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20417,7 +24947,6 @@ impl Same<TGeomPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ STBox {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20426,7 +24955,6 @@ impl Same<TGeogPoint> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TGeogPoint {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20435,7 +24963,6 @@ impl Same<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20444,7 +24971,6 @@ impl Same<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20453,7 +24979,6 @@ impl Same<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20462,7 +24987,6 @@ impl Same<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20471,7 +24995,6 @@ impl Same<TGeogPoint> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeogPoint> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20480,7 +25003,6 @@ impl Same<TGeogPoint> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ STBox {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20489,7 +25011,6 @@ impl Same<TGeometry> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TGeometry {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20498,7 +25019,6 @@ impl Same<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TGeometryInstant {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20507,7 +25027,6 @@ impl Same<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TGeometrySequence {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20516,7 +25035,6 @@ impl Same<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20525,7 +25043,6 @@ impl Same<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20534,7 +25051,6 @@ impl Same<TGeometry> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeometry> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20543,7 +25059,6 @@ impl Same<TGeometry> for &'_ TsTzSpanSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ STBox {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20552,7 +25067,6 @@ impl Same<TGeography> for &'_ STBox {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TGeography {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20561,7 +25075,6 @@ impl Same<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TGeographyInstant {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20570,7 +25083,6 @@ impl Same<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TGeographySequence {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20579,7 +25091,6 @@ impl Same<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TGeographySequenceSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20588,7 +25099,6 @@ impl Same<TGeography> for &'_ TGeographySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20597,7 +25107,6 @@ impl Same<TGeography> for &'_ TsTzSpan {
     }
 }
 
-#[cfg(feature = "geos")]
 impl Same<TGeography> for &'_ TsTzSpanSet {
     type Output = bool;
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20869,16 +25378,78 @@ pub trait TContains<R: Class> {
     unsafe fn t_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl TContains<TGeometry> for &'_ geos::Geometry {
+impl TContains<Geometry> for &'_ TGeomPoint {
     type Output = Option<TBool>;
-    unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(tcontains_tgeo_geo(receiver, crate::call::Geometry(gs)))
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
+impl TContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TContains<TGeometry> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tcontains_tgeo_geo(receiver, gs.inner()))
+    }
+}
+
 impl TContains<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20887,7 +25458,6 @@ impl TContains<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TContains<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20896,7 +25466,6 @@ impl TContains<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TContains<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20905,7 +25474,6 @@ impl TContains<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TContains<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_contains_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20925,16 +25493,78 @@ pub trait TCovers<R: Class> {
     unsafe fn t_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl TCovers<TGeometry> for &'_ geos::Geometry {
+impl TCovers<Geometry> for &'_ TGeomPoint {
     type Output = Option<TBool>;
-    unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(tcovers_tgeo_geo(receiver, crate::call::Geometry(gs)))
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
+impl TCovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TCovers<TGeometry> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tcovers_tgeo_geo(receiver, gs.inner()))
+    }
+}
+
 impl TCovers<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20943,7 +25573,6 @@ impl TCovers<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TCovers<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20952,7 +25581,6 @@ impl TCovers<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TCovers<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20961,7 +25589,6 @@ impl TCovers<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TCovers<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_covers_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20981,16 +25608,142 @@ pub trait TDisjoint<R: Class> {
     unsafe fn t_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl TDisjoint<TGeomPoint> for &'_ geos::Geometry {
+impl TDisjoint<Geometry> for &'_ TGeomPoint {
     type Output = Option<TBool>;
-    unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(tdisjoint_tgeo_geo(receiver, crate::call::Geometry(gs)))
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
+impl TDisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TDisjoint<TGeomPoint> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tdisjoint_tgeo_geo(receiver, gs.inner()))
+    }
+}
+
 impl TDisjoint<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -20999,7 +25752,6 @@ impl TDisjoint<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21008,7 +25760,6 @@ impl TDisjoint<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21017,7 +25768,6 @@ impl TDisjoint<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21026,16 +25776,14 @@ impl TDisjoint<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TDisjoint<TGeogPoint> for &'_ geos::Geometry {
+impl TDisjoint<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tdisjoint_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tdisjoint_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21044,7 +25792,6 @@ impl TDisjoint<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21053,7 +25800,6 @@ impl TDisjoint<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21062,7 +25808,6 @@ impl TDisjoint<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21071,16 +25816,14 @@ impl TDisjoint<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TDisjoint<TGeometry> for &'_ geos::Geometry {
+impl TDisjoint<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tdisjoint_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tdisjoint_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21089,7 +25832,6 @@ impl TDisjoint<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21098,7 +25840,6 @@ impl TDisjoint<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21107,7 +25848,6 @@ impl TDisjoint<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21116,16 +25856,14 @@ impl TDisjoint<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TDisjoint<TGeography> for &'_ geos::Geometry {
+impl TDisjoint<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tdisjoint_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tdisjoint_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21134,7 +25872,6 @@ impl TDisjoint<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21143,7 +25880,6 @@ impl TDisjoint<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21152,7 +25888,6 @@ impl TDisjoint<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDisjoint<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_disjoint_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21268,20 +26003,94 @@ impl TDistance<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TDistance<TGeometry> for &'_ geos::Geometry {
+impl TDistance<TGeomPoint> for &'_ Geometry {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tdistance_tgeo_geo(
-            receiver,
-            crate::call::Geometry(gs),
-            true
-        ))
+        meos!(tdistance_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
+impl TDistance<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeogPoint> for &'_ Geography {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tdistance_tgeo_geo(receiver, gs.inner(), true))
+    }
+}
+
+impl TDistance<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let temp2 = other;
+        meos!(tdistance_tgeo_tgeo(receiver, temp2.inner(), true))
+    }
+}
+
+impl TDistance<TGeometry> for &'_ Geometry {
+    type Output = Option<TFloat>;
+    unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tdistance_tgeo_geo(receiver, gs.inner(), true))
+    }
+}
+
 impl TDistance<TGeometry> for &'_ TGeometry {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21290,7 +26099,6 @@ impl TDistance<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21299,7 +26107,6 @@ impl TDistance<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21308,7 +26115,6 @@ impl TDistance<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21317,20 +26123,14 @@ impl TDistance<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TDistance<TGeography> for &'_ geos::Geometry {
+impl TDistance<TGeography> for &'_ Geography {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tdistance_tgeo_geo(
-            receiver,
-            crate::call::Geography(gs),
-            true
-        ))
+        meos!(tdistance_tgeo_geo(receiver, gs.inner(), true))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeography> for &'_ TGeography {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21339,7 +26139,6 @@ impl TDistance<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21348,7 +26147,6 @@ impl TDistance<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeography> for &'_ TGeographySequence {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21357,7 +26155,6 @@ impl TDistance<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TDistance<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TFloat>;
     unsafe fn t_distance_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21473,6 +26270,490 @@ impl TDiv<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
+/// The operand types `t_dwithin` takes, each with its own answer.
+pub trait TDwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `t_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn t_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl TDwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeography> for &'_ Geography {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TDwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
 /// The operand types `t_equal` takes, each with its own answer.
 pub trait TEqual<R: Class> {
     /// The answer of the operation for this operand type.
@@ -21482,6 +26763,134 @@ pub trait TEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn t_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
 }
 
 impl TEqual<TBool> for bool {
@@ -21668,16 +27077,14 @@ impl TEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TEqual<TGeomPoint> for &'_ geos::Geometry {
+impl TEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21686,7 +27093,6 @@ impl TEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21695,7 +27101,6 @@ impl TEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21704,7 +27109,6 @@ impl TEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21713,16 +27117,14 @@ impl TEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TEqual<TGeogPoint> for &'_ geos::Geometry {
+impl TEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21731,7 +27133,6 @@ impl TEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21740,7 +27141,6 @@ impl TEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21749,7 +27149,6 @@ impl TEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21758,16 +27157,14 @@ impl TEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TEqual<TGeometry> for &'_ geos::Geometry {
+impl TEqual<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21776,7 +27173,6 @@ impl TEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21785,7 +27181,6 @@ impl TEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21794,7 +27189,6 @@ impl TEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21803,16 +27197,14 @@ impl TEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TEqual<TGeography> for &'_ geos::Geometry {
+impl TEqual<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21821,7 +27213,6 @@ impl TEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21830,7 +27221,6 @@ impl TEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -21839,7 +27229,6 @@ impl TEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22153,16 +27542,142 @@ pub trait TIntersects<R: Class> {
     unsafe fn t_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl TIntersects<TGeomPoint> for &'_ geos::Geometry {
+impl TIntersects<Geometry> for &'_ TGeomPoint {
     type Output = Option<TBool>;
-    unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
-        let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geometry(gs)))
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
+impl TIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TIntersects<TGeomPoint> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
+        let gs = other;
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
+    }
+}
+
 impl TIntersects<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22171,7 +27686,6 @@ impl TIntersects<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22180,7 +27694,6 @@ impl TIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22189,7 +27702,6 @@ impl TIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22198,16 +27710,14 @@ impl TIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TIntersects<TGeogPoint> for &'_ geos::Geometry {
+impl TIntersects<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22216,7 +27726,6 @@ impl TIntersects<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22225,7 +27734,6 @@ impl TIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22234,7 +27742,6 @@ impl TIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22243,16 +27750,14 @@ impl TIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TIntersects<TGeometry> for &'_ geos::Geometry {
+impl TIntersects<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22261,7 +27766,6 @@ impl TIntersects<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22270,7 +27774,6 @@ impl TIntersects<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22279,7 +27782,6 @@ impl TIntersects<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22288,16 +27790,14 @@ impl TIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TIntersects<TGeography> for &'_ geos::Geometry {
+impl TIntersects<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22306,7 +27806,6 @@ impl TIntersects<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22315,7 +27814,6 @@ impl TIntersects<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22324,7 +27822,6 @@ impl TIntersects<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TIntersects<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_intersects_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22745,6 +28242,134 @@ pub trait TNotEqual<R: Class> {
     unsafe fn t_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl TNotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TNotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_not_equal_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
 impl TNotEqual<TBool> for bool {
     type Output = TBool;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22929,16 +28554,14 @@ impl TNotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TNotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl TNotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22947,7 +28570,6 @@ impl TNotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22956,7 +28578,6 @@ impl TNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22965,7 +28586,6 @@ impl TNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22974,16 +28594,14 @@ impl TNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TNotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl TNotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -22992,7 +28610,6 @@ impl TNotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23001,7 +28618,6 @@ impl TNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23010,7 +28626,6 @@ impl TNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23019,16 +28634,14 @@ impl TNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TNotEqual<TGeometry> for &'_ geos::Geometry {
+impl TNotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23037,7 +28650,6 @@ impl TNotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23046,7 +28658,6 @@ impl TNotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23055,7 +28666,6 @@ impl TNotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23064,16 +28674,14 @@ impl TNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TNotEqual<TGeography> for &'_ geos::Geometry {
+impl TNotEqual<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23082,7 +28690,6 @@ impl TNotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23091,7 +28698,6 @@ impl TNotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23100,7 +28706,6 @@ impl TNotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TNotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_not_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23286,7 +28891,70 @@ pub trait TTouches<R: Class> {
     unsafe fn t_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
+impl TTouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TTouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn t_touches_of(receiver: *const meos_sys::GSERIALIZED, other: Self) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
 impl TTouches<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn t_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23295,7 +28963,6 @@ impl TTouches<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TTouches<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn t_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23304,7 +28971,6 @@ impl TTouches<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TTouches<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn t_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23313,7 +28979,6 @@ impl TTouches<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TTouches<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn t_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23322,12 +28987,880 @@ impl TTouches<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TTouches<TGeometry> for &'_ geos::Geometry {
+impl TTouches<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn t_touches_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(ttouches_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(ttouches_tgeo_geo(receiver, gs.inner()))
+    }
+}
+
+/// The operand types `temporal_contains` takes, each with its own answer.
+pub trait TemporalContains<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `temporal_contains` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn temporal_contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TemporalContains<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalContains<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_contains_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcontains_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+/// The operand types `temporal_covers` takes, each with its own answer.
+pub trait TemporalCovers<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `temporal_covers` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn temporal_covers_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalCovers<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_covers_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tcovers_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+/// The operand types `temporal_disjoint` takes, each with its own answer.
+pub trait TemporalDisjoint<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `temporal_disjoint` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn temporal_disjoint_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalDisjoint<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_disjoint_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdisjoint_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+/// The operand types `temporal_dwithin` takes, each with its own answer.
+pub trait TemporalDwithin<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `temporal_dwithin` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn temporal_dwithin_of(
+        receiver: R::Ptr,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output;
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tdwithin_geo_tgeo(receiver, temp.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeomPoint> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeomPoint> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeomPoint> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeomPoint> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeomPoint> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeogPoint> for &'_ Geography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeogPoint> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeogPoint> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeogPoint> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeogPoint> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeometry> for &'_ Geometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeography> for &'_ Geography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let gs = other;
+        meos!(tdwithin_tgeo_geo(receiver, gs.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
+    }
+}
+
+impl TemporalDwithin<TGeography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_dwithin_of(
+        receiver: *const meos_sys::Temporal,
+        other: Self,
+        dist: f64,
+        spheroid: bool,
+    ) -> Self::Output {
+        let temp2 = other;
+        meos!(tdwithin_tgeo_tgeo(receiver, temp2.inner(), dist, spheroid))
     }
 }
 
@@ -23340,6 +29873,182 @@ pub trait TemporalEqual<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn temporal_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(teq_geo_tgeo(receiver, temp.inner()))
+    }
 }
 
 impl TemporalEqual<TBool> for bool {
@@ -23526,16 +30235,14 @@ impl TemporalEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalEqual<TGeomPoint> for &'_ geos::Geometry {
+impl TemporalEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23544,7 +30251,6 @@ impl TemporalEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23553,7 +30259,6 @@ impl TemporalEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23562,7 +30267,6 @@ impl TemporalEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23571,16 +30275,14 @@ impl TemporalEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalEqual<TGeogPoint> for &'_ geos::Geometry {
+impl TemporalEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23589,7 +30291,6 @@ impl TemporalEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23598,7 +30299,6 @@ impl TemporalEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23607,7 +30307,6 @@ impl TemporalEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23616,16 +30315,14 @@ impl TemporalEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalEqual<TGeometry> for &'_ geos::Geometry {
+impl TemporalEqual<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23634,7 +30331,6 @@ impl TemporalEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23643,7 +30339,6 @@ impl TemporalEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23652,7 +30347,6 @@ impl TemporalEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23661,16 +30355,14 @@ impl TemporalEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalEqual<TGeography> for &'_ geos::Geometry {
+impl TemporalEqual<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let gs = other;
-        meos!(teq_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(teq_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23679,7 +30371,6 @@ impl TemporalEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23688,7 +30379,6 @@ impl TemporalEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -23697,7 +30387,6 @@ impl TemporalEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_equal_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
@@ -24113,19 +30802,193 @@ pub trait TemporalIntersects<R: Class> {
     unsafe fn temporal_intersects_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
-#[cfg(feature = "geos")]
-impl TemporalIntersects<TGeomPoint> for &'_ geos::Geometry {
+impl TemporalIntersects<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_intersects_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tintersects_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalIntersects<TGeomPoint> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24137,7 +31000,6 @@ impl TemporalIntersects<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24149,7 +31011,6 @@ impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24161,7 +31022,6 @@ impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24173,19 +31033,17 @@ impl TemporalIntersects<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalIntersects<TGeogPoint> for &'_ geos::Geometry {
+impl TemporalIntersects<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24197,7 +31055,6 @@ impl TemporalIntersects<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24209,7 +31066,6 @@ impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24221,7 +31077,6 @@ impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24233,19 +31088,17 @@ impl TemporalIntersects<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalIntersects<TGeometry> for &'_ geos::Geometry {
+impl TemporalIntersects<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24257,7 +31110,6 @@ impl TemporalIntersects<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24269,7 +31121,6 @@ impl TemporalIntersects<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24281,7 +31132,6 @@ impl TemporalIntersects<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24293,19 +31143,17 @@ impl TemporalIntersects<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalIntersects<TGeography> for &'_ geos::Geometry {
+impl TemporalIntersects<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tintersects_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tintersects_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24317,7 +31165,6 @@ impl TemporalIntersects<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24329,7 +31176,6 @@ impl TemporalIntersects<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24341,7 +31187,6 @@ impl TemporalIntersects<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalIntersects<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_intersects_of(
@@ -24760,6 +31605,182 @@ pub trait TemporalNotEqual<R: Class> {
     unsafe fn temporal_not_equal_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl TemporalNotEqual<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeogPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeogPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeogPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeogPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeography {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeographyInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeographySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalNotEqual<Geography> for &'_ TGeographySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_not_equal_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(tne_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
 impl TemporalNotEqual<TBool> for bool {
     type Output = TBool;
     unsafe fn temporal_not_equal_of(
@@ -25013,19 +32034,17 @@ impl TemporalNotEqual<TFloat> for &'_ TFloatSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalNotEqual<TGeomPoint> for &'_ geos::Geometry {
+impl TemporalNotEqual<TGeomPoint> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25037,7 +32056,6 @@ impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25049,7 +32067,6 @@ impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25061,7 +32078,6 @@ impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25073,19 +32089,17 @@ impl TemporalNotEqual<TGeomPoint> for &'_ TGeomPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalNotEqual<TGeogPoint> for &'_ geos::Geometry {
+impl TemporalNotEqual<TGeogPoint> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPoint {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25097,7 +32111,6 @@ impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPoint {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25109,7 +32122,6 @@ impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25121,7 +32133,6 @@ impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointSequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25133,19 +32144,17 @@ impl TemporalNotEqual<TGeogPoint> for &'_ TGeogPointSequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalNotEqual<TGeometry> for &'_ geos::Geometry {
+impl TemporalNotEqual<TGeometry> for &'_ Geometry {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geometry(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeometry> for &'_ TGeometry {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25157,7 +32166,6 @@ impl TemporalNotEqual<TGeometry> for &'_ TGeometry {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeometry> for &'_ TGeometryInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25169,7 +32177,6 @@ impl TemporalNotEqual<TGeometry> for &'_ TGeometryInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeometry> for &'_ TGeometrySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25181,7 +32188,6 @@ impl TemporalNotEqual<TGeometry> for &'_ TGeometrySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25193,19 +32199,17 @@ impl TemporalNotEqual<TGeometry> for &'_ TGeometrySequenceSet {
     }
 }
 
-#[cfg(feature = "geos")]
-impl TemporalNotEqual<TGeography> for &'_ geos::Geometry {
+impl TemporalNotEqual<TGeography> for &'_ Geography {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
         receiver: *const meos_sys::Temporal,
         other: Self,
     ) -> Self::Output {
         let gs = other;
-        meos!(tne_tgeo_geo(receiver, crate::call::Geography(gs)))
+        meos!(tne_tgeo_geo(receiver, gs.inner()))
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeography> for &'_ TGeography {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25217,7 +32221,6 @@ impl TemporalNotEqual<TGeography> for &'_ TGeography {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeography> for &'_ TGeographyInstant {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25229,7 +32232,6 @@ impl TemporalNotEqual<TGeography> for &'_ TGeographyInstant {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeography> for &'_ TGeographySequence {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25241,7 +32243,6 @@ impl TemporalNotEqual<TGeography> for &'_ TGeographySequence {
     }
 }
 
-#[cfg(feature = "geos")]
 impl TemporalNotEqual<TGeography> for &'_ TGeographySequenceSet {
     type Output = Option<TBool>;
     unsafe fn temporal_not_equal_of(
@@ -25250,6 +32251,105 @@ impl TemporalNotEqual<TGeography> for &'_ TGeographySequenceSet {
     ) -> Self::Output {
         let temp2 = other;
         meos!(tne_temporal_temporal(receiver, temp2.inner()))
+    }
+}
+
+/// The operand types `temporal_touches` takes, each with its own answer.
+pub trait TemporalTouches<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `temporal_touches` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn temporal_touches_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeomPoint {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeomPointInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeomPointSequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeomPointSequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeometry {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeometryInstant {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeometrySequence {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
+    }
+}
+
+impl TemporalTouches<Geometry> for &'_ TGeometrySequenceSet {
+    type Output = Option<TBool>;
+    unsafe fn temporal_touches_of(
+        receiver: *const meos_sys::GSERIALIZED,
+        other: Self,
+    ) -> Self::Output {
+        let temp = other;
+        meos!(ttouches_geo_tgeo(receiver, temp.inner()))
     }
 }
 

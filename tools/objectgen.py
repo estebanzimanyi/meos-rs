@@ -48,7 +48,7 @@ so ``span.adjacent(1.5)`` and ``span.adjacent(&other)`` both resolve statically.
 An SQL signature binding a C argument (``boundArgs``) passes the bound value, as an
 operator passes the default of an argument besides its two operands (``argDefaults``:
 ``nad`` of a geography computes on the spheroid, as SQL's two-argument form does), a
-geometry is a geos::Geometry, whose members come with the geos feature, and a scalar
+geometry is a Geometry, a geography a Geography, and a scalar
 the PG wrapper answers NULL for is an Option.
 
 The temporal families of #TEMPORAL_FAMILIES are types the crate defines (TFloat, an
@@ -99,7 +99,7 @@ FAMILIES = ("Set", "Span", "SpanSet", "Box")
 
 # The classes of the catalog's Value companion this layer generates, each owning a value
 # MEOS allocates as a class of #FAMILIES does.
-VALUES = ("Raster", "NDStats")
+VALUES = ("Geometry", "Geography", "Raster", "NDStats")
 
 # The temporal families of the catalog's lattice the crate defines as an enum over its
 # instant, sequence and sequence-set structs (TFloat over TFloatInstant, TFloatSequence and
@@ -115,10 +115,6 @@ TEMPORAL_TRAIT = "crate::Temporal"
 # the subtype traits of the crate whose from_inner reads a value of the subtype's C type.
 SUBTYPE_SUFFIX = {"Inst": "TInstant", "Seq": "TSequence", "SeqSet": "TSequenceSet"}
 SUBTYPE_TRAITS = {"TInstant": "crate::TInstant", "TSequence": "crate::TSequence", "TSequenceSet": "crate::TSequenceSet"}
-
-# The attribute of a member the crate's geos feature carries: one taking or answering a
-# geometry, or a value of a spatial temporal family.
-GEOS = '#[cfg(feature = "geos")]'
 
 # The by-value guards a PG wrapper returns NULL on, as the catalog states them
 # (`shape.nullableResult`), each by the value it tests: the distance sentinel is the maximum of
@@ -325,12 +321,6 @@ class Model:
             return [leaf] + [leaf + s for s in self.subtypes]
         return [self.rust(leaf)]
 
-    def spatial(self, leaf: str) -> bool:
-        """Whether a temporal family (or one of its subtype classes) is spatial (TSpatial is
-        among its ancestors): the crate defines those types with its geos feature."""
-        family = self.family_of(leaf)
-        return family is not None and "TSpatial" in (self.nodes.get(family, {}).get("ancestors") or [])
-
     def chain(self, leaf: str) -> list[str]:
         """The abstract classes whose members a concrete class has: its family, or for a
         temporal family every ancestor of the lattice."""
@@ -393,6 +383,7 @@ class Method:
         self.form: str | None = None  # the form of `meos!` reading the answer (`sized size_out`)
         self.cast: str | None = None  # the C type the receiver's pointer is cast to
         self.operand: tuple[str, str] | None = None  # (name, Rust type) of an operator's other operand
+        self.extra: list[tuple[str, str]] = []  # (name, Rust type) of its arguments after the operand
         self.out: tuple[str, str] | None = None  # (variable, Rust type) of a value written to an out-parameter
         self.filled: list[tuple[str, str, str]] = []  # (parameter, variable, Rust type) of each array filled
 
@@ -433,7 +424,7 @@ class Generator:
         other = (entry.get("otherClass") or "").lower() or None
         fits = []
         for s in f.get("sqlSignatures") or []:
-            args = s.get("args") or []
+            args = [re.sub(r"\(.*", "", a) for a in s.get("args") or []]  # `geometry(Point)` is a geometry
             if at is None:
                 # A constructor answers the class; an operator the model makes static
                 # (`receiver: none`) takes it as one of its arguments.
@@ -487,11 +478,19 @@ class Generator:
             return f"meos_sys::{value}"
         return None
 
-    def gated(self, text: str) -> bool:
-        """Whether a text names a geometry or a type of a spatial temporal family, which
-        the crate's geos feature defines."""
-        names = [t for f in self.m.temporal() if self.m.spatial(f) for t in self.m.receivers(f)]
-        return "geos::" in text or any(re.search(rf"\b{t}\b", text) for t in names)
+    @staticmethod
+    def reads(entry: dict) -> bool:
+        """Whether a member reads a value from a text or bytes: a constructor, or the member of
+        the class the model names `from..` (`geo_from_ewkb`), as #ret_of answers a ParseError
+        for what MEOS can't read."""
+        return entry.get("role") == "constructor" or (
+            entry.get("scope") == "companion" and re.match(r"from[A-Z]", entry["ooName"]) is not None)
+
+    @staticmethod
+    def geo_class(sql: str) -> str | None:
+        """The class of a value of an SQL type MEOS passes as a GSERIALIZED (`geometry`,
+        `geography`), its type modifier left out, as #by_sql names the class of any other."""
+        return {"geometry": "Geometry", "geography": "Geography"}.get(re.sub(r"\(.*", "", sql))
 
     def generated(self, cls: str | None) -> bool:
         return cls is not None and (any(cls == leaf for _f, leaf in self.m.leaves()) or cls in self.m.temporal())
@@ -615,7 +614,7 @@ class Generator:
             rust = self.param_name(pname)
             if pname in arrays:
                 elem = clean(arrays[pname]["element"]["canonical"])
-                if elem == "uint8_t" and entry.get("role") == "constructor":
+                if elem == "uint8_t" and self.reads(entry):
                     # The bytes a reader reads (`span_from_wkb`).
                     meth.params.append((rust, "&[u8]"))
                     meth.args.append(rust)
@@ -659,20 +658,20 @@ class Generator:
                 meth.params.append((rust, "&str"))
                 meth.args.append(f"meos!(@call {self.m.enum_text[c]['fromString']}({rust}))")
                 continue
-            if c == "GSERIALIZED *" and sig and len(sql_args) == len(inputs):
-                # A geometry or geography, read by GEOS and made for the call.
-                kind = re.sub(r"\(.*", "", sql_args[inputs.index(p)])
-                if kind not in ("geometry", "geography"):
-                    self.defer(leaf, entry, f"argument {pname} is a {kind}, not a geometry")
+            if c == "GSERIALIZED *" and const and sig and len(sql_args) == len(inputs):
+                # A geometry or a geography, one C type, told apart by the SQL argument.
+                cls = self.geo_class(sql_args[inputs.index(p)])
+                if cls is None:
+                    self.defer(leaf, entry, f"argument {pname} is a {sql_args[inputs.index(p)]}, not a geometry")
                     return None
-                meth.params.append((rust, "&geos::Geometry"))
-                meth.args.append(f"crate::call::{kind.capitalize()}({rust})")
+                meth.params.append((rust, f"&{cls}"))
+                meth.args.append(f"{rust}.inner()")
                 continue
             if c == "Interval *" and const:
                 meth.params.append((rust, "TimeDelta"))
                 meth.args.append(rust)
                 continue
-            if c == "char *" and const and entry.get("role") == "constructor" and meth.text is None:
+            if c == "char *" and const and self.reads(entry) and meth.text is None:
                 meth.params.append((rust, "&str"))
                 meth.args.append(rust)
                 meth.text = rust
@@ -714,8 +713,8 @@ class Generator:
             return None
         if meth.filled:
             self.answer_filled(entry, f, meth)
-        if entry.get("role") == "operator" and meth.receiver and len(meth.params) == 1:
-            meth.operand = meth.params[0]
+        if entry.get("role") == "operator" and meth.receiver and meth.params:
+            meth.operand, meth.extra = meth.params[0], meth.params[1:]
         return meth
 
     def answer(self, leaf: str, entry: dict, f: dict, sig: dict | None, meth: Method) -> bool:
@@ -798,11 +797,9 @@ class Generator:
             if c == "text **" and elem == "text *":
                 meth.ret = "Vec<String>"
                 return True
-        if c == "GSERIALIZED *" and sig and re.sub(r"\(.*", "", sig.get("ret") or "") in ("geometry", "geography"):
-            if nullable:
-                self.defer(leaf, entry, "answers a geometry MEOS may not give")
-                return False
-            meth.ret = "Result<geos::Geometry, geos::Error>"
+        geo = self.geo_class((sig or {}).get("ret") or "")
+        if c == "GSERIALIZED *" and geo:
+            meth.ret = f"Option<{geo}>" if nullable else geo
             return True
         family = self.m.family_of(leaf)
         if family and c.removesuffix(" *") in SUBTYPE_TRAITS and not array:
@@ -967,7 +964,6 @@ class Generator:
         # The members, each a line of `methods!` (True) or a method of several operand types.
         inherent: list[tuple[bool, str]] = []
         overloads: dict[str, list[tuple[str, Method]]] = {}
-        spatial = self.m.spatial(leaf)
         sub = self.m.subtype(leaf)
         receiver = "self.inner().cast()" if sub else "self.inner()"
         for name in sorted(methods):
@@ -1008,9 +1004,21 @@ class Generator:
                 inherent.append((True, self.emit_method(group[0])))
                 self.ledger.append((f"{leaf}.{name} {group[0].function['name']}", "generated"))
                 continue
+            # An inherited conversion the model instantiates for other classes alone
+            # (`tgeo_to_geomeas` of a TGeomPoint) leaves the name to the class's own.
             if not all(m.operand for m in group):
+                own = [m for m in group if leaf in {i["receiverClass"] for i in
+                                                    m.entry.get("returnInstantiations") or []}]
+                if len(own) == 1:
+                    for meth in group:
+                        if meth is not own[0]:
+                            self.defer(leaf, meth.entry, f"{own[0].function['name']} answers it for the class")
+                    inherent.append((True, self.emit_method(own[0])))
+                    self.ledger.append((f"{leaf}.{name} {own[0].function['name']}", "generated"))
+                    continue
+            if not all(m.operand and m.extra == group[0].extra for m in group):
                 for meth in group:
-                    self.defer(leaf, meth.entry, "one name over signatures that are not one operand each")
+                    self.defer(leaf, meth.entry, "one name over signatures that differ in more than one operand")
                 continue
             overloads[name] = [(m.operand[1], m) for m in group]
             for meth in group:
@@ -1019,14 +1027,12 @@ class Generator:
             inherent.append((False, "\n".join(
                 [f"/// {d}." for d in docs if d][:1]
                 + ["///", f"/// Over each operand type `ops::{pascal(name)}` is implemented for."]
-                + [f'#[doc(alias = "{m.function["name"]}")]' for m in group]
-                + [f"pub fn {name}<O: ops::{pascal(name)}<{self.m.rust(leaf)}>>(&self, other: O) -> O::Output {{",
+                + [f'#[doc(alias = "{fn}")]' for fn in dict.fromkeys(m.function["name"] for m in group)]
+                + [f"pub fn {name}<O: ops::{pascal(name)}<{self.m.rust(leaf)}>>(&self, other: O{self.typed(group[0].extra)}) -> O::Output {{",
                    "// SAFETY: the pointer is the receiver's own value, alive for the call.",
-                   f"unsafe {{ O::{name.rstrip('_')}_of({receiver}, other) }}",
+                   f"unsafe {{ O::{name.rstrip('_')}_of({receiver}, other{''.join(f', {n}' for n, _t in group[0].extra)}) }}",
                    "}"])))
 
-        if not spatial:
-            inherent = [(line, (GEOS + "\n" + t) if self.gated(t) else t) for line, t in inherent]
         # The lines of `methods!` in one invocation, then the methods of several operand types.
         body = ["methods! {"] + [x for line, t in inherent if line for x in ("", t)] + ["}"]
         body += [x for line, t in inherent if not line for x in ("", t)]
@@ -1200,6 +1206,11 @@ class Generator:
                     call("hash", "state.write_u32({});"), "}", "}"]
         return out
 
+    @staticmethod
+    def typed(extra: list[tuple[str, str]]) -> str:
+        """The parameters of an operation after its operand, as #emit_method writes a method's."""
+        return "".join(f", {n}: {t}" for n, t in extra)
+
     def emit_ops(self, overloads: dict[str, dict[str, list[tuple[str, Method]]]]) -> str:
         """The trait of each operation of several operand types, implemented for each
         operand type of each class: a scalar operand by value and by reference, a value of
@@ -1215,10 +1226,13 @@ class Generator:
                  "pub trait Class {", "/// The receiver's pointer.", "type Ptr;", "}"]
         for leaf in classes:
             rust = self.m.rust(leaf)
-            lines += [""] + ([GEOS] if self.gated(rust) else []) + [
+            lines += [""] + [
                 f"impl Class for {rust} {{", f"type Ptr = *const meos_sys::{self.m.ctype(leaf)};", "}"]
         for name in sorted(names):
             trait, fn = pascal(name), f"{name.rstrip('_')}_of"
+            extra = names[name][0][2].extra
+            if any(m.extra != extra for _l, _o, m in names[name]):
+                raise SystemExit(f"{name} takes other arguments after its operand in one class than in another")
             lines += [
                 "",
                 f"/// The operand types `{name}` takes, each with its own answer.",
@@ -1229,7 +1243,7 @@ class Generator:
                 "///",
                 "/// # Safety",
                 "/// `receiver` points to a live value of the class `R`.",
-                f"unsafe fn {fn}(receiver: R::Ptr, other: Self) -> Self::Output;",
+                f"unsafe fn {fn}(receiver: R::Ptr, other: Self{self.typed(extra)}) -> Self::Output;",
                 "}",
             ]
             for leaf, operand, meth in names[name]:
@@ -1245,13 +1259,11 @@ class Generator:
                     kinds = [(operand, f"let {pname} = other;"),
                              (f"&'_ {operand}", f"let {pname} = *other;")]
                 for rust, bind in kinds:
-                    gate = [GEOS] if self.gated(f"{self.m.rust(leaf)} {rust} {body} {self.ret_of(meth)}") else []
                     lines += [
                         "",
-                        *gate,
                         f"impl {trait}<{self.m.rust(leaf)}> for {rust} {{",
                         f"type Output = {self.ret_of(meth)};",
-                        f"unsafe fn {fn}(receiver: *const meos_sys::{self.m.ctype(leaf)}, other: Self) -> Self::Output {{",
+                        f"unsafe fn {fn}(receiver: *const meos_sys::{self.m.ctype(leaf)}, other: Self{self.typed(extra)}) -> Self::Output {{",
                         bind,
                         body,
                         "}",
@@ -1262,17 +1274,12 @@ class Generator:
     # -- files -----------------------------------------------------------------
 
     def imports(self, text: str, own: str | None = None) -> list[str]:
-        """The use lines of a module: each name the text uses, and no other; a name only the
-        items of the geos feature use is imported with that feature."""
-        # The text without the items of the geos feature (each emitted as the attribute, then
-        # the item, then a blank line or the end of the text).
-        plain = re.sub(re.escape(GEOS) + r"\n.*?(?=\n\n|\Z)", "", text, flags=re.S)
-        everywhere = self.used(plain, own)
-        gated = [u for u in self.used(text, own) if u not in everywhere]
-        return self.use_lines(everywhere) + self.use_lines(gated, GEOS)
+        """The use lines of a module: each name the text uses, and no other."""
+        return self.use_lines(self.used(text, own))
 
     def used(self, text: str, own: str | None) -> list[tuple[str, str]]:
-        """The (path, name) pairs a text uses."""
+        """The (path, name) pairs a text uses. A word of its documentation is no use."""
+        text = re.sub(r"(?m)^\s*//.*$", "", text)
         def uses(name: str) -> bool:
             # A name written as a path of its own (`std::ptr::null_mut`) needs no use line.
             return re.search(rf"(?<!::)\b{name}\b", text) is not None
@@ -1290,7 +1297,8 @@ class Generator:
         crate = sorted({t for f in self.m.temporal() for t in self.m.receivers(f) if uses(t)})
         out += [("crate", n) for n in crate]
         # A temporal receiver's pointer, and a temporal operand's in the operations module.
-        if crate and ("self.inner()" in text or (own is None and ".inner()" in text)):
+        if crate and ((own is not None and self.m.family_of(own) is not None and "self.inner()" in text)
+                      or (own is None and ".inner()" in text)):
             out.append(("crate", "Temporal as _"))
         if uses("ParseError"):
             out.append(("crate", "ParseError"))
@@ -1326,8 +1334,8 @@ class Generator:
             write_rust(OUT / f"{module}.rs", "\n".join(
                 ["//! The class of its name; see the module of the generated layer.",
                  "// The documentation of each member is the catalog's prose, and a parameter keeps",
-                 "// the name of its C function (scalex, scaley).",
-                 "#![allow(clippy::doc_markdown, clippy::similar_names)]", ""]
+                 "// the name of its C function (scalex, scaley, the a to i of an affine matrix).",
+                 "#![allow(clippy::doc_markdown, clippy::many_single_char_names, clippy::similar_names)]", ""]
                 + self.imports(text, own=leaf) + ["", text]))
         write_rust(OUT / "ops.rs", "\n".join(
             ["//! The operations of several operand types: `span.adjacent(1.5)` and",
@@ -1345,8 +1353,7 @@ class Generator:
             ["//! The classes of the object layer, generated from the MEOS-API catalog by",
              "//! tools/objectgen.py; regenerate rather than edit.", "",
              "pub mod ops;"]
-            + [(GEOS + "\n" if self.m.spatial(leaf) else "") + f"mod {module};"
-               for module, leaf in modules] + [""]
+            + [f"mod {module};" for module, leaf in modules] + [""]
             + [f"pub use {module}::{leaf or '*'};" for module, leaf in modules
                if not leaf or self.m.family_of(leaf) is None]))
         rows = sorted(set(self.ledger))

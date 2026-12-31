@@ -25,7 +25,6 @@
 
 //! The arrays MEOS fills beside the array it answers, as GoMEOS's
 //! types/example_filled_arrays_test.go and JMEOS's FilledArrayTest read them.
-#![cfg(feature = "geos")]
 
 use chrono::{TimeZone, Utc};
 use meos::*;

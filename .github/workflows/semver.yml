@@ -51,12 +51,6 @@ jobs:
       with:
         fetch-depth: 0
 
-    # The geos crate is part of the default features, so its library stays.
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y --fix-missing libgeos-dev
-
     # The public API of the meos crate, with its default features, compared with the branch
     # the pull request merges into. The release type is fixed at minor, so a change that
     # breaks a caller fails the job whatever the version of Cargo.toml says. A pull request

@@ -25,8 +25,7 @@
  *****************************************************************************/
 
 #![crate_type = "lib"]
-// The examples of the README read temporal points, which come with the geos feature.
-#![cfg_attr(all(doc, feature = "geos"), doc = include_str!("../README.md"))]
+#![cfg_attr(doc, doc = include_str!("../README.md"))]
 #![doc(html_logo_url = "https://libmeos.org/brand.svg")]
 #![allow(refining_impl_trait)]
 #![allow(clippy::non_canonical_partial_ord_impl)]
@@ -126,12 +125,15 @@ pub use collections::number::*;
 mod errors;
 pub use errors::ParseError;
 
+mod geometry;
+pub use geometry::Geo;
+
 mod srs;
 pub use srs::{srid_srs, srs_srid};
 
 mod generated;
 pub use generated::{
-    ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, HistogramCells, IntSet, JsonbSet,
+    ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, Geography, Geometry, HistogramCells, IntSet, JsonbSet,
     NDStats, PointCoords, Raster, TPCBox, TextSet, TsTzSet,
 };
 
@@ -492,7 +494,6 @@ mod display_tests {
         assert_eq!(span.to_string(), "[1.123456789, 2]");
     }
 
-    #[cfg(feature = "geos")]
     #[test]
     fn a_temporal_point_displays_as_the_text_it_reads_from() {
         use crate::TGeomPoint;

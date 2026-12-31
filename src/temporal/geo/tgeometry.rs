@@ -28,6 +28,8 @@ use crate::{
     collections::base::{impl_collection, Collection},
     errors::ParseError,
     factory,
+    generated::Geometry,
+    geometry::geoset,
     temporal::{
         interpolation::TInterpolation,
         tbool::TBool,
@@ -43,18 +45,17 @@ use crate::{
     MeosEnum,
 };
 use chrono::{DateTime, TimeZone};
-use geos::Geometry;
 use std::{hash::Hash, mem, ptr, str::FromStr};
 
 use super::tgeo::{
-    create_geogset, create_geomset, impl_tgeo_type, impl_tpoint_traits, take_geometry,
-    to_gserialized, TGeoTrait,
+    impl_tgeo_type, impl_tpoint_traits, TGeoTrait,
 };
 use super::tgeompoint::TGeomPoint;
 
 impl_tgeo_type!(
     TGeometry,
     false,
+    Geometry,
     TGeomPoint,
     tgeoinst_make,
     tgeometry_in,

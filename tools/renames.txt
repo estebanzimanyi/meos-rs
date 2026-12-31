@@ -274,6 +274,8 @@ FromPtr::from_ptr of DateSpanSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of FloatSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of FloatSpan	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of FloatSpanSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of Geography	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of Geometry	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of IntSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of IntSpan	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of IntSpanSet	-	the crate's own: it calls no MEOS function
@@ -319,6 +321,11 @@ FromPtr::from_ptr of TextSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of TsTzSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of TsTzSpan	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of TsTzSpanSet	-	the crate's own: it calls no MEOS function
+Geo::array_union	array_union	the catalog's name
+Geo::from_inner of Geography	-	the crate's own: it calls no MEOS function
+Geo::from_inner of Geometry	-	the crate's own: it calls no MEOS function
+Geo::inner of Geography	-	the crate's own: it calls no MEOS function
+Geo::inner of Geometry	-	the crate's own: it calls no MEOS function
 MeosEnum::as_hexwkb	as_hexwkb	the catalog's name
 MeosEnum::as_mfjson	as_mfjson	the catalog's name
 MeosEnum::as_wkb	as_binary	deprecated: the member of the MEOS function it calls
@@ -515,22 +522,22 @@ TGeoTrait::always_within_distance of TGeometry	-	the crate's own: it calls adwit
 TGeoTrait::always_within_distance of TGeometryInstant	-	the crate's own: it calls adwithin_tgeo_tgeo, whose member a_dwithin, always_dwithin takes other arguments
 TGeoTrait::always_within_distance of TGeometrySequence	-	the crate's own: it calls adwithin_tgeo_tgeo, whose member a_dwithin, always_dwithin takes other arguments
 TGeoTrait::always_within_distance of TGeometrySequenceSet	-	the crate's own: it calls adwithin_tgeo_tgeo, whose member a_dwithin, always_dwithin takes other arguments
-TGeoTrait::always_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeography	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeometry	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::always_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
+TGeoTrait::always_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeography	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeometry	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
+TGeoTrait::always_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls adwithin_tgeo_geo, whose member a_dwithin, always_dwithin takes other arguments
 TGeoTrait::angular_difference	angular_difference	the catalog's name
 TGeoTrait::as_ewkt	as_ewkt	the catalog's name
 TGeoTrait::as_geojson of TGeogPoint	-	the crate's own: it calls several MEOS functions
@@ -549,22 +556,7 @@ TGeoTrait::as_geojson of TGeometry	-	the crate's own: it calls several MEOS func
 TGeoTrait::as_geojson of TGeometryInstant	-	the crate's own: it calls several MEOS functions
 TGeoTrait::as_geojson of TGeometrySequence	-	the crate's own: it calls several MEOS functions
 TGeoTrait::as_geojson of TGeometrySequenceSet	-	the crate's own: it calls several MEOS functions
-TGeoTrait::as_wkt of TGeogPoint	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeogPointInstant	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeogPointSequence	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeogPointSequenceSet	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeography	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeographyInstant	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeographySequence	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeographySequenceSet	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeomPoint	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeomPointInstant	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeomPointSequence	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeomPointSequenceSet	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeometry	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeometryInstant	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeometrySequence	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
-TGeoTrait::as_wkt of TGeometrySequenceSet	-	the crate's own: it calls tspatial_as_text, whose member as_text the layer does not generate: one name over signatures that are not one operand each
+TGeoTrait::as_wkt	as_text	deprecated: the member of the MEOS function it calls
 TGeoTrait::at_geom of TGeogPoint	at_geometry	the member of the MEOS function it calls on this type
 TGeoTrait::at_geom of TGeogPointInstant	at_geometry	the member of the MEOS function it calls on this type
 TGeoTrait::at_geom of TGeogPointSequence	at_geometry	the member of the MEOS function it calls on this type
@@ -636,22 +628,7 @@ TGeoTrait::contains_stbox of TGeometrySequenceSet	-	the crate's own: it calls co
 TGeoTrait::convex_hull	convex_hull	the catalog's name
 TGeoTrait::cumulative_length	cumulative_length	the catalog's name
 TGeoTrait::distance	t_distance	deprecated: the member of the MEOS function it calls
-TGeoTrait::distance_to_geometry of TGeogPoint	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeogPointInstant	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeogPointSequence	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeogPointSequenceSet	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeography	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeographyInstant	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeographySequence	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeographySequenceSet	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeomPoint	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeomPointInstant	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeomPointSequence	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeomPointSequenceSet	-	the crate's own: it calls tdistance_tgeo_geo, whose member t_distance the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::distance_to_geometry of TGeometry	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeometryInstant	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeometrySequence	t_distance	the member of the MEOS function it calls on this type
-TGeoTrait::distance_to_geometry of TGeometrySequenceSet	t_distance	the member of the MEOS function it calls on this type
+TGeoTrait::distance_to_geometry	t_distance	deprecated: the member of the MEOS function it calls
 TGeoTrait::ever_contains	ever_contains	the catalog's name
 TGeoTrait::ever_contains_geometry	e_contains	deprecated: the member of the MEOS function it calls
 TGeoTrait::ever_contains_geometry of TGeogPoint	-	the catalog gives the type no member: it calls econtains_tgeo_geo, of which the layer gives the type no member
@@ -718,22 +695,22 @@ TGeoTrait::ever_within_distance of TGeometry	-	the crate's own: it calls edwithi
 TGeoTrait::ever_within_distance of TGeometryInstant	-	the crate's own: it calls edwithin_tgeo_tgeo, whose member e_dwithin, ever_dwithin takes other arguments
 TGeoTrait::ever_within_distance of TGeometrySequence	-	the crate's own: it calls edwithin_tgeo_tgeo, whose member e_dwithin, ever_dwithin takes other arguments
 TGeoTrait::ever_within_distance of TGeometrySequenceSet	-	the crate's own: it calls edwithin_tgeo_tgeo, whose member e_dwithin, ever_dwithin takes other arguments
-TGeoTrait::ever_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeography	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeometry	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::ever_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
+TGeoTrait::ever_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeography	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeometry	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
+TGeoTrait::ever_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls edwithin_tgeo_geo, whose member e_dwithin, ever_dwithin takes other arguments
 TGeoTrait::expand of TGeogPoint	-	the crate's own: it calls several MEOS functions
 TGeoTrait::expand of TGeogPointInstant	-	the crate's own: it calls several MEOS functions
 TGeoTrait::expand of TGeogPointSequence	-	the crate's own: it calls several MEOS functions
@@ -936,22 +913,22 @@ TGeoTrait::overlaps_stbox of TGeometrySequence	-	the crate's own: it calls overl
 TGeoTrait::overlaps_stbox of TGeometrySequenceSet	-	the crate's own: it calls overlaps_tspatial_stbox, whose member overlaps takes other arguments
 TGeoTrait::round	round	the catalog's name
 TGeoTrait::shortest_line	shortest_line	the catalog's name
-TGeoTrait::shortest_line_to_geometry of TGeogPoint	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeogPointInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeogPointSequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeogPointSequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeography	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeographyInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeographySequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeographySequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeomPoint	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeomPointInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeomPointSequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeomPointSequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeometry	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeometryInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeometrySequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
-TGeoTrait::shortest_line_to_geometry of TGeometrySequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line the layer does not generate: answers a geometry MEOS may not give
+TGeoTrait::shortest_line_to_geometry of TGeogPoint	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeogPointInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeogPointSequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeogPointSequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeography	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeographyInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeographySequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeographySequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeomPoint	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeomPointInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeomPointSequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeomPointSequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeometry	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeometryInstant	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeometrySequence	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
+TGeoTrait::shortest_line_to_geometry of TGeometrySequenceSet	-	the crate's own: it calls shortestline_tgeo_geo, whose member shortest_line takes other arguments
 TGeoTrait::speed	speed	the catalog's name
 TGeoTrait::srid	srid	the catalog's name
 TGeoTrait::stbox	to_stbox	deprecated: the member of the MEOS function it calls
@@ -1040,22 +1017,22 @@ TGeoTrait::temporal_within_distance of TGeometry	-	the crate's own: it calls tdw
 TGeoTrait::temporal_within_distance of TGeometryInstant	-	the crate's own: it calls tdwithin_tgeo_tgeo, whose member t_dwithin, temporal_dwithin takes other arguments
 TGeoTrait::temporal_within_distance of TGeometrySequence	-	the crate's own: it calls tdwithin_tgeo_tgeo, whose member t_dwithin, temporal_dwithin takes other arguments
 TGeoTrait::temporal_within_distance of TGeometrySequenceSet	-	the crate's own: it calls tdwithin_tgeo_tgeo, whose member t_dwithin, temporal_dwithin takes other arguments
-TGeoTrait::temporal_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeography	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geography, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeometry	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
+TGeoTrait::temporal_within_distance_of_geometry of TGeogPoint	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeogPointInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeogPointSequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeogPointSequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeography	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeographyInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeographySequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeographySequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeomPoint	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeomPointInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeomPointSequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeomPointSequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeometry	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
+TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin, temporal_dwithin takes other arguments
 TGeoTrait::time_weighted_centroid	tw_centroid	deprecated: the member of the MEOS function it calls
 TGeoTrait::time_weighted_centroid of TGeography	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
 TGeoTrait::time_weighted_centroid of TGeographyInstant	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member

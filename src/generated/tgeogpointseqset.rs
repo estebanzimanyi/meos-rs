@@ -25,8 +25,12 @@
 
 //! The class of its name; see the module of the generated layer.
 // The documentation of each member is the catalog's prose, and a parameter keeps
-// the name of its C function (scalex, scaley).
-#![allow(clippy::doc_markdown, clippy::similar_names)]
+// the name of its C function (scalex, scaley, the a to i of an affine matrix).
+#![allow(
+    clippy::doc_markdown,
+    clippy::many_single_char_names,
+    clippy::similar_names
+)]
 
 use crate::TGeogPointSequenceSet;
 

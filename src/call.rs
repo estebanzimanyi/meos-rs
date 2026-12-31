@@ -273,30 +273,6 @@ impl Pass<*mut *mut meos_sys::text> for Texts {
     }
 }
 
-/// A geometry MEOS reads as a `geometry`, made by `#to_gserialized`.
-#[cfg(feature = "geos")]
-pub(crate) struct Geometry<'a>(pub(crate) &'a geos::Geometry);
-
-/// A geometry MEOS reads as a `geography`, made by `#to_gserialized`.
-#[cfg(feature = "geos")]
-pub(crate) struct Geography<'a>(pub(crate) &'a geos::Geometry);
-
-#[cfg(feature = "geos")]
-impl Arg for Geometry<'_> {
-    type Held = Owned<meos_sys::GSERIALIZED>;
-    fn hold(self) -> Owned<meos_sys::GSERIALIZED> {
-        crate::temporal::to_gserialized(self.0, false)
-    }
-}
-
-#[cfg(feature = "geos")]
-impl Arg for Geography<'_> {
-    type Held = Owned<meos_sys::GSERIALIZED>;
-    fn hold(self) -> Owned<meos_sys::GSERIALIZED> {
-        crate::temporal::to_gserialized(self.0, true)
-    }
-}
-
 impl<T> Pass<*const T> for Owned<T> {
     fn pass(&self) -> *const T {
         self.as_ptr()
@@ -395,13 +371,6 @@ impl Answer<*mut meos_sys::Interval> for TimeDelta {
 impl Answer<*mut meos_sys::text> for String {
     fn answer(c: *mut meos_sys::text) -> String {
         utils::take_text(c)
-    }
-}
-
-#[cfg(feature = "geos")]
-impl Answer<*mut meos_sys::GSERIALIZED> for Result<geos::Geometry, geos::Error> {
-    fn answer(c: *mut meos_sys::GSERIALIZED) -> Self {
-        crate::temporal::take_geometry(c)
     }
 }
 

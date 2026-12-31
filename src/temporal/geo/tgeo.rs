@@ -28,97 +28,26 @@ use crate::temporal::tinstant::TInstant;
 use crate::temporal::JSONCVariant;
 use crate::{
     boxes::STBox,
+    geometry::Geo,
     factory, factory_or_none,
     temporal::{number::tfloat::TFloat, tbool::TBool, temporal::Temporal},
     MeosEnum,
 };
-use geos::{CoordDimensions, Geom, Geometry, WKBWriter};
-use meos_sys::GSERIALIZED;
 use std::{
     ffi::CString,
-    ptr, slice,
+    ptr,
 };
-
-/// Converts `geometry` to a geometry MEOS allocated, which the returned owner frees.
-pub(super) fn geometry_to_gserialized(geometry: &Geometry) -> Owned<GSERIALIZED> {
-    let mut writer = WKBWriter::new().expect("Failed to create WKBWriter");
-    writer.set_output_dimension(CoordDimensions::ThreeD);
-    let wkb: Vec<u8> = writer.write_wkb(geometry).unwrap();
-    let wkb_len = wkb.len();
-    Owned::new(unsafe {
-        meos_call!(meos_sys::geo_from_ewkb(
-            wkb.as_ptr(),
-            wkb_len,
-            geometry.get_srid().unwrap_or_default(),
-        ))
-    })
-}
-
-/// Converts `geometry` to a geography MEOS allocated, which the returned owner frees.
-pub(super) fn geometry_to_gserialized_geog(geometry: &Geometry) -> Owned<GSERIALIZED> {
-    let geom = geometry_to_gserialized(geometry);
-    Owned::new(unsafe { meos_call!(meos_sys::geom_to_geog(geom.as_ptr())) })
-}
-
-/// Converts `geometry` to the value MEOS takes for a type with `GEODETIC` as `geodetic`: a
-/// geography for the geography types, a geometry otherwise.
-pub(crate) fn to_gserialized(geometry: &Geometry, geodetic: bool) -> Owned<GSERIALIZED> {
-    if geodetic {
-        geometry_to_gserialized_geog(geometry)
-    } else {
-        geometry_to_gserialized(geometry)
-    }
-}
-
-/// Reads a geometry MEOS allocated as a GEOS geometry, then frees it, as `take_meos_string`
-/// reads a string.
-pub(crate) fn take_geometry(gs: *mut GSERIALIZED) -> Result<Geometry, geos::Error> {
-    let gs = Owned::new(gs);
-    let mut size = 0;
-    let bytes = Owned::new(unsafe {
-        meos_call!(meos_sys::geo_as_ewkb(
-            gs.as_ptr(),
-            meos_sys::WKB_XDR as u8,
-            ptr::addr_of_mut!(size)
-        ))
-    });
-    Geometry::new_from_wkb(unsafe { slice::from_raw_parts(bytes.as_ptr(), size) })
-}
-
-/// Creates a geometry set (non-geodetic) from a slice of geometries. `geoset_make` copies the
-/// values into the set, so they are freed once it is made.
-pub(super) fn create_geomset(values: &[Geometry]) -> Owned<meos_sys::Set> {
-    let cgeos: Vec<_> = values.iter().map(geometry_to_gserialized).collect();
-    let mut ptrs: Vec<_> = cgeos.iter().map(Owned::as_ptr).collect();
-    Owned::new(unsafe {
-        meos_call!(meos_sys::geoset_make(
-            ptrs.as_mut_ptr(),
-            values.len() as i32
-        ))
-    })
-}
-
-/// Creates a geography set (geodetic) from a slice of geometries. `geoset_make` copies the
-/// values into the set, so they are freed once it is made.
-pub(super) fn create_geogset(values: &[Geometry]) -> Owned<meos_sys::Set> {
-    let cgeos: Vec<_> = values.iter().map(geometry_to_gserialized_geog).collect();
-    let mut ptrs: Vec<_> = cgeos.iter().map(Owned::as_ptr).collect();
-    Owned::new(unsafe {
-        meos_call!(meos_sys::geoset_make(
-            ptrs.as_mut_ptr(),
-            values.len() as i32
-        ))
-    })
-}
 
 pub trait TGeoTrait: Temporal {
     /// The temporal point type of the centroid of `Self`: `TGeomPoint` for the geometry
     /// types and `TGeogPoint` for the geography types.
     type TPointType: MeosEnum + TGeoTrait;
     /// Whether the type holds geographies, with geodetic coordinates, rather than geometries:
-    /// `true` for `TGeogPoint` and `TGeography`. The geometries the methods take are read as
-    /// geographies for these types.
+    /// `true` for `TGeogPoint` and `TGeography`.
     const GEODETIC: bool;
+    /// The value at an instant, which the methods take and answer: `Geometry`, or `Geography`
+    /// for the geodetic types.
+    type Geo: Geo;
     /// Returns the temporal point as a WKT string.
     ///
     /// ## Arguments
@@ -132,6 +61,7 @@ pub trait TGeoTrait: Temporal {
     /// ## MEOS Functions
     ///
     /// `tpoint_out`
+    #[deprecated(note = "use `as_text`")]
     fn as_wkt(&self, precision: i32) -> String {
         let mut size = 0;
         let out_str = unsafe { meos_call!(meos_sys::tspatial_as_text(self.inner(), precision, &raw mut size)) };
@@ -370,9 +300,8 @@ pub trait TGeoTrait: Temporal {
     /// ## MEOS Functions
     ///
     /// `bearing_tpoint_point`, `bearing_tpoint_tpoint`
-    fn bearing_geometry(&self, geometry: &Geometry) -> TFloat {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        factory::<TFloat>(unsafe { meos_call!(meos_sys::bearing_tpoint_point(self.inner(), geo.as_ptr())) })
+    fn bearing_geometry(&self, geometry: &Self::Geo) -> TFloat {
+        factory::<TFloat>(unsafe { meos_call!(meos_sys::bearing_tpoint_point(self.inner(), geometry.inner())) })
     }
 
     /// Returns the temporal azimuth of the temporal point.
@@ -425,12 +354,12 @@ pub trait TGeoTrait: Temporal {
     ///
     /// `tpoint_twcentroid`
     #[deprecated(note = "use `tw_centroid`")]
-    fn time_weighted_centroid(&self) -> Result<Geometry, geos::Error> {
+    fn time_weighted_centroid(&self) -> Self::Geo {
         let gs = unsafe { meos_call!(meos_sys::tpoint_twcentroid(self.inner())) };
-        take_geometry(gs)
+        Self::Geo::from_inner(gs)
     }
 
-    /// Returns the trajectory of the temporal point as a geos geometry.
+    /// Returns the trajectory of the temporal point as a geometry.
     ///
     /// ## Arguments
     ///
@@ -444,11 +373,11 @@ pub trait TGeoTrait: Temporal {
     ///
     /// ## MEOS Functions
     ///
-    /// `gserialized_to_geos_geometry`
-    fn trajectory(&self, unary_union: bool) -> Result<Geometry, geos::Error> {
+    /// `tpoint_trajectory`
+    fn trajectory(&self, unary_union: bool) -> Self::Geo {
         let gs = unsafe { meos_call!(meos_sys::tpoint_trajectory(self.inner(), unary_union)) };
 
-        take_geometry(gs)
+        Self::Geo::from_inner(gs)
     }
 
     // ------------------------- Spatial Reference System ----------------------
@@ -743,10 +672,9 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tcontains_geo_tgeo`
-    fn temporal_contained_in_geometry(&self, container: &Geometry) -> TBool {
-        let geo = to_gserialized(container, Self::GEODETIC);
+    fn temporal_contained_in_geometry(&self, container: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tcontains_geo_tgeo(geo.as_ptr(), self.inner()))
+            meos_call!(meos_sys::tcontains_geo_tgeo(container.inner(), self.inner()))
         })
     }
 
@@ -764,10 +692,9 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `tdisjoint_tgeo_geo`
     #[deprecated(note = "use `t_disjoint`")]
-    fn temporal_disjoint_geometry(&self, geometry: &Geometry) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_disjoint_geometry(&self, geometry: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tdisjoint_tgeo_geo(self.inner(), geo.as_ptr()))
+            meos_call!(meos_sys::tdisjoint_tgeo_geo(self.inner(), geometry.inner()))
         })
     }
 
@@ -815,10 +742,9 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tdwithin_tgeo_geo`, `tdwithin_tgeo_tgeo`
-    fn temporal_within_distance_of_geometry(&self, geometry: &Geometry, distance: f64) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_within_distance_of_geometry(&self, geometry: &Self::Geo, distance: f64) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tdwithin_tgeo_geo(self.inner(), geo.as_ptr(), distance, true))
+            meos_call!(meos_sys::tdwithin_tgeo_geo(self.inner(), geometry.inner(), distance, true))
         })
     }
 
@@ -836,10 +762,9 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `tintersects_tgeo_geo`
     #[deprecated(note = "use `t_intersects`")]
-    fn temporal_intersects_geometry(&self, geometry: &Geometry) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_intersects_geometry(&self, geometry: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tintersects_tgeo_geo(self.inner(), geo.as_ptr()))
+            meos_call!(meos_sys::tintersects_tgeo_geo(self.inner(), geometry.inner()))
         })
     }
 
@@ -857,10 +782,9 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `ttouches_tgeo_geo`
     #[deprecated(note = "use `t_touches`")]
-    fn temporal_touches_geometry(&self, geometry: &Geometry) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_touches_geometry(&self, geometry: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::ttouches_tgeo_geo(self.inner(), geo.as_ptr()))
+            meos_call!(meos_sys::ttouches_tgeo_geo(self.inner(), geometry.inner()))
         })
     }
 
@@ -898,12 +822,12 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tdistance_tgeo_geo`
-    fn distance_to_geometry(&self, geometry: &Geometry) -> TFloat {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    #[deprecated(note = "use `t_distance`")]
+    fn distance_to_geometry(&self, geometry: &Self::Geo) -> TFloat {
         factory::<TFloat>(unsafe {
             meos_call!(meos_sys::tdistance_tgeo_geo(
                 self.inner(),
-                geo.as_ptr(),
+                geometry.inner(),
                 true
             ))
         })
@@ -945,9 +869,8 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `nad_tgeo_geo`, `nad_tgeo_stbox`, `nad_tgeo_tgeo`
     #[deprecated(note = "use `nad`")]
-    fn nearest_approach_distance_to_geometry(&self, geometry: &Geometry) -> f64 {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::nad_tgeo_geo(self.inner(), geo.as_ptr(), true)) }
+    fn nearest_approach_distance_to_geometry(&self, geometry: &Self::Geo) -> f64 {
+        unsafe { meos_call!(meos_sys::nad_tgeo_geo(self.inner(), geometry.inner(), true)) }
     }
 
     /// Returns the nearest approach instant between the temporal point and `other`.
@@ -988,9 +911,8 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `nai_tgeo_geo`
     #[deprecated(note = "use `nai`")]
-    fn nearest_approach_instant_to_geometry(&self, geometry: &Geometry) -> Self::TI {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        Self::TI::from_inner(unsafe { meos_call!(meos_sys::nai_tgeo_geo(self.inner(), geo.as_ptr(), true)) })
+    fn nearest_approach_instant_to_geometry(&self, geometry: &Self::Geo) -> Self::TI {
+        Self::TI::from_inner(unsafe { meos_call!(meos_sys::nai_tgeo_geo(self.inner(), geometry.inner(), true)) })
     }
 
     /// Returns the shortest line between the temporal point and `other`.
@@ -1010,7 +932,7 @@ pub trait TGeoTrait: Temporal {
     fn shortest_line(
         &self,
         other: &impl Temporal<Enum = Self::Enum>,
-    ) -> Result<Option<Geometry>, geos::Error> {
+    ) -> Option<Self::Geo> {
         let gs = unsafe {
             meos_call!(meos_sys::shortestline_tgeo_tgeo(
                 self.inner(),
@@ -1019,9 +941,9 @@ pub trait TGeoTrait: Temporal {
             ))
         };
         if gs.is_null() {
-            return Ok(None);
+            return None;
         }
-        take_geometry(gs).map(Some)
+        Some(Self::Geo::from_inner(gs))
     }
 
     /// Returns the shortest line between the temporal point and `other`.
@@ -1037,10 +959,9 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `shortestline_tgeo_geo`, `shortestline_tgeo_tgeo`
-    fn shortest_line_to_geometry(&self, geometry: &Geometry) -> Result<Geometry, geos::Error> {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        let gs = unsafe { meos_call!(meos_sys::shortestline_tgeo_geo(self.inner(), geo.as_ptr(), true)) };
-        take_geometry(gs)
+    fn shortest_line_to_geometry(&self, geometry: &Self::Geo) -> Self::Geo {
+        let gs = unsafe { meos_call!(meos_sys::shortestline_tgeo_geo(self.inner(), geometry.inner(), true)) };
+        Self::Geo::from_inner(gs)
     }
 
     // /// Split the temporal point into segments following the tiling of the bounding box.
@@ -1125,37 +1046,32 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns true if `self` is ever spatially equal to `geometry`. MEOS: `ever_eq_tgeo_geo`
     #[deprecated(note = "use `e_equal`")]
-    fn ever_eq_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::ever_eq_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_eq_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::ever_eq_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns true if `self` is ever spatially not equal to `geometry`. MEOS: `ever_ne_tgeo_geo`
     #[deprecated(note = "use `e_not_equal`")]
-    fn ever_ne_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::ever_ne_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_ne_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::ever_ne_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns true if `self` is always spatially equal to `geometry`. MEOS: `always_eq_tgeo_geo`
     #[deprecated(note = "use `a_equal`")]
-    fn always_eq_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::always_eq_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn always_eq_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::always_eq_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns true if `self` is always spatially not equal to `geometry`. MEOS: `always_ne_tgeo_geo`
     #[deprecated(note = "use `a_not_equal`")]
-    fn always_ne_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::always_ne_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn always_ne_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::always_ne_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns true if `self` ever contains `geometry`. MEOS: `econtains_tgeo_geo`
     #[deprecated(note = "use `e_contains`")]
-    fn ever_contains_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::econtains_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_contains_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::econtains_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` ever contains `other`, or `None` if they share no time. MEOS:
@@ -1172,9 +1088,8 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns true if `self` ever covers `geometry`. MEOS: `ecovers_tgeo_geo`
     #[deprecated(note = "use `e_covers`")]
-    fn ever_covers_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::ecovers_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_covers_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::ecovers_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` ever covers `other`, or `None` if they share no time. MEOS:
@@ -1191,16 +1106,14 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns true if `self` is ever disjoint from `geometry`. MEOS: `edisjoint_tgeo_geo`
     #[deprecated(note = "use `e_disjoint`")]
-    fn ever_disjoint_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::edisjoint_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_disjoint_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::edisjoint_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns true if `self` ever intersects `geometry`. MEOS: `eintersects_tgeo_geo`
     #[deprecated(note = "use `e_intersects`")]
-    fn ever_intersects_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::eintersects_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_intersects_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::eintersects_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` ever intersects `other`, or `None` if they share no time. MEOS:
@@ -1216,9 +1129,8 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns true if `self` ever touches `geometry`. MEOS: `etouches_tgeo_geo`
-    fn ever_touches_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::etouches_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn ever_touches_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::etouches_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` ever touches `other`, or `None` if they share no time. MEOS:
@@ -1234,9 +1146,8 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns true if `self` is ever within `dist` of `geometry`. MEOS: `edwithin_tgeo_geo`
-    fn ever_within_distance_of_geometry(&self, geometry: &Geometry, dist: f64) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::edwithin_tgeo_geo(self.inner(), geo.as_ptr(), dist, true)) == 1 }
+    fn ever_within_distance_of_geometry(&self, geometry: &Self::Geo, dist: f64) -> bool {
+        unsafe { meos_call!(meos_sys::edwithin_tgeo_geo(self.inner(), geometry.inner(), dist, true)) == 1 }
     }
 
     /// Returns whether `self` is ever within `dist` of `other`, or `None` if they share no time.
@@ -1263,9 +1174,8 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns true if `self` always contains `geometry`. MEOS: `acontains_tgeo_geo`
     #[deprecated(note = "use `a_contains`")]
-    fn always_contains_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::acontains_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn always_contains_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::acontains_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` always contains `other`, or `None` if they share no time. MEOS:
@@ -1282,9 +1192,8 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns true if `self` always intersects `geometry`. MEOS: `aintersects_tgeo_geo`
     #[deprecated(note = "use `a_intersects`")]
-    fn always_intersects_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::aintersects_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn always_intersects_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::aintersects_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` always intersects `other`, or `None` if they share no time. MEOS:
@@ -1300,9 +1209,8 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns true if `self` always touches `geometry`. MEOS: `atouches_tgeo_geo`
-    fn always_touches_geometry(&self, geometry: &Geometry) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::atouches_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
+    fn always_touches_geometry(&self, geometry: &Self::Geo) -> bool {
+        unsafe { meos_call!(meos_sys::atouches_tgeo_geo(self.inner(), geometry.inner())) == 1 }
     }
 
     /// Returns whether `self` always touches `other`, or `None` if they share no time. MEOS:
@@ -1318,9 +1226,8 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns true if `self` is always within `dist` of `geometry`. MEOS: `adwithin_tgeo_geo`
-    fn always_within_distance_of_geometry(&self, geometry: &Geometry, dist: f64) -> bool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        unsafe { meos_call!(meos_sys::adwithin_tgeo_geo(self.inner(), geo.as_ptr(), dist, true)) == 1 }
+    fn always_within_distance_of_geometry(&self, geometry: &Self::Geo, dist: f64) -> bool {
+        unsafe { meos_call!(meos_sys::adwithin_tgeo_geo(self.inner(), geometry.inner(), dist, true)) == 1 }
     }
 
     /// Returns whether `self` is always within `dist` of `other`, or `None` if they share no time.
@@ -1348,9 +1255,8 @@ pub trait TGeoTrait: Temporal {
     // ------------------------- Geometry restrictions -------------------------
 
     /// Returns the portion of `self` whose trajectory intersects `geometry`. MEOS: `tgeo_at_geom`
-    fn at_geom(&self, geometry: &Geometry) -> Option<Self::Enum> {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        let result = unsafe { meos_call!(meos_sys::tgeo_at_geom(self.inner(), geo.as_ptr())) };
+    fn at_geom(&self, geometry: &Self::Geo) -> Option<Self::Enum> {
+        let result = unsafe { meos_call!(meos_sys::tgeo_at_geom(self.inner(), geometry.inner())) };
         if result.is_null() {
             None
         } else {
@@ -1359,9 +1265,8 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns the portion of `self` whose trajectory does not intersect `geometry`. MEOS: `tgeo_minus_geom`
-    fn minus_geom(&self, geometry: &Geometry) -> Option<Self::Enum> {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
-        let result = unsafe { meos_call!(meos_sys::tgeo_minus_geom(self.inner(), geo.as_ptr())) };
+    fn minus_geom(&self, geometry: &Self::Geo) -> Option<Self::Enum> {
+        let result = unsafe { meos_call!(meos_sys::tgeo_minus_geom(self.inner(), geometry.inner())) };
         if result.is_null() {
             None
         } else {
@@ -1371,28 +1276,18 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns the portions of `self` that intersect any of `geometries`. MEOS: `tgeo_at_geom`
     #[allow(deprecated)]
-    fn at_geometries(&self, geometries: &[Geometry]) -> Option<Self::Enum> {
-        let mut union = geometries.iter().try_fold(None::<Geometry>, |acc, g| {
-            let next = match acc {
-                None => Geometry::new_from_wkt(&g.to_wkt().unwrap()).unwrap(),
-                Some(a) => a.union(g).ok()?,
-            };
-            Some(Some(next))
-        })??;
-        // WKT carries no SRID, so the copy above loses it.
-        union.set_srid(geometries[0].get_srid().unwrap_or_default());
-        self.at_geom(&union)
+    fn at_geometries(&self, geometries: &[Self::Geo]) -> Option<Self::Enum> {
+        self.at_geom(&Self::Geo::array_union(geometries)?)
     }
 
     /// Returns the portions of `self` that do not intersect any of `geometries`. MEOS: `tgeo_minus_geom`
-    fn minus_geometries(&self, geometries: &[Geometry]) -> Option<Self::Enum> {
+    fn minus_geometries(&self, geometries: &[Self::Geo]) -> Option<Self::Enum> {
         // Each step's result replaces the last one, which its value frees.
         let mut result =
             factory::<Self::Enum>(unsafe { meos_call!(meos_sys::temporal_copy(self.inner())) });
         for g in geometries {
-            let geo = to_gserialized(g, Self::GEODETIC);
             let next =
-                unsafe { meos_call!(meos_sys::tgeo_minus_geom(result.inner(), geo.as_ptr())) };
+                unsafe { meos_call!(meos_sys::tgeo_minus_geom(result.inner(), g.inner())) };
             if next.is_null() {
                 return None;
             }
@@ -1433,17 +1328,17 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns the convex hull of the trajectory of `self`. MEOS: `tgeo_convex_hull`
-    fn convex_hull(&self) -> Result<Geometry, geos::Error> {
-        take_geometry(unsafe { meos_call!(meos_sys::tgeo_convex_hull(self.inner())) })
+    fn convex_hull(&self) -> Self::Geo {
+        Self::Geo::from_inner(unsafe { meos_call!(meos_sys::tgeo_convex_hull(self.inner())) })
     }
 
     /// Returns the area traversed by `self`. Only valid for polygon temporal types. MEOS: `tgeo_traversed_area`
-    fn traversed_area(&self, unary_union: bool) -> Option<Result<Geometry, geos::Error>> {
+    fn traversed_area(&self, unary_union: bool) -> Option<Self::Geo> {
         let gs = unsafe { meos_call!(meos_sys::tgeo_traversed_area(self.inner(), unary_union)) };
         if gs.is_null() {
             None
         } else {
-            Some(take_geometry(gs))
+            Some(Self::Geo::from_inner(gs))
         }
     }
 
@@ -1454,23 +1349,22 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns the nth geometry value of `self` (1-based). MEOS: `tgeo_value_n`
-    fn value_n(&self, n: usize) -> Result<Option<Geometry>, geos::Error> {
+    fn value_n(&self, n: usize) -> Option<Self::Geo> {
         let mut result: *mut meos_sys::GSERIALIZED = ptr::null_mut();
         let found =
             unsafe { meos_call!(meos_sys::tgeo_value_n(self.inner(), n as i32, ptr::addr_of_mut!(result))) };
         if found {
-            take_geometry(result).map(Some)
+            Some(Self::Geo::from_inner(result))
         } else {
-            Ok(None)
+            None
         }
     }
 
     /// Returns a `TBool` indicating whether `self` temporally contains `geometry`. MEOS: `tcontains_tgeo_geo`
     #[deprecated(note = "use `t_contains`")]
-    fn temporal_contains_geometry(&self, geometry: &Geometry) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_contains_geometry(&self, geometry: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tcontains_tgeo_geo(self.inner(), geo.as_ptr()))
+            meos_call!(meos_sys::tcontains_tgeo_geo(self.inner(), geometry.inner()))
         })
     }
 
@@ -1484,10 +1378,9 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns a `TBool` indicating whether `self` temporally covers `geometry`. MEOS: `tcovers_tgeo_geo`
     #[deprecated(note = "use `t_covers`")]
-    fn temporal_covers_geometry(&self, geometry: &Geometry) -> TBool {
-        let geo = to_gserialized(geometry, Self::GEODETIC);
+    fn temporal_covers_geometry(&self, geometry: &Self::Geo) -> TBool {
         factory::<TBool>(unsafe {
-            meos_call!(meos_sys::tcovers_tgeo_geo(self.inner(), geo.as_ptr()))
+            meos_call!(meos_sys::tcovers_tgeo_geo(self.inner(), geometry.inner()))
         })
     }
 
@@ -1581,17 +1474,17 @@ pub trait TGeoTrait: Temporal {
 }
 
 macro_rules! impl_tpoint_traits {
-    ($type:ty, $temporal_type:ident, $geodetic:expr, $tpoint:ty, $enum_prefix:ident) => {
+    ($type:ty, $temporal_type:ident, $geodetic:expr, $geo:ty, $tpoint:ty, $enum_prefix:ident) => {
         paste::paste! {
             impl TGeoTrait for $type {
                 type TPointType = $tpoint;
                 const GEODETIC: bool = $geodetic;
+                type Geo = $geo;
             }
             impl Collection for $type {
-                impl_collection!(tspatial, Geometry);
+                impl_collection!(tspatial, $geo);
                 fn contains(&self, element: &Self::Type) -> bool {
-                    let geo = to_gserialized(element, Self::GEODETIC);
-                    let stbox = STBox::from_inner(unsafe { meos_call!(meos_sys::geo_to_stbox(geo.as_ptr())) });
+                    let stbox = STBox::from_inner(unsafe { meos_call!(meos_sys::geo_to_stbox(element.inner())) });
                     unsafe { meos_call!(meos_sys::contains_tspatial_stbox(self.inner(), stbox.inner())) }
                 }
             }
@@ -1599,7 +1492,7 @@ macro_rules! impl_tpoint_traits {
             impl_simple_traits_for_temporal!($type, with_drop);
             impl core::fmt::Debug for $type {
                 fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                    f.write_str(&self.as_wkt(5))
+                    f.write_str(&self.as_text(5))
                 }
             }
             impl SimplifiableTemporal for $type {}
@@ -1617,7 +1510,7 @@ macro_rules! impl_tpoint_traits {
                 type TBB = STBox;
                 type Enum = [<$enum_prefix>];
 
-                impl_always_and_ever_value_equality_functions!(geo, |geometry: &Geometry| to_gserialized(geometry, Self::GEODETIC));
+                impl_always_and_ever_value_equality_functions!(geo, |value: &$geo| value.inner());
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
                     Self {
                         #[allow(clippy::cast_ptr_alignment)]
@@ -1644,18 +1537,17 @@ macro_rules! impl_tpoint_traits {
                         let array = crate::utils::Owned::new(values);
                         std::slice::from_raw_parts(array.as_ptr(), count as usize)
                             .iter()
-                            .map(|&gs| take_geometry(gs))
-                            .map(Result::unwrap)
+                            .map(|&gs| <$geo>::from_inner(gs))
                             .collect()
                     }
                 }
 
                 fn start_value(&self) -> Self::Type {
-                    take_geometry(unsafe { meos_call!(meos_sys::tgeo_start_value(self.inner())) }).unwrap()
+                    <$geo>::from_inner(unsafe { meos_call!(meos_sys::tgeo_start_value(self.inner())) })
                 }
 
                 fn end_value(&self) -> Self::Type {
-                    take_geometry(unsafe { meos_call!(meos_sys::tgeo_end_value(self.inner())) }).unwrap()
+                    <$geo>::from_inner(unsafe { meos_call!(meos_sys::tgeo_end_value(self.inner())) })
                 }
 
                 fn value_at_timestamp<Tz: TimeZone>(
@@ -1671,7 +1563,7 @@ macro_rules! impl_tpoint_traits {
                             result.as_mut_ptr(),
                         ));
                         if success {
-                            Some(take_geometry(result.assume_init()).unwrap())
+                            Some(<$geo>::from_inner(result.assume_init()))
                         } else {
                             None
                         }
@@ -1679,37 +1571,37 @@ macro_rules! impl_tpoint_traits {
                 }
 
                 fn at_value(&self, value: &Self::Type) -> Option<Self::Enum> {
-                    let result = unsafe { meos_call!(meos_sys::tgeo_at_value(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr())) };
+                    let result = unsafe { meos_call!(meos_sys::tgeo_at_value(self.inner(), value.inner().cast_mut())) };
                     if !result.is_null() { Some(factory::<Self::Enum>(result)) } else { None }
                 }
                 fn at_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     unsafe {
-                        let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
+                        let set = geoset(values);
                         let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set.as_ptr()));
                         if !result.is_null() { Some(factory::<Self::Enum>(result)) } else { None }
                     }
                 }
                 fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     crate::factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::tgeo_minus_value(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr()))
+                        meos_call!(meos_sys::tgeo_minus_value(self.inner(), value.inner().cast_mut()))
                     })
                 }
                 fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     crate::factory_or_none::<Self::Enum>(unsafe {
-                        let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
+                        let set = geoset(values);
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
                 }
 
                 fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
-                        meos_call!(meos_sys::teq_tgeo_geo(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr()))
+                        meos_call!(meos_sys::teq_tgeo_geo(self.inner(), value.inner()))
                     })
                 }
 
                 fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
-                        meos_call!(meos_sys::tne_tgeo_geo(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr()))
+                        meos_call!(meos_sys::tne_tgeo_geo(self.inner(), value.inner()))
                     })
                 }
             }
@@ -1724,17 +1616,18 @@ pub(super) use impl_tpoint_traits;
 /// Parameters:
 /// - `$prefix`:      e.g. `TGeomPoint`, `TGeometry`
 /// - `$geodetic`:    `true` / `false`
+/// - `$geo`:         the value at an instant, `Geometry` or `Geography`
 /// - `$tpoint`:      the temporal point type of its centroid, `TGeomPoint` or `TGeogPoint`
 /// - `$inst_make`:   C function to create an instant, e.g. `tpointinst_make` or `tgeoinst_make`
 /// - `$in_fn`:       C parse function, e.g. `tgeompoint_in`
 /// - `$mfjson_fn`:   C mfjson function, e.g. `tgeompoint_from_mfjson`
 macro_rules! impl_tgeo_type {
-    ($prefix:ident, $geodetic:expr, $tpoint:ty, $inst_make:ident, $in_fn:ident, $mfjson_fn:ident) => {
+    ($prefix:ident, $geodetic:expr, $geo:ty, $tpoint:ty, $inst_make:ident, $in_fn:ident, $mfjson_fn:ident) => {
         paste::paste! {
             pub struct [<$prefix Instant>] {
                 _inner: ptr::NonNull<meos_sys::TInstant>,
             }
-            impl_tpoint_traits!([<$prefix Instant>], Instant, $geodetic, $tpoint, $prefix);
+            impl_tpoint_traits!([<$prefix Instant>], Instant, $geodetic, $geo, $tpoint, $prefix);
             impl TInstant for [<$prefix Instant>] {
                 fn from_inner(inner: *mut meos_sys::TInstant) -> Self {
                     Self { _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed") }
@@ -1742,13 +1635,13 @@ macro_rules! impl_tgeo_type {
                 fn inner_as_tinstant(&self) -> *const meos_sys::TInstant { self._inner.as_ptr() }
                 fn from_value_and_timestamp<Tz: TimeZone>(value: Self::Type, timestamp: DateTime<Tz>) -> Self {
                     Self::from_inner(unsafe {
-                        meos_call!(meos_sys::$inst_make(to_gserialized(&value, Self::GEODETIC).as_ptr(), to_meos_timestamp(&timestamp)))
+                        meos_call!(meos_sys::$inst_make(value.inner(), to_meos_timestamp(&timestamp)))
                     })
                 }
             }
-            impl<Tz: TimeZone> From<(Geometry, DateTime<Tz>)> for [<$prefix Instant>] {
+            impl<Tz: TimeZone> From<($geo, DateTime<Tz>)> for [<$prefix Instant>] {
                 #[allow(deprecated)]
-                fn from((value, timestamp): (Geometry, DateTime<Tz>)) -> Self {
+                fn from((value, timestamp): ($geo, DateTime<Tz>)) -> Self {
                     Self::from_value_and_timestamp(value, timestamp)
                 }
             }
@@ -1756,7 +1649,7 @@ macro_rules! impl_tgeo_type {
             pub struct [<$prefix Sequence>] {
                 _inner: ptr::NonNull<meos_sys::TSequence>,
             }
-            impl_tpoint_traits!([<$prefix Sequence>], Sequence, $geodetic, $tpoint, $prefix);
+            impl_tpoint_traits!([<$prefix Sequence>], Sequence, $geodetic, $geo, $tpoint, $prefix);
             impl TSequence for [<$prefix Sequence>] {
                 fn from_inner(inner: *mut meos_sys::TSequence) -> Self {
                     Self { _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed") }
@@ -1775,8 +1668,8 @@ macro_rules! impl_tgeo_type {
                     Self::new(&vec, TInterpolation::Linear)
                 }
             }
-            impl<Tz: TimeZone> FromIterator<(Geometry, DateTime<Tz>)> for [<$prefix Sequence>] {
-                fn from_iter<T: IntoIterator<Item = (Geometry, DateTime<Tz>)>>(iter: T) -> Self {
+            impl<Tz: TimeZone> FromIterator<($geo, DateTime<Tz>)> for [<$prefix Sequence>] {
+                fn from_iter<T: IntoIterator<Item = ($geo, DateTime<Tz>)>>(iter: T) -> Self {
                     iter.into_iter().map(Into::<[<$prefix Instant>]>::into).collect()
                 }
             }
@@ -1784,7 +1677,7 @@ macro_rules! impl_tgeo_type {
             pub struct [<$prefix SequenceSet>] {
                 _inner: ptr::NonNull<meos_sys::TSequenceSet>,
             }
-            impl_tpoint_traits!([<$prefix SequenceSet>], SequenceSet, $geodetic, $tpoint, $prefix);
+            impl_tpoint_traits!([<$prefix SequenceSet>], SequenceSet, $geodetic, $geo, $tpoint, $prefix);
             impl TSequenceSet for [<$prefix SequenceSet>] {
                 fn from_inner(inner: *mut meos_sys::TSequenceSet) -> Self {
                     Self { _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed") }
@@ -1800,6 +1693,7 @@ macro_rules! impl_tgeo_type {
             impl TGeoTrait for $prefix {
                 type TPointType = $tpoint;
                 const GEODETIC: bool = $geodetic;
+                type Geo = $geo;
             }
             impl MeosEnum for $prefix {
                 fn from_instant(inner: *mut meos_sys::TInstant) -> Self {
@@ -1822,10 +1716,9 @@ macro_rules! impl_tgeo_type {
                 }
             }
             impl Collection for $prefix {
-                impl_collection!(tspatial, Geometry);
+                impl_collection!(tspatial, $geo);
                 fn contains(&self, element: &Self::Type) -> bool {
-                    let geo = to_gserialized(element, Self::GEODETIC);
-                    let stbox = STBox::from_inner(unsafe { meos_call!(meos_sys::geo_to_stbox(geo.as_ptr())) });
+                    let stbox = STBox::from_inner(unsafe { meos_call!(meos_sys::geo_to_stbox(element.inner())) });
                     unsafe { meos_call!(meos_sys::contains_tspatial_stbox(self.inner(), stbox.inner())) }
                 }
             }
@@ -1837,7 +1730,7 @@ macro_rules! impl_tgeo_type {
                 type TSS = [<$prefix SequenceSet>];
                 type TBB = STBox;
                 type Enum = $prefix;
-                impl_always_and_ever_value_equality_functions!(geo, |geometry: &Geometry| to_gserialized(geometry, Self::GEODETIC));
+                impl_always_and_ever_value_equality_functions!(geo, |value: &$geo| value.inner());
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self { factory::<Self>(inner) }
                 fn inner(&self) -> *const meos_sys::Temporal {
                     match self {
@@ -1859,47 +1752,47 @@ macro_rules! impl_tgeo_type {
                         // The values are copies, each freed as it is read, in an array freed after.
                         let array = crate::utils::Owned::new(values);
                         std::slice::from_raw_parts(array.as_ptr(), count as usize)
-                            .iter().map(|&gs| take_geometry(gs).unwrap()).collect()
+                            .iter().map(|&gs| <$geo>::from_inner(gs)).collect()
                     }
                 }
                 fn start_value(&self) -> Self::Type {
-                    take_geometry(unsafe { meos_call!(meos_sys::tgeo_start_value(self.inner())) }).unwrap()
+                    <$geo>::from_inner(unsafe { meos_call!(meos_sys::tgeo_start_value(self.inner())) })
                 }
                 fn end_value(&self) -> Self::Type {
-                    take_geometry(unsafe { meos_call!(meos_sys::tgeo_end_value(self.inner())) }).unwrap()
+                    <$geo>::from_inner(unsafe { meos_call!(meos_sys::tgeo_end_value(self.inner())) })
                 }
                 fn value_at_timestamp<Tz: TimeZone>(&self, timestamp: DateTime<Tz>) -> Option<Self::Type> {
                     let mut result: mem::MaybeUninit<*mut meos_sys::GSERIALIZED> = mem::MaybeUninit::uninit();
                     unsafe {
                         let success = meos_call!(meos_sys::tgeo_value_at_timestamptz(self.inner(), to_meos_timestamp(&timestamp), true, result.as_mut_ptr()));
-                        if success { Some(take_geometry(result.assume_init()).unwrap()) } else { None }
+                        if success { Some(<$geo>::from_inner(result.assume_init())) } else { None }
                     }
                 }
                 fn at_value(&self, value: &Self::Type) -> Option<Self::Enum> {
-                    let result = unsafe { meos_call!(meos_sys::tgeo_at_value(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr())) };
+                    let result = unsafe { meos_call!(meos_sys::tgeo_at_value(self.inner(), value.inner().cast_mut())) };
                     if result.is_null() { None } else { Some(factory::<Self::Enum>(result)) }
                 }
                 fn at_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     unsafe {
-                        let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
+                        let set = geoset(values);
                         let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set.as_ptr()));
                         if result.is_null() { None } else { Some(factory::<Self::Enum>(result)) }
                     }
                 }
                 fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
-                    crate::factory_or_none::<Self::Enum>(unsafe { meos_call!(meos_sys::tgeo_minus_value(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr())) })
+                    crate::factory_or_none::<Self::Enum>(unsafe { meos_call!(meos_sys::tgeo_minus_value(self.inner(), value.inner().cast_mut())) })
                 }
                 fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     crate::factory_or_none::<Self::Enum>(unsafe {
-                        let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
+                        let set = geoset(values);
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
                 }
                 fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
-                    factory::<TBool>(unsafe { meos_call!(meos_sys::teq_tgeo_geo(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr())) })
+                    factory::<TBool>(unsafe { meos_call!(meos_sys::teq_tgeo_geo(self.inner(), value.inner())) })
                 }
                 fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
-                    factory::<TBool>(unsafe { meos_call!(meos_sys::tne_tgeo_geo(self.inner(), to_gserialized(value, Self::GEODETIC).as_ptr())) })
+                    factory::<TBool>(unsafe { meos_call!(meos_sys::tne_tgeo_geo(self.inner(), value.inner())) })
                 }
             }
         }
@@ -1914,10 +1807,9 @@ mod tests {
     use crate::{
         meos_initialize, meos_initialize_timezone, Collection, TBool, TFloat,
         TGeogPoint, TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry,
-        Temporal,
+        Temporal, Geography, Geometry,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
-    use geos::{Geom, Geometry};
 
     fn init() {
         meos_initialize();
@@ -1925,7 +1817,11 @@ mod tests {
     }
 
     fn geometry(wkt: &str) -> Geometry {
-        Geometry::new_from_wkt(wkt).unwrap()
+        wkt.parse().unwrap()
+    }
+
+    fn geography(wkt: &str) -> Geography {
+        wkt.parse().unwrap()
     }
 
     #[test]
@@ -1937,14 +1833,8 @@ mod tests {
             .unwrap();
         let centroid: TGeomPoint = squares.centroid();
         assert_eq!(centroid.num_instants(), 2);
-        assert!(centroid
-            .start_value()
-            .equals_exact(&geometry("POINT(1 1)"), 1e-9)
-            .unwrap());
-        assert!(centroid
-            .end_value()
-            .equals_exact(&geometry("POINT(3 1)"), 1e-9)
-            .unwrap());
+        assert_eq!(centroid.start_value(), geometry("POINT(1 1)"));
+        assert_eq!(centroid.end_value(), geometry("POINT(3 1)"));
     }
 
     #[test]
@@ -1970,19 +1860,9 @@ mod tests {
         let tpoint: TGeomPoint = "{POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02}"
             .parse()
             .unwrap();
-        assert!(tpoint
-            .value_n(1)
-            .unwrap()
-            .unwrap()
-            .equals(&geometry("POINT(0 0)"))
-            .unwrap());
-        assert!(tpoint
-            .value_n(2)
-            .unwrap()
-            .unwrap()
-            .equals(&geometry("POINT(1 1)"))
-            .unwrap());
-        assert!(tpoint.value_n(3).unwrap().is_none());
+        assert_eq!(tpoint.value_n(1).unwrap(), geometry("POINT(0 0)"));
+        assert_eq!(tpoint.value_n(2).unwrap(), geometry("POINT(1 1)"));
+        assert!(tpoint.value_n(3).is_none());
     }
 
     #[test]
@@ -2008,7 +1888,7 @@ mod tests {
             "{POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02, POINT(0 0)@2001-01-03}"
                 .parse()
                 .unwrap();
-        let origin = [geometry("POINT(0 0)")];
+        let origin = [geography("POINT(0 0)")];
         let at: TGeogPoint = "{POINT(0 0)@2001-01-01, POINT(0 0)@2001-01-03}"
             .parse()
             .unwrap();
@@ -2045,8 +1925,8 @@ mod tests {
             .unwrap();
         let expected: TFloat = "{0@2001-01-01, 5@2001-01-02}".parse().unwrap();
         assert_eq!(
-            tpoint.distance_to_geometry(&geometry("POINT(0 0)")),
-            expected
+            tpoint.t_distance(&geometry("POINT(0 0)")),
+            Some(expected)
         );
     }
 
@@ -2082,22 +1962,14 @@ mod tests {
         let values = tpoint.values();
         assert_eq!(values.len(), 2);
         for expected in [geometry("POINT(0 0)"), geometry("POINT(1 1)")] {
-            assert!(values.iter().any(|v| v.equals(&expected).unwrap()));
+            assert!(values.contains(&expected));
         }
         let at_noon = Utc.with_ymd_and_hms(2001, 1, 1, 12, 0, 0).unwrap();
         let linear: TGeomPoint = "[POINT(0 0)@2001-01-01, POINT(2 2)@2001-01-02]"
             .parse()
             .unwrap();
-        assert!(linear
-            .value_at_timestamp(at_noon)
-            .unwrap()
-            .equals_exact(&geometry("POINT(1 1)"), 1e-9)
-            .unwrap());
-        assert!(linear
-            .trajectory(false)
-            .unwrap()
-            .equals(&geometry("LINESTRING(0 0,2 2)"))
-            .unwrap());
+        assert_eq!(linear.value_at_timestamp(at_noon).unwrap(), geometry("POINT(1 1)"));
+        assert_eq!(linear.trajectory(false), geometry("LINESTRING(0 0,2 2)"));
     }
 
     #[test]
@@ -2125,8 +1997,8 @@ mod tests {
             .unwrap();
         let at: TGeogPoint = "{POINT(0 0)@2001-01-01}".parse().unwrap();
         let minus: TGeogPoint = "{POINT(1 1)@2001-01-02}".parse().unwrap();
-        assert_eq!(tpoint.at_value(&geometry("POINT(0 0)")), Some(at));
-        assert_eq!(tpoint.minus_value(&geometry("POINT(0 0)")), Some(minus));
+        assert_eq!(tpoint.at_value(&geography("POINT(0 0)")), Some(at));
+        assert_eq!(tpoint.minus_value(&geography("POINT(0 0)")), Some(minus));
     }
 
     #[test]
@@ -2159,8 +2031,8 @@ mod tests {
         let tpoint: TGeogPoint = "POINT(0 0)@2001-01-01".parse().unwrap();
         let expected: TFloat = "0@2001-01-01".parse().unwrap();
         assert_eq!(
-            tpoint.distance_to_geometry(&geometry("POINT(0 0)")),
-            expected
+            tpoint.t_distance(&geography("POINT(0 0)")),
+            Some(expected)
         );
     }
 
@@ -2178,10 +2050,10 @@ mod tests {
     }
 
     #[test]
-    fn a_temporal_geography_point_instant_is_built_from_a_geometry() {
+    fn a_temporal_geography_point_instant_is_built_from_a_geography() {
         init();
         let instant = TGeogPointInstant::make(
-            &geometry("POINT(1 1)"),
+            &geography("POINT(1 1)"),
             Utc.with_ymd_and_hms(2001, 1, 1, 0, 0, 0).unwrap(),
         );
         let expected: TGeogPoint = "POINT(1 1)@2001-01-01".parse().unwrap();
@@ -2194,7 +2066,7 @@ mod tests {
         let tpoint: TGeogPoint = "{POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02}"
             .parse()
             .unwrap();
-        let one = || geometry("POINT(1 1)");
+        let one = || geography("POINT(1 1)");
         assert_eq!(tpoint.e_equal(&one()), Some(true));
         assert_eq!(tpoint.a_equal(&one()), Some(false));
         assert_eq!(tpoint.e_not_equal(&one()), Some(true));
@@ -2204,7 +2076,7 @@ mod tests {
         let not_equal: TBool = "{t@2001-01-01, f@2001-01-02}".parse().unwrap();
         assert_eq!(tpoint.t_not_equal(&one()), Some(not_equal));
         assert!(Collection::contains(&tpoint, &one()));
-        assert!(!Collection::contains(&tpoint, &geometry("POINT(5 5)")));
+        assert!(!Collection::contains(&tpoint, &geography("POINT(5 5)")));
     }
 
     /// A trajectory along the equator, which is its own geodesic, so the values below are exact.
@@ -2218,13 +2090,13 @@ mod tests {
     fn a_temporal_geography_point_relates_to_a_geometry() {
         init();
         let tpoint = along_the_equator();
-        let start = geometry("POINT(0 0)");
-        let far = geometry("POINT(50 50)");
+        let start = geography("POINT(0 0)");
+        let far = geography("POINT(50 50)");
         let at_start: TBool = "{[t@2001-01-01], (f@2001-01-01, f@2001-01-02]}"
             .parse()
             .unwrap();
         assert_eq!(tpoint.t_intersects(&start), Some(at_start));
-        assert_eq!(tpoint.e_intersects(&geometry("POINT(1 0)")), Some(true));
+        assert_eq!(tpoint.e_intersects(&geography("POINT(1 0)")), Some(true));
         assert_eq!(tpoint.a_intersects(&start), Some(false));
         let always: TBool = "{[t@2001-01-01, t@2001-01-02]}".parse().unwrap();
         assert_eq!(tpoint.t_disjoint(&far), Some(always));
@@ -2242,7 +2114,7 @@ mod tests {
     fn a_temporal_geography_point_measures_a_geometry_in_meters() {
         init();
         let tpoint = along_the_equator();
-        let east = geometry("POINT(3 0)");
+        let east = geography("POINT(3 0)");
         let one_degree_of_equator = 6_378_137.0 * 1_f64.to_radians();
         let distance = tpoint.nad(&east).unwrap();
         assert!(
@@ -2254,10 +2126,7 @@ mod tests {
             TGeogPoint::from(tpoint.nai(&east).unwrap()),
             closest
         );
-        let line = tpoint.shortest_line_to_geometry(&east).unwrap();
-        assert!(line
-            .equals_exact(&geometry("LINESTRING(2 0, 3 0)"), 1e-9)
-            .unwrap());
+        assert_eq!(tpoint.shortest_line_to_geometry(&east), geography("LINESTRING(2 0, 3 0)"));
         let bearing = tpoint.bearing_geometry(&east);
         for value in [bearing.start_value(), bearing.end_value()] {
             assert!(
@@ -2272,7 +2141,7 @@ mod tests {
     fn a_temporal_geography_point_restricts_to_a_polygon() {
         init();
         let tpoint = along_the_equator();
-        let square = || geometry("POLYGON((-1 -1, 1 -1, 1 1, -1 1, -1 -1))");
+        let square = || geography("POLYGON((-1 -1, 1 -1, 1 1, -1 1, -1 -1))");
         let noon = Utc.with_ymd_and_hms(2001, 1, 1, 12, 0, 0).unwrap();
         let at = tpoint.at_geometry(&square()).unwrap();
         assert_eq!(
@@ -2298,7 +2167,7 @@ mod tests {
         assert_eq!(early.t_distance(&late), None);
         assert_eq!(early.nad(&late), None);
         assert_eq!(early.nai(&late), None);
-        assert!(early.shortest_line(&late).unwrap().is_none());
+        assert!(early.shortest_line(&late).is_none());
         assert_eq!(early.bearing(&late), None);
         assert_eq!(early.temporal_within_distance(&late, 1.0), None);
         assert_eq!(early.temporal_contains(&late), None);
@@ -2334,10 +2203,7 @@ mod tests {
         let meeting: TGeomPoint = "POINT(1.5 0)@2001-01-02 12:00".parse().unwrap();
         let instant = east.nai(&west).unwrap();
         assert_eq!(TGeomPoint::from(instant), meeting);
-        let line = east.shortest_line(&west).unwrap().unwrap();
-        assert!(line
-            .equals_exact(&geometry("LINESTRING(1.5 0, 1.5 0)"), 1e-9)
-            .unwrap());
+        assert_eq!(east.shortest_line(&west), Some(geometry("LINESTRING(1.5 0, 1.5 0)")));
         let bearing = east.bearing(&west).unwrap();
         assert!((bearing.start_value() - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
         assert_eq!(east.ever_intersects(&west), Some(true));
@@ -2397,8 +2263,7 @@ mod tests {
         let tpoint: TGeomPoint = "SRID=3857;[POINT(0 0)@2001-01-01, POINT(2 2)@2001-01-02]"
             .parse()
             .unwrap();
-        let mut square = geometry("POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))");
-        square.set_srid(3857);
+        let square = geometry("SRID=3857;POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))");
         let at: TGeomPoint = "SRID=3857;{[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-01 12:00]}"
             .parse()
             .unwrap();

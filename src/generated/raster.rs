@@ -25,10 +25,14 @@
 
 //! The class of its name; see the module of the generated layer.
 // The documentation of each member is the catalog's prose, and a parameter keeps
-// the name of its C function (scalex, scaley).
-#![allow(clippy::doc_markdown, clippy::similar_names)]
+// the name of its C function (scalex, scaley, the a to i of an affine matrix).
+#![allow(
+    clippy::doc_markdown,
+    clippy::many_single_char_names,
+    clippy::similar_names
+)]
 
-use super::{ops, STBox};
+use super::{ops, Geometry, STBox};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -121,10 +125,9 @@ impl Raster {
     #[doc(alias = "raster_band_pixels")]
     fn band_pixels(&self, band: impl Into<i32>) -> Vec<u8> = raster_band_pixels(self.inner(), Into::<i32>::into(band), &raw mut size_out) [sized size_out];
 
-    #[cfg(feature = "geos")]
     /// Return a raster keeping the pixels of another that a geometry covers.
     #[doc(alias = "raster_clip")]
-    fn clip(&self, bands: &[i32], gs: &geos::Geometry, nodata: &[f64], crop: impl Into<bool>, touched: impl Into<bool>) -> Option<Raster> = raster_clip(self.inner(), bands, bands.len(), crate::call::Geometry(gs), nodata, nodata.len(), Into::<bool>::into(crop), Into::<bool>::into(touched));
+    fn clip(&self, bands: &[i32], gs: &Geometry, nodata: &[f64], crop: impl Into<bool>, touched: impl Into<bool>) -> Option<Raster> = raster_clip(self.inner(), bands, bands.len(), gs.inner(), nodata, nodata.len(), Into::<bool>::into(crop), Into::<bool>::into(touched));
 
     /// Return the values of a raster band.
     #[doc(alias = "raster_dump_values")]
@@ -136,7 +139,7 @@ impl Raster {
 
     /// Return a raster read from the bytes of a file in a format of GDAL.
     #[doc(alias = "raster_from_gdal")]
-    fn from_gdal(data: &[u8], srid: impl Into<i32>) -> Option<Raster> = raster_from_gdal(data, data.len(), Into::<i32>::into(srid));
+    fn from_gdal(data: &[u8], srid: impl Into<i32>) -> Result<Raster, ParseError> = raster_from_gdal(data, data.len(), Into::<i32>::into(srid)) [read];
 
     /// Return a raster from its ASCII hex-encoded Well-Known Binary (HexWKB) representation.
     #[doc(alias = "raster_from_hexwkb")]

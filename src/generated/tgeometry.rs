@@ -25,12 +25,16 @@
 
 //! The class of its name; see the module of the generated layer.
 // The documentation of each member is the catalog's prose, and a parameter keeps
-// the name of its C function (scalex, scaley).
-#![allow(clippy::doc_markdown, clippy::similar_names)]
+// the name of its C function (scalex, scaley, the a to i of an affine matrix).
+#![allow(
+    clippy::doc_markdown,
+    clippy::many_single_char_names,
+    clippy::similar_names
+)]
 
-use super::{ops, STBox, TsTzSet, TsTzSpan, TsTzSpanSet};
+use super::{ops, Geometry, STBox, TsTzSet, TsTzSpan, TsTzSpanSet};
 use crate::{
-    ParseError, TBool, TGeography, TGeomPoint, TGeometry, TGeometryInstant, TGeometrySequence,
+    ParseError, TGeography, TGeomPoint, TGeometry, TGeometryInstant, TGeometrySequence,
     TGeometrySequenceSet, Temporal as _,
 };
 use chrono::{DateTime, TimeDelta, Utc};
@@ -41,10 +45,6 @@ macro_rules! tgeometry_members {
 impl $t {
 methods! {
 
-/// Return 1 if two temporal geos are always within a distance, 0 if not, -1 on error or if they do not intersect on time.
-#[doc(alias = "adwithin_tgeo_tgeo")]
-fn a_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<i32> = adwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid) [no_answer];
-
 /// Return the affine transformation of a temporal geo, which translates, rotates and scales it in one step.
 #[doc(alias = "tgeo_affine")]
 #[allow(clippy::too_many_arguments)]
@@ -53,12 +53,6 @@ fn affine(&self, a: impl Into<f64>, b: impl Into<f64>, c: impl Into<f64>, d: imp
 /// Restrict a temporal value to the instants after or equal a timestamptz.
 #[doc(alias = "temporal_after_timestamptz")]
 fn after_timestamptz(&self, t: DateTime<Utc>, strict: impl Into<bool>) -> Option<TGeometry> = temporal_after_timestamptz(self.inner(), t, Into::<bool>::into(strict));
-
-/// Return 1 if two temporal geos are always within a distance, 0 if not, -1 on error or if they do not intersect on time.
-///
-/// The readable name of `a_dwithin`.
-#[doc(alias = "adwithin_tgeo_tgeo")]
-fn always_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<i32> = adwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid) [no_answer];
 
 /// Return the Well-Known Binary (WKB) representation of a temporal value.
 #[doc(alias = "temporal_as_wkb")]
@@ -71,6 +65,10 @@ fn as_ewkb(&self, variant: impl Into<u8>) -> Vec<u8> = tspatial_as_ewkb(self.inn
 /// Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal value.
 #[doc(alias = "tspatial_as_hexewkb")]
 fn as_hexewkb(&self, variant: impl Into<u8>) -> String = tspatial_as_hexewkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+/// Return the Well-Known Text (WKT) representation of a temporal spatial value.
+#[doc(alias = "tspatial_as_text")]
+fn as_text(&self, maxdd: impl Into<i32>) -> String = tspatial_as_text(self.inner(), Into::<i32>::into(maxdd), &raw mut size_out) [sized size_out];
 
 /// Return a temporal value transformed to a temporal instant.
 #[doc(alias = "temporal_as_tinstant")]
@@ -86,7 +84,7 @@ fn as_tsequenceset(&self, interp: &str) -> TGeometrySequenceSet = temporal_as_ts
 
 /// Return a temporal geo restricted to a geometry.
 #[doc(alias = "tgeo_at_geom")]
-fn at_geometry(&self, gs: &geos::Geometry) -> Option<TGeometry> = tgeo_at_geom(self.inner(), crate::call::Geometry(gs));
+fn at_geometry(&self, gs: &Geometry) -> Option<TGeometry> = tgeo_at_geom(self.inner(), gs.inner());
 
 /// Return a temporal value restricted to its maximum base value.
 #[doc(alias = "temporal_at_max")]
@@ -140,10 +138,6 @@ fn derivative(&self) -> Option<TGeometry> = temporal_derivative(self.inner());
 #[doc(alias = "temporal_douglas_peucker_simplify")]
 fn douglas_peucker_simplify(&self, dist: impl Into<f64>, syncdist: impl Into<bool>) -> TGeometry = temporal_douglas_peucker_simplify(self.inner(), Into::<f64>::into(dist), Into::<bool>::into(syncdist));
 
-/// Return 1 if two temporal geos are ever within a distance, 0 if not, -1 on error or if they do not intersect on time.
-#[doc(alias = "edwithin_tgeo_tgeo")]
-fn e_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<i32> = edwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid) [no_answer];
-
 /// Return a copy of the end sequence of a temporal sequence (set).
 #[doc(alias = "temporal_end_sequence")]
 fn end_sequence(&self) -> TGeometrySequence = temporal_end_sequence(self.inner());
@@ -151,12 +145,6 @@ fn end_sequence(&self) -> TGeometrySequence = temporal_end_sequence(self.inner()
 /// Return the end timestamptz of a temporal value.
 #[doc(alias = "temporal_end_timestamptz")]
 fn end_timestamptz(&self) -> DateTime<Utc> = temporal_end_timestamptz(self.inner());
-
-/// Return 1 if two temporal geos are ever within a distance, 0 if not, -1 on error or if they do not intersect on time.
-///
-/// The readable name of `e_dwithin`.
-#[doc(alias = "edwithin_tgeo_tgeo")]
-fn ever_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<i32> = edwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid) [no_answer];
 
 /// EKF-based outlier filtering for temporal floats/points.
 #[doc(alias = "temporal_extended_kalman_filter")]
@@ -172,15 +160,15 @@ fn force3_d(&self, zvalue: impl Into<f64>) -> TGeometry = tgeo_force3d(self.inne
 
 /// Return a temporal geo discrete sequence from a geometry/geography and a timestamptz set.
 #[doc(alias = "tgeoseq_from_base_tstzset")]
-fn from_base_tstzset(gs: &geos::Geometry, s: &TsTzSet) -> TGeometrySequence = tgeoseq_from_base_tstzset(crate::call::Geometry(gs), s.inner());
+fn from_base_tstzset(gs: &Geometry, s: &TsTzSet) -> TGeometrySequence = tgeoseq_from_base_tstzset(gs.inner(), s.inner());
 
 /// Return a temporal geo sequence from a geometry/geography and a timestamptz span.
 #[doc(alias = "tgeoseq_from_base_tstzspan")]
-fn from_base_tstzspan(gs: &geos::Geometry, s: &TsTzSpan, interp: &str) -> TGeometrySequence = tgeoseq_from_base_tstzspan(crate::call::Geometry(gs), s.inner(), meos!(@call interptype_from_string(interp)));
+fn from_base_tstzspan(gs: &Geometry, s: &TsTzSpan, interp: &str) -> TGeometrySequence = tgeoseq_from_base_tstzspan(gs.inner(), s.inner(), meos!(@call interptype_from_string(interp)));
 
 /// Return a temporal geo sequence set from a point and a timestamptz span set.
 #[doc(alias = "tgeoseqset_from_base_tstzspanset")]
-fn from_base_tstzspanset(gs: &geos::Geometry, ss: &TsTzSpanSet, interp: &str) -> TGeometrySequenceSet = tgeoseqset_from_base_tstzspanset(crate::call::Geometry(gs), ss.inner(), meos!(@call interptype_from_string(interp)));
+fn from_base_tstzspanset(gs: &Geometry, ss: &TsTzSpanSet, interp: &str) -> TGeometrySequenceSet = tgeoseqset_from_base_tstzspanset(gs.inner(), ss.inner(), meos!(@call interptype_from_string(interp)));
 
 /// Return a temporal value from its Well-Known Binary (WKB) representation.
 #[doc(alias = "temporal_from_wkb")]
@@ -200,7 +188,7 @@ fn lower_inc(&self) -> bool = temporal_lower_inc(self.inner());
 
 /// Return a temporal instant geo from a geometry and a timestamptz.
 #[doc(alias = "tgeoinst_make")]
-fn make(gs: &geos::Geometry, t: DateTime<Utc>) -> TGeometryInstant = tgeoinst_make(crate::call::Geometry(gs), t);
+fn make(gs: &Geometry, t: DateTime<Utc>) -> TGeometryInstant = tgeoinst_make(gs.inner(), t);
 
 /// Return a temporal float/point simplified using a single-pass Douglas-Peucker line simplification algorithm.
 #[doc(alias = "temporal_max_dist_simplify")]
@@ -248,7 +236,7 @@ fn min_time_delta_simplify(&self, mint: TimeDelta) -> TGeometry = temporal_min_t
 
 /// Return a temporal geo restricted to the complement of a geometry.
 #[doc(alias = "tgeo_minus_geom")]
-fn minus_geometry(&self, gs: &geos::Geometry) -> Option<TGeometry> = tgeo_minus_geom(self.inner(), crate::call::Geometry(gs));
+fn minus_geometry(&self, gs: &Geometry) -> Option<TGeometry> = tgeo_minus_geom(self.inner(), gs.inner());
 
 /// Return a temporal value restricted to the complement of its maximum base value.
 #[doc(alias = "temporal_minus_max")]
@@ -296,7 +284,7 @@ fn rotate(&self, angle: impl Into<f64>, x0: impl Into<f64>, y0: impl Into<f64>) 
 
 /// Return a temporal geo rotated counter-clockwise around a point geometry.
 #[doc(alias = "tgeo_rotate_origin")]
-fn rotate_origin(&self, angle: impl Into<f64>, origin: &geos::Geometry) -> TGeometry = tgeo_rotate_origin(self.inner(), Into::<f64>::into(angle), crate::call::Geometry(origin));
+fn rotate_origin(&self, angle: impl Into<f64>, origin: &Geometry) -> TGeometry = tgeo_rotate_origin(self.inner(), Into::<f64>::into(angle), origin.inner());
 
 /// Return a temporal geo rotated counter-clockwise around the x axis.
 #[doc(alias = "tgeo_rotate_x")]
@@ -316,11 +304,11 @@ fn scale(&self, xfactor: impl Into<f64>, yfactor: impl Into<f64>, zfactor: impl 
 
 /// Return a temporal geo scaled by the factors a point states.
 #[doc(alias = "tgeo_scale_geo")]
-fn scale_geo(&self, scale: &geos::Geometry) -> Option<TGeometry> = tgeo_scale_geo(self.inner(), crate::call::Geometry(scale));
+fn scale_geo(&self, scale: &Geometry) -> Option<TGeometry> = tgeo_scale_geo(self.inner(), scale.inner());
 
 /// Return a temporal geo scaled by the factors a point states, about a point geometry.
 #[doc(alias = "tgeo_scale_geo_origin")]
-fn scale_geo_origin(&self, scale: &geos::Geometry, sorigin: &geos::Geometry) -> Option<TGeometry> = tgeo_scale_geo_origin(self.inner(), crate::call::Geometry(scale), crate::call::Geometry(sorigin));
+fn scale_geo_origin(&self, scale: &Geometry, sorigin: &Geometry) -> Option<TGeometry> = tgeo_scale_geo_origin(self.inner(), scale.inner(), sorigin.inner());
 
 /// Return the segments that have at most a given duration.
 #[doc(alias = "temporal_segment_max_duration")]
@@ -352,12 +340,12 @@ fn sortkey(&self) -> Vec<u8> = temporal_sortkey(self.inner(), &raw mut size_out)
 
 /// Return the spatiotemporal boxes of a temporal geo split with respect to a space grid.
 #[doc(alias = "tgeo_space_boxes")]
-fn space_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &geos::Geometry, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>) -> Vec<STBox> = tgeo_space_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), crate::call::Geometry(sorigin), Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), &raw mut count) [block count];
+fn space_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, sorigin: &Geometry, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>) -> Vec<STBox> = tgeo_space_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), sorigin.inner(), Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), &raw mut count) [block count];
 
 /// Return the spatiotemporal boxes of a temporal point split with respect to a space and a time grid.
 #[doc(alias = "tgeo_space_time_boxes")]
 #[allow(clippy::too_many_arguments)]
-fn space_time_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &geos::Geometry, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_space_time_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, crate::call::Geometry(sorigin), torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
+fn space_time_boxes(&self, xsize: impl Into<f64>, ysize: impl Into<f64>, zsize: impl Into<f64>, duration: TimeDelta, sorigin: &Geometry, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_space_time_boxes(self.inner(), Into::<f64>::into(xsize), Into::<f64>::into(ysize), Into::<f64>::into(zsize), duration, sorigin.inner(), torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
 
 /// Return the space-time volume of a temporal geo that is not a point, the integral of its area over its time.
 #[doc(alias = "tgeo_space_time_volume")]
@@ -391,16 +379,6 @@ fn start_sequence(&self) -> TGeometrySequence = temporal_start_sequence(self.inn
 #[doc(alias = "temporal_start_timestamptz")]
 fn start_timestamptz(&self) -> DateTime<Utc> = temporal_start_timestamptz(self.inner());
 
-/// Return a temporal Boolean that states whether two temporal geos are within a distance.
-#[doc(alias = "tdwithin_tgeo_tgeo")]
-fn t_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<TBool> = tdwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid);
-
-/// Return a temporal Boolean that states whether two temporal geos are within a distance.
-///
-/// The readable name of `t_dwithin`.
-#[doc(alias = "tdwithin_tgeo_tgeo")]
-fn temporal_dwithin(&self, temp2: &impl crate::Temporal<Enum = TGeometry>, dist: f64, spheroid: bool) -> Option<TBool> = tdwithin_tgeo_tgeo(self.inner(), temp2.inner(), dist, spheroid);
-
 /// Return the spatiotemporal boxes of a temporal geo split with respect to a time grid.
 #[doc(alias = "tgeo_time_boxes")]
 fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: impl Into<bool>, border_inc: impl Into<bool>, zone: &str) -> Vec<STBox> = tgeo_time_boxes(self.inner(), duration, torigin, Into::<bool>::into(bitmatrix), Into::<bool>::into(border_inc), zone, &raw mut count) [block count];
@@ -408,6 +386,10 @@ fn time_boxes(&self, duration: TimeDelta, torigin: DateTime<Utc>, bitmatrix: imp
 /// Return in last argument the n-th distinct timestamptz of a temporal value.
 #[doc(alias = "temporal_timestamptz_n")]
 fn timestamptz_n(&self, n: impl Into<i32>) -> Option<DateTime<Utc>> = temporal_timestamptz_n(self.inner(), Into::<i32>::into(n), &raw mut result) [found result];
+
+/// Return a geometry or a geography with the shape of a temporal geo that is not a point at each of its instants, the M coordinates stating the time of the instant in Unix time, that is, the number of seconds since '1970-01-01'.
+#[doc(alias = "tgeo_to_geomeas")]
+fn to_geomeas(&self) -> Geometry = tgeo_to_geomeas(self.inner());
 
 /// Convert a spatiotemporal value into a spatiotemporal box.
 #[doc(alias = "tspatial_to_stbox")]
@@ -478,6 +460,16 @@ unsafe { O::a_covers_of(self.inner(), other) }
 pub fn a_disjoint<O: ops::ADisjoint<TGeometry>>(&self, other: O) -> O::Output {
 // SAFETY: the pointer is the receiver's own value, alive for the call.
 unsafe { O::a_disjoint_of(self.inner(), other) }
+}
+
+/// Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error.
+///
+/// Over each operand type `ops::ADwithin` is implemented for.
+#[doc(alias = "adwithin_tgeo_geo")]
+#[doc(alias = "adwithin_tgeo_tgeo")]
+pub fn a_dwithin<O: ops::ADwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::a_dwithin_of(self.inner(), other, dist, spheroid) }
 }
 
 /// Return true if a temporal geo is always equal to a geo.
@@ -584,6 +576,16 @@ pub fn always_disjoint<O: ops::AlwaysDisjoint<TGeometry>>(&self, other: O) -> O:
 unsafe { O::always_disjoint_of(self.inner(), other) }
 }
 
+/// Return 1 if a geometry and a temporal geo are always within a distance, 0 if not, -1 on error.
+///
+/// Over each operand type `ops::AlwaysDwithin` is implemented for.
+#[doc(alias = "adwithin_tgeo_geo")]
+#[doc(alias = "adwithin_tgeo_tgeo")]
+pub fn always_dwithin<O: ops::AlwaysDwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::always_dwithin_of(self.inner(), other, dist, spheroid) }
+}
+
 /// Return true if a temporal geo is always equal to a geo.
 ///
 /// Over each operand type `ops::AlwaysEqual` is implemented for.
@@ -688,6 +690,16 @@ pub fn e_disjoint<O: ops::EDisjoint<TGeometry>>(&self, other: O) -> O::Output {
 unsafe { O::e_disjoint_of(self.inner(), other) }
 }
 
+/// Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error.
+///
+/// Over each operand type `ops::EDwithin` is implemented for.
+#[doc(alias = "edwithin_tgeo_geo")]
+#[doc(alias = "edwithin_tgeo_tgeo")]
+pub fn e_dwithin<O: ops::EDwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::e_dwithin_of(self.inner(), other, dist, spheroid) }
+}
+
 /// Return true if a temporal geo is ever equal to a geo.
 ///
 /// Over each operand type `ops::EEqual` is implemented for.
@@ -746,6 +758,16 @@ unsafe { O::e_touches_of(self.inner(), other) }
 pub fn ever_disjoint<O: ops::EverDisjoint<TGeometry>>(&self, other: O) -> O::Output {
 // SAFETY: the pointer is the receiver's own value, alive for the call.
 unsafe { O::ever_disjoint_of(self.inner(), other) }
+}
+
+/// Return 1 if a geometry and a temporal geo are ever within the given distance, 0 if not, -1 on error.
+///
+/// Over each operand type `ops::EverDwithin` is implemented for.
+#[doc(alias = "edwithin_tgeo_geo")]
+#[doc(alias = "edwithin_tgeo_tgeo")]
+pub fn ever_dwithin<O: ops::EverDwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::ever_dwithin_of(self.inner(), other, dist, spheroid) }
 }
 
 /// Return true if a temporal geo is ever equal to a geo.
@@ -965,6 +987,16 @@ pub fn t_distance<O: ops::TDistance<TGeometry>>(&self, other: O) -> O::Output {
 unsafe { O::t_distance_of(self.inner(), other) }
 }
 
+/// Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance.
+///
+/// Over each operand type `ops::TDwithin` is implemented for.
+#[doc(alias = "tdwithin_tgeo_geo")]
+#[doc(alias = "tdwithin_tgeo_tgeo")]
+pub fn t_dwithin<O: ops::TDwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::t_dwithin_of(self.inner(), other, dist, spheroid) }
+}
+
 /// Return the temporal equality of a temporal geo and a geo.
 ///
 /// Over each operand type `ops::TEqual` is implemented for.
@@ -1003,6 +1035,16 @@ unsafe { O::t_not_equal_of(self.inner(), other) }
 pub fn t_touches<O: ops::TTouches<TGeometry>>(&self, other: O) -> O::Output {
 // SAFETY: the pointer is the receiver's own value, alive for the call.
 unsafe { O::t_touches_of(self.inner(), other) }
+}
+
+/// Return a temporal Boolean that states whether a temporal geo and a geometry are within a distance.
+///
+/// Over each operand type `ops::TemporalDwithin` is implemented for.
+#[doc(alias = "tdwithin_tgeo_geo")]
+#[doc(alias = "tdwithin_tgeo_tgeo")]
+pub fn temporal_dwithin<O: ops::TemporalDwithin<TGeometry>>(&self, other: O, dist: f64, spheroid: bool) -> O::Output {
+// SAFETY: the pointer is the receiver's own value, alive for the call.
+unsafe { O::temporal_dwithin_of(self.inner(), other, dist, spheroid) }
 }
 
 /// Return the temporal equality of a temporal geo and a geo.

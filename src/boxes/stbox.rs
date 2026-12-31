@@ -27,8 +27,6 @@ use crate::utils::take_meos_string;
 use std::ptr;
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
-#[cfg(feature = "geos")]
-use geos::{Geom, Geometry};
 
 use crate::{
     collections::{
@@ -260,26 +258,12 @@ impl BoundingBox for STBox {
 
 impl STBox {
 
-    /// # Panics
-    /// Panics if the geometry cannot be converted to WKB.
-    #[cfg(feature = "geos")]
-    pub fn from_geos(value: &Geometry) -> Self {
-        let v: Vec<u8> = value.to_wkb().unwrap();
-        Self::from_binary(&v).expect("MEOS reads the WKB GEOS writes")
-    }
-
     // pub fn from_tpoint(temporal: TPoint) -> Self {
     //     unsafe {
     //         let inner = meos_sys::tpoint_stbox(temporal.inner());
     //         Self::from_inner(inner)
     //     }
     // }
-
-    #[cfg(feature = "geos")]
-    pub fn geos_geometry(&self) -> Option<Geometry> {
-        // meos_sys::geo_as_ewkb(meos_sys::stbox_geo(box_))
-        Geometry::new_from_wkb(&self.as_binary(WKBVariant::none())).ok()
-    }
 
     // ------------------------- Transformation --------------------------------
 
