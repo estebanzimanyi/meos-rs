@@ -10094,6 +10094,14 @@ unsafe extern "C" {
     pub fn geoset_to_geo(s: *const Set) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
+    #[doc = " Convert a spatial set into the geometry collecting its values"]
+    pub fn spatialset_to_geom(s: *const Set) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Convert a spatial set into the geography collecting its values"]
+    pub fn spatialset_to_geog(s: *const Set) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
     #[doc = " Convert a geometry set into a geography set"]
     pub fn geomset_to_geogset(s: *const Set) -> *mut Set;
 }
@@ -10941,6 +10949,10 @@ unsafe extern "C" {
         segmentize: bool,
         result: *mut *mut GSERIALIZED,
     ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return a geometry or a geography with the shape of a temporal geo that is not a point at each of its instants, the M coordinates stating the time of the instant in Unix time, that is, the number of seconds since '1970-01-01'"]
+    pub fn tgeo_to_geomeas(temp: *const Temporal) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography with M measure from a temporal point, the M coordinates encoding its time in Unix time, that is, the number of seconds since '1970-01-01'"]
@@ -13634,6 +13646,10 @@ unsafe extern "C" {
     pub fn tcbuffer_to_tfloat(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return a geometry with the circle of a temporal circular buffer at each of its instants, the M coordinates stating the time of the instant in Unix time, that is, the number of seconds since '1970-01-01'"]
+    pub fn tcbuffer_to_geomeas(temp: *const Temporal) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
     #[doc = " Return a temporal geometry point constructed from the points of a temporal circular buffer"]
     pub fn tcbuffer_to_tgeompoint(temp: *const Temporal) -> *mut Temporal;
 }
@@ -15001,6 +15017,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the planar centroid trajectory (SRID 4326) of a temporal H3 cell"]
     pub fn th3index_to_tgeompoint(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Convert a temporal H3 cell into the temporal geometry of its polygon"]
+    pub fn th3index_to_tgeometry(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Convert an H3 cell into a H3 cell set"]
@@ -18929,6 +18949,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return a temporal geometry sequence set from its Well-Known Text (WKT) representation"]
     pub fn tgeometryseqset_in(str_: *const ::std::os::raw::c_char) -> *mut TSequenceSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the geometry or the geography collecting the shape of a temporal spatial value at each of its instants, whose M coordinate is the time of the instant as #timestamptz_to_measure states it"]
+    pub fn tspatial_to_geomeas_intl(temp: *const Temporal) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography with M measure from a temporal point and optionally a temporal float"]
@@ -25594,6 +25618,10 @@ unsafe extern "C" {
     pub fn tquadbin_to_tgeogpoint(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Convert a temporal quadbin cell into the temporal geography of its polygon"]
+    pub fn tquadbin_to_tgeography(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
     #[doc = " Return a temporal QUADBIN cell restricted to a QUADBIN cell"]
     pub fn tquadbin_at_value(temp: *const Temporal, cell: Quadbin) -> *mut Temporal;
 }
@@ -28192,6 +28220,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Convert a temporal S2 cell into the temporal geometry point of its centre"]
     pub fn ts2cell_to_tgeompoint(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Convert a temporal S2 cell into the temporal geometry of its polygon"]
+    pub fn ts2cell_to_tgeometry(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal S2 cell of a temporal geodetic point at a level, holding every cell the trajectory crosses"]

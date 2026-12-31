@@ -3584,6 +3584,8 @@ function spatialset_as_text
 function spatialset_set_srid
 function spatialset_set_stbox
 function spatialset_srid
+function spatialset_to_geog
+function spatialset_to_geom
 function spatialset_to_stbox
 function spatialset_transform
 function spatialset_transform_pipeline
@@ -3916,6 +3918,7 @@ function tcbuffer_rotate
 function tcbuffer_rotate_z
 function tcbuffer_space_time_volume
 function tcbuffer_start_value
+function tcbuffer_to_geomeas
 function tcbuffer_to_tfloat
 function tcbuffer_to_tgeogpoint
 function tcbuffer_to_tgeompoint
@@ -4407,6 +4410,7 @@ function tgeo_start_value
 function tgeo_stboxes
 function tgeo_stboxes_intl
 function tgeo_time_boxes
+function tgeo_to_geomeas
 function tgeo_tpoint
 function tgeo_translate
 function tgeo_transscale
@@ -4537,6 +4541,7 @@ function th3index_minus_value
 function th3index_start_value
 function th3index_to_tbigint
 function th3index_to_tgeogpoint
+function th3index_to_tgeometry
 function th3index_to_tgeompoint
 function th3index_unnest
 function th3index_value
@@ -5253,6 +5258,7 @@ function tquadbin_minus_value
 function tquadbin_start_value
 function tquadbin_to_tbigint
 function tquadbin_to_tgeogpoint
+function tquadbin_to_tgeography
 function tquadbin_unnest
 function tquadbin_value
 function tquadbin_value_at_timestamptz
@@ -5337,6 +5343,7 @@ function ts2cell_in
 function ts2cell_minus_value
 function ts2cell_start_value
 function ts2cell_to_tbigint
+function ts2cell_to_tgeometry
 function ts2cell_to_tgeompoint
 function ts2cell_unnest
 function ts2cell_value
@@ -5493,6 +5500,7 @@ function tspatial_stats_joinsel
 function tspatial_stats_make
 function tspatial_stats_sel
 function tspatial_stats_serialize
+function tspatial_to_geomeas_intl
 function tspatial_to_stbox
 function tspatial_transform
 function tspatial_transform_pipeline
