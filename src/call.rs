@@ -477,6 +477,63 @@ impl Pass<*mut *mut meos_sys::Temporal> for Temporals {
     }
 }
 
+/// The values of an array of two dimensions in the order of its rows, the array a function
+/// reads with the numbers of rows and columns (`raster_set_values`), held as `#Texts` holds an
+/// array of texts. An array without a value is a null pointer, as SQL passes a NULL.
+pub(crate) struct Cells<T>(Vec<T>);
+
+/// The values of the rows, `absent` in place of an absent one.
+pub(crate) fn block_values<T: Copy>(rows: &[&[Option<T>]], absent: T) -> Cells<T> {
+    Cells(rows.iter().flat_map(|row| row.iter().map(|value| value.unwrap_or(absent))).collect())
+}
+
+/// Whether each value of the rows is absent.
+pub(crate) fn block_absent<T>(rows: &[&[Option<T>]]) -> Cells<bool> {
+    Cells(rows.iter().flat_map(|row| row.iter().map(Option::is_none)).collect())
+}
+
+/// The number of rows.
+pub(crate) fn block_rows<T>(rows: &[&[Option<T>]]) -> usize {
+    rows.len()
+}
+
+/// The number of columns, that of every row.
+///
+/// Panics on rows of different lengths, as SQL refuses such an array.
+pub(crate) fn block_columns<T>(rows: &[&[Option<T>]]) -> usize {
+    let columns = rows.first().map_or(0, |row| row.len());
+    assert!(rows.iter().all(|row| row.len() == columns), "the rows of an array have one length");
+    columns
+}
+
+/// The number of values of the rows.
+pub(crate) fn block_count<T>(rows: &[&[Option<T>]]) -> usize {
+    rows.iter().map(|row| row.len()).sum()
+}
+
+impl<T> Arg for Cells<T> {
+    type Held = Cells<T>;
+    fn hold(self) -> Cells<T> {
+        self
+    }
+}
+
+impl<T> Pass<*const T> for Cells<T> {
+    fn pass(&self) -> *const T {
+        if self.0.is_empty() {
+            std::ptr::null()
+        } else {
+            self.0.as_ptr()
+        }
+    }
+}
+
+/// The geometry a row MEOS answers holds, owning a copy, as `#read_block` copies the values of
+/// a block: the row is released whole.
+pub(crate) fn read_geometry(gs: *const meos_sys::GSERIALIZED) -> crate::Geometry {
+    crate::Geometry::from_inner(unsafe { meos_call!(meos_sys::geo_copy(gs)) })
+}
+
 /// A class whose values MEOS answers as one block (`spanset_spans`), read by the class's
 /// `#from_block`: each value is copied out and the block released.
 pub(crate) trait FromBlock: Sized {
@@ -527,6 +584,8 @@ sentinel!(f64, f32, i32, i64);
 ///   the one length it writes to `count`, as the `value` made of them; an array MEOS leaves
 ///   null is empty; `[blocks count ..]` where the one it answers is a block;
 /// * `[flagged count out]`: an array whose elements are `None` where `out` flags them;
+/// * `[rows count free(..) row => value]`: an array of a C struct, of the length MEOS writes to
+///   `count`, as the `value` made of each `row`; `free` releases the array and what it holds;
 /// * `[found out]`: `Some` of the value MEOS writes to `out` where it answers true;
 /// * `[read text]`: a reader of the string `text`, answering a `ParseError` for what MEOS
 ///   can't read, through `#read_text`;
@@ -595,6 +654,22 @@ macro_rules! meos {
         let $first = $crate::call::FromBlock::read_block($first, $count);
         $(let $out = $crate::call::AnswerArray::answer_array($out, $count);)*
         $value
+    }};
+    ($f:ident($($a:expr),*) [rows $count:ident $free:ident($($n:ident)?) $row:ident => $value:expr]) => {{
+        let mut $count: i32 = 0;
+        let rows = meos!(@made $f($($a),*));
+        let answer = (0..usize::try_from($count).unwrap_or(0))
+            .map(|i| {
+                // SAFETY: MEOS answers `count` rows, released once all are read.
+                let $row = unsafe { &*rows.add(i) };
+                $value
+            })
+            .collect();
+        if !rows.is_null() {
+            // SAFETY: the rows are MEOS's own allocation, and no value read from them borrows it.
+            unsafe { meos_sys::$free(rows.cast() $(, $n)?) };
+        }
+        answer
     }};
     ($f:ident($($a:expr),*) [flagged $count:ident $out:ident]) => {{
         let mut $count: i32 = 0;

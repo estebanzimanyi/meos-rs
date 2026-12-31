@@ -26,6 +26,7 @@
 //! The classes of the object layer, generated from the MEOS-API catalog by
 //! tools/objectgen.py; regenerate rather than edit.
 
+mod bandstats;
 mod bigintset;
 mod bigintspan;
 mod bigintspanset;
@@ -85,6 +86,7 @@ mod ttextinst;
 mod ttextseq;
 mod ttextseqset;
 
+pub use bandstats::BandStats;
 pub use bigintset::BigIntSet;
 pub use bigintspan::BigIntSpan;
 pub use bigintspanset::BigIntSpanSet;

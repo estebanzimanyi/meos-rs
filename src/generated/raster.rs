@@ -32,7 +32,7 @@
     clippy::similar_names
 )]
 
-use super::{ops, Geometry, STBox};
+use super::{ops, BandStats, GeomVal, Geometry, PixelAsPoints, STBox, ValueCount};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -129,6 +129,10 @@ impl Raster {
     #[doc(alias = "raster_clip")]
     fn clip(&self, bands: &[i32], gs: &Geometry, nodata: &[f64], crop: impl Into<bool>, touched: impl Into<bool>) -> Option<Raster> = raster_clip(self.inner(), bands, bands.len(), gs.inner(), nodata, nodata.len(), Into::<bool>::into(crop), Into::<bool>::into(touched));
 
+    /// Return the polygons of a raster band, one for each group of pixels carrying the same value.
+    #[doc(alias = "raster_dump_as_polygons")]
+    fn dump_as_polygons(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> Vec<GeomVal> = raster_dump_as_polygons(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), &raw mut count) [rows count geomval_arr_free(count) row => GeomVal { geom: crate::call::read_geometry(row.geom), val: row.val }];
+
     /// Return the values of a raster band.
     #[doc(alias = "raster_dump_values")]
     fn dump_values(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> Vec<Option<f64>> = raster_dump_values(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), &raw mut nodata, &raw mut count) [flagged count nodata];
@@ -180,6 +184,10 @@ impl Raster {
     #[doc(alias = "raster_num_bands")]
     fn num_bands(&self) -> i32 = raster_num_bands(self.inner());
 
+    /// Return the pixels of a raster band as points.
+    #[doc(alias = "raster_pixel_as_points")]
+    fn pixel_as_points(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> Vec<PixelAsPoints> = raster_pixel_as_points(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), &raw mut count) [rows count pixel_arr_free(count) row => PixelAsPoints { geom: crate::call::read_geometry(row.geom), val: row.value, x: row.x, y: row.y }];
+
     /// Return a raster whose band states the classes an expression maps its values onto.
     #[doc(alias = "raster_reclass")]
     fn reclass(&self, band: impl Into<i32>, expr: &str, pixeltype: &str, has_nodata: impl Into<bool>, nodataval: impl Into<f64>) -> Option<Raster> = raster_reclass(self.inner(), Into::<i32>::into(band), expr, pixeltype, Into::<bool>::into(has_nodata), Into::<f64>::into(nodataval));
@@ -200,6 +208,10 @@ impl Raster {
     #[doc(alias = "raster_scale_y")]
     fn scale_y(&self) -> f64 = raster_scale_y(self.inner());
 
+    /// Return a raster whose band takes the values of an array over a block of pixels, as PostGIS's `ST_SetValues`.
+    #[doc(alias = "raster_set_values")]
+    fn set_values(&self, band: impl Into<i32>, x: impl Into<i32>, y: impl Into<i32>, values: &[&[Option<f64>]], noset: &[&[Option<bool>]], keepnodata: impl Into<bool>) -> Option<Raster> = raster_set_values(self.inner(), Into::<i32>::into(band), Into::<i32>::into(x), Into::<i32>::into(y), crate::call::block_columns(values), crate::call::block_rows(values), crate::call::block_values(values, Default::default()), crate::call::block_absent(values), crate::call::block_values(noset, false), crate::call::block_columns(noset), crate::call::block_rows(noset), crate::call::block_count(values), Into::<bool>::into(keepnodata));
+
     /// Return the X component of the skew of a raster.
     #[doc(alias = "raster_skew_x")]
     fn skew_x(&self) -> f64 = raster_skew_x(self.inner());
@@ -215,6 +227,10 @@ impl Raster {
     /// Return the spatial reference system identifier of a raster.
     #[doc(alias = "raster_srid")]
     fn srid(&self) -> i32 = raster_srid(self.inner());
+
+    /// Return what the pixels of a raster band amount to.
+    #[doc(alias = "raster_summary_stats")]
+    fn summary_stats(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> BandStats = raster_summary_stats(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata));
 
     /// Convert a raster into a spatiotemporal box.
     #[doc(alias = "raster_to_stbox")]
@@ -248,6 +264,10 @@ impl Raster {
     /// Return the Y coordinate of the upper left corner of a raster.
     #[doc(alias = "raster_upper_left_y")]
     fn upper_left_y(&self) -> f64 = raster_upper_left_y(self.inner());
+
+    /// Return the number of pixels of a raster band holding each value.
+    #[doc(alias = "raster_value_count")]
+    fn value_count(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>, searchvalues: &[f64], roundto: impl Into<f64>) -> Vec<ValueCount> = raster_value_count(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), searchvalues, searchvalues.len(), Into::<f64>::into(roundto), &raw mut count) [rows count meos_free() row => ValueCount { value: row.value, count: row.count }];
 
     /// Return the width in pixels of a raster.
     #[doc(alias = "raster_width")]

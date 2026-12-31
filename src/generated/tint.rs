@@ -32,7 +32,10 @@
     clippy::similar_names
 )]
 
-use super::{ops, IntSet, IntSpan, IntSpanSet, TBox, TsTzSet, TsTzSpan, TsTzSpanSet};
+use super::{
+    ops, DynTimeWarpPath, FrechetDistancePath, IntSet, IntSpan, IntSpanSet, TBox, TsTzSet,
+    TsTzSpan, TsTzSpanSet,
+};
 use crate::{ParseError, TFloat, TInt, TIntInstant, TIntSequence, TIntSequenceSet, Temporal as _};
 use chrono::{DateTime, TimeDelta, Utc};
 
@@ -134,6 +137,10 @@ fn douglas_peucker_simplify(&self, dist: impl Into<f64>, syncdist: impl Into<boo
 #[doc(alias = "temporal_dyn_time_warp_distance")]
 fn dyn_time_warp_distance(&self, temp2: &impl crate::Temporal<Enum = TInt>) -> Option<f64> = temporal_dyn_time_warp_distance(self.inner(), temp2.inner(), true) [no_answer];
 
+/// Return the instant pairs matched by the Dynamic Time Warp distance.
+#[doc(alias = "temporal_dyn_time_warp_path")]
+fn dyn_time_warp_path(&self, temp2: &impl crate::Temporal<Enum = TInt>) -> Vec<DynTimeWarpPath> = temporal_dyn_time_warp_path(self.inner(), temp2.inner(), true, &raw mut count) [rows count meos_free() row => DynTimeWarpPath { i: row.i, j: row.j }];
+
 /// Return a copy of the end sequence of a temporal sequence (set).
 #[doc(alias = "temporal_end_sequence")]
 fn end_sequence(&self) -> TIntSequence = temporal_end_sequence(self.inner());
@@ -145,6 +152,10 @@ fn end_timestamptz(&self) -> DateTime<Utc> = temporal_end_timestamptz(self.inner
 /// EKF-based outlier filtering for temporal floats/points.
 #[doc(alias = "temporal_extended_kalman_filter")]
 fn extended_kalman_filter(&self, gate: impl Into<f64>, q: impl Into<f64>, variance: impl Into<f64>, to_drop: impl Into<bool>) -> TInt = temporal_extended_kalman_filter(self.inner(), Into::<f64>::into(gate), Into::<f64>::into(q), Into::<f64>::into(variance), Into::<bool>::into(to_drop));
+
+/// Return the instant pairs matched by the discrete Frechet distance.
+#[doc(alias = "temporal_frechet_distance_path")]
+fn frechet_distance_path(&self, temp2: &impl crate::Temporal<Enum = TInt>) -> Vec<FrechetDistancePath> = temporal_frechet_distance_path(self.inner(), temp2.inner(), true, &raw mut count) [rows count meos_free() row => FrechetDistancePath { i: row.i, j: row.j }];
 
 /// Return a temporal value from its Well-Known Binary (WKB) representation.
 #[doc(alias = "temporal_from_wkb")]

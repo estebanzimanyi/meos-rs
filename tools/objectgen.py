@@ -99,7 +99,7 @@ FAMILIES = ("Set", "Span", "SpanSet", "Box")
 
 # The classes of the catalog's Value companion this layer generates, each owning a value
 # MEOS allocates as a class of #FAMILIES does.
-VALUES = ("Geometry", "Geography", "Raster", "NDStats")
+VALUES = ("Geometry", "Geography", "Raster", "BandStats", "NDStats")
 
 # The temporal families of the catalog's lattice the crate defines as an enum over its
 # instant, sequence and sequence-set structs (TFloat over TFloatInstant, TFloatSequence and
@@ -410,6 +410,8 @@ class Generator:
         self.blocks: set[str] = set()
         # The records of arrays the members answer (PointCoords), each with its fields.
         self.records: dict[str, list[tuple[str, str]]] = {}
+        # The function whose rows a record is (GeomVal of raster_dump_as_polygons), by record.
+        self.rows: dict[str, str] = {}
 
     def defer(self, cls: str, entry: dict, reason: str) -> None:
         self.ledger.append((f"{cls}.{snake(entry['ooName'])} {entry['function']}", reason))
@@ -555,6 +557,7 @@ class Generator:
             sql_args = [a for name, a in zip(order, sql_args) if name not in given]
             inputs = [p for p in inputs if p["name"] not in given]
         ret = clean(f["returnType"]["canonical"])
+        blocks = self.block_arguments(f, sig)
 
         for i, p in enumerate(params):
             pname = p["name"]
@@ -572,6 +575,13 @@ class Generator:
                 if value is None:
                     self.defer(leaf, entry, f"argument {pname} is bound to {bound[pname]}, which has no rule")
                     return None
+                meth.args.append(value)
+                continue
+            if pname in blocks:
+                # A part of an array of two dimensions: its values, its flags or a length.
+                block, elem, value = blocks[pname]
+                if elem is not None:
+                    meth.params.append((block, f"&[&[Option<{elem}>]]"))
                 meth.args.append(value)
                 continue
             if pname in lengths:
@@ -717,6 +727,60 @@ class Generator:
             meth.operand, meth.extra = meth.params[0], meth.params[1:]
         return meth
 
+    def block_arguments(self, f: dict, sig: dict | None) -> dict[str, tuple[str, str | None, str]]:
+        """The C parameters an SQL array of two dimensions passes as (`inputShape`: the values,
+        the flags of its NULL elements, its rows, columns and count of `raster_set_values`),
+        each with the Rust parameter, the element type at the parameter of the values alone,
+        and the argument, as #bound_value answers that of a bound parameter. GoMEOS's
+        `functions.Block` takes the same rows of values that may be absent."""
+        types = {p["name"]: clean(p["canonical"]).removesuffix(" *") for p in f.get("params") or []}
+        out: dict[str, tuple[str, str | None, str]] = {}
+        for shape in ((sig or {}).get("inputShape") or {}).values():
+            elem = SCALARS.get(types.get(shape.get("values"), ""))
+            if elem is None or "rows" not in shape or "columns" not in shape:
+                continue
+            block = self.param_name(shape["values"])
+            # What an absent element holds: the value the catalog states, else the zero of its
+            # type, which MEOS does not read where the flags mark the element.
+            absent = shape.get("nullElement", "Default::default()")
+            out[shape["values"]] = (block, elem, f"crate::call::block_values({block}, {absent})")
+            for part, helper in (("nulls", "block_absent"), ("rows", "block_rows"),
+                                 ("columns", "block_columns"), ("count", "block_count")):
+                if part in shape:
+                    out[shape[part]] = (block, None, f"crate::call::{helper}({block})")
+        return out
+
+    def answer_rows(self, entry: dict, f: dict, sig: dict | None, meth: Method, elem: str) -> bool:
+        """The answer of a function answering an array of a C struct whose fields the SQL
+        signature names as columns (`raster_dump_as_polygons`): a record of those columns for
+        each row, as #answer_filled answers a record of arrays. It has the name of the SQL type
+        of the row, a C struct, or of the function where SQL answers an unnamed record, as
+        GoMEOS names it."""
+        columns = (sig or {}).get("columns") or []
+        struct = next((s for s in self.m.idl.get("structs") or [] if s["name"] == elem), None)
+        if struct is None or not columns or any(c.get("from") != "return" for c in columns):
+            return False
+        types = {x["name"]: clean(x["canonical"]) for x in struct["fields"]}
+        fields, values = [], []
+        for column in columns:
+            name, ctype = snake(column["name"]), types.get(column["field"])
+            if ctype in SCALARS:
+                fields.append((name, SCALARS[ctype]))
+                values.append(f"{name}: row.{column['field']}")
+            elif ctype == "GSERIALIZED *" and column["type"] == "geometry":
+                fields.append((name, "Geometry"))
+                values.append(f"{name}: crate::call::read_geometry(row.{column['field']})")
+            else:
+                return False
+        record = elem if (sig.get("ret") or "").lower() == elem.lower() else pascal(snake(entry["ooName"]))
+        if self.records.setdefault(record, fields) != fields:
+            raise SystemExit(f"{f['name']} answers a {record} of other fields than {self.rows.get(record)}")
+        self.rows[record] = f["name"]
+        meth.ret = f"Vec<{record}>"
+        free = f"{f['releasedBy']}(count)" if f.get("releasedBy") else f"{self.m.release_of_any()}()"
+        meth.form = f"rows count {free} row => {record} {{ {', '.join(values)} }}"
+        return True
+
     def answer(self, leaf: str, entry: dict, f: dict, sig: dict | None, meth: Method) -> bool:
         c = clean(f["returnType"]["canonical"])
         shape = f.get("shape") or {}
@@ -822,6 +886,8 @@ class Generator:
             owners = [lf for _f, lf in self.m.leaves() if self.m.ctype(lf) == elem]
             if not self.generated(cls) and len(owners) == 1:
                 cls = owners[0]
+            if not self.generated(cls) and c == f"{elem} *" and self.answer_rows(entry, f, sig, meth, elem):
+                return True
             if not self.generated(cls) or elem != self.m.ctype(cls) or c != f"{elem} *":
                 self.defer(leaf, entry, f"answers an array of {elem}")
                 return False
@@ -878,7 +944,10 @@ class Generator:
         catalog names and documents."""
         out = []
         for record, fields in sorted(self.records.items()):
-            doc = (self.m.idl["objectModel"]["records"][record].get("doc") or record).strip()
+            if record in self.rows:
+                doc = f"A row `{self.rows[record]}` answers, with the columns of its SQL function."
+            else:
+                doc = (self.m.idl["objectModel"]["records"][record].get("doc") or record).strip()
             out += ["", f"/// {doc}", "#[derive(Clone, Debug, PartialEq)]", f"pub struct {record} {{"]
             for name, t in fields:
                 out += [f"/// The {name.replace('_', ' ')}.", f"pub {name}: {t},"]

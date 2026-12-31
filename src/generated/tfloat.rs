@@ -32,7 +32,10 @@
     clippy::similar_names
 )]
 
-use super::{ops, FloatSet, FloatSpan, FloatSpanSet, TBox, TsTzSet, TsTzSpan, TsTzSpanSet};
+use super::{
+    ops, DynTimeWarpPath, FloatSet, FloatSpan, FloatSpanSet, FrechetDistancePath, TBox, TsTzSet,
+    TsTzSpan, TsTzSpanSet,
+};
 use crate::{
     ParseError, TFloat, TFloatInstant, TFloatSequence, TFloatSequenceSet, TGeomPoint, TInt,
     Temporal as _,
@@ -153,6 +156,10 @@ fn douglas_peucker_simplify(&self, dist: impl Into<f64>, syncdist: impl Into<boo
 #[doc(alias = "temporal_dyn_time_warp_distance")]
 fn dyn_time_warp_distance(&self, temp2: &impl crate::Temporal<Enum = TFloat>) -> Option<f64> = temporal_dyn_time_warp_distance(self.inner(), temp2.inner(), true) [no_answer];
 
+/// Return the instant pairs matched by the Dynamic Time Warp distance.
+#[doc(alias = "temporal_dyn_time_warp_path")]
+fn dyn_time_warp_path(&self, temp2: &impl crate::Temporal<Enum = TFloat>) -> Vec<DynTimeWarpPath> = temporal_dyn_time_warp_path(self.inner(), temp2.inner(), true, &raw mut count) [rows count meos_free() row => DynTimeWarpPath { i: row.i, j: row.j }];
+
 /// Return a copy of the end sequence of a temporal sequence (set).
 #[doc(alias = "temporal_end_sequence")]
 fn end_sequence(&self) -> TFloatSequence = temporal_end_sequence(self.inner());
@@ -172,6 +179,10 @@ fn extended_kalman_filter(&self, gate: impl Into<f64>, q: impl Into<f64>, varian
 /// Return a temporal float rounded down to the nearest temporal integer.
 #[doc(alias = "tfloat_floor")]
 fn floor(&self) -> TFloat = tfloat_floor(self.inner());
+
+/// Return the instant pairs matched by the discrete Frechet distance.
+#[doc(alias = "temporal_frechet_distance_path")]
+fn frechet_distance_path(&self, temp2: &impl crate::Temporal<Enum = TFloat>) -> Vec<FrechetDistancePath> = temporal_frechet_distance_path(self.inner(), temp2.inner(), true, &raw mut count) [rows count meos_free() row => FrechetDistancePath { i: row.i, j: row.j }];
 
 /// Return a temporal value from its Well-Known Binary (WKB) representation.
 #[doc(alias = "temporal_from_wkb")]

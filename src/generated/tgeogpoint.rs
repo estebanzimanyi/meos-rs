@@ -32,7 +32,10 @@
     clippy::similar_names
 )]
 
-use super::{ops, FloatSpan, Geography, PointCoords, STBox, TsTzSet, TsTzSpan, TsTzSpanSet};
+use super::{
+    ops, DynTimeWarpPath, FloatSpan, FrechetDistancePath, Geography, PointCoords, STBox, TsTzSet,
+    TsTzSpan, TsTzSpanSet,
+};
 use crate::{
     ParseError, TBool, TFloat, TGeogPoint, TGeogPointInstant, TGeogPointSequence,
     TGeogPointSequenceSet, TGeography, TGeomPoint, Temporal as _,
@@ -162,6 +165,10 @@ fn douglas_peucker_simplify(&self, dist: impl Into<f64>, syncdist: impl Into<boo
 #[doc(alias = "temporal_dyn_time_warp_distance")]
 fn dyn_time_warp_distance(&self, temp2: &impl crate::Temporal<Enum = TGeogPoint>, spheroid: impl Into<bool>) -> Option<f64> = temporal_dyn_time_warp_distance(self.inner(), temp2.inner(), Into::<bool>::into(spheroid)) [no_answer];
 
+/// Return the instant pairs matched by the Dynamic Time Warp distance.
+#[doc(alias = "temporal_dyn_time_warp_path")]
+fn dyn_time_warp_path(&self, temp2: &impl crate::Temporal<Enum = TGeogPoint>, spheroid: impl Into<bool>) -> Vec<DynTimeWarpPath> = temporal_dyn_time_warp_path(self.inner(), temp2.inner(), Into::<bool>::into(spheroid), &raw mut count) [rows count meos_free() row => DynTimeWarpPath { i: row.i, j: row.j }];
+
 /// Return 1 if a temporal point ever touches a geometry, 0 if not, and -1 on error.
 #[doc(alias = "etouches_tpoint_geo")]
 fn e_touches(&self, gs: &Geography) -> Option<bool> = etouches_tpoint_geo(self.inner(), gs.inner()) [no_answer];
@@ -185,6 +192,10 @@ fn force2_d(&self) -> TGeogPoint = tgeo_force2d(self.inner());
 /// Return a temporal geo with a Z, as PostGIS @p ST_Force3D does for a geometry, of the same type and interpolation.
 #[doc(alias = "tgeo_force3d")]
 fn force3_d(&self, zvalue: impl Into<f64>) -> TGeogPoint = tgeo_force3d(self.inner(), Into::<f64>::into(zvalue));
+
+/// Return the instant pairs matched by the discrete Frechet distance.
+#[doc(alias = "temporal_frechet_distance_path")]
+fn frechet_distance_path(&self, temp2: &impl crate::Temporal<Enum = TGeogPoint>, spheroid: impl Into<bool>) -> Vec<FrechetDistancePath> = temporal_frechet_distance_path(self.inner(), temp2.inner(), Into::<bool>::into(spheroid), &raw mut count) [rows count meos_free() row => FrechetDistancePath { i: row.i, j: row.j }];
 
 /// Return a temporal geometry point discrete sequence from a point and a timestamptz set.
 #[doc(alias = "tpointseq_from_base_tstzset")]

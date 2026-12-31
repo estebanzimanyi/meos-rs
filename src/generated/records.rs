@@ -25,8 +25,35 @@
 
 //! The records of arrays the members answer, named by the MEOS-API catalog.
 
-use super::STBox;
+use super::{Geometry, STBox};
 use chrono::{DateTime, Utc};
+
+/// A row `temporal_dyn_time_warp_path` answers, with the columns of its SQL function.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DynTimeWarpPath {
+    /// The i.
+    pub i: i32,
+    /// The j.
+    pub j: i32,
+}
+
+/// A row `temporal_frechet_distance_path` answers, with the columns of its SQL function.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FrechetDistancePath {
+    /// The i.
+    pub i: i32,
+    /// The j.
+    pub j: i32,
+}
+
+/// A row `raster_dump_as_polygons` answers, with the columns of its SQL function.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GeomVal {
+    /// The geom.
+    pub geom: Geometry,
+    /// The val.
+    pub val: f64,
+}
 
 /// The cells of the histogram of spatial statistics as parallel arrays: the box of each cell and its value.
 #[derive(Clone, Debug, PartialEq)]
@@ -35,6 +62,19 @@ pub struct HistogramCells {
     pub boxes: Vec<STBox>,
     /// The values.
     pub values: Vec<f64>,
+}
+
+/// A row `raster_pixel_as_points` answers, with the columns of its SQL function.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PixelAsPoints {
+    /// The geom.
+    pub geom: Geometry,
+    /// The val.
+    pub val: f64,
+    /// The x.
+    pub x: i32,
+    /// The y.
+    pub y: i32,
 }
 
 /// The instants of a temporal point as parallel arrays: the x, y and z coordinates and the timestamps, no z coordinates for a point without Z.
@@ -48,4 +88,13 @@ pub struct PointCoords {
     pub zcoords: Vec<f64>,
     /// The times.
     pub times: Vec<DateTime<Utc>>,
+}
+
+/// A row `raster_value_count` answers, with the columns of its SQL function.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ValueCount {
+    /// The value.
+    pub value: f64,
+    /// The count.
+    pub count: u32,
 }

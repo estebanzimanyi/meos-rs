@@ -225,6 +225,35 @@ class Lines(unittest.TestCase):
         self.assertIsNotNone(meth, gen.ledger)
         self.assertEqual((meth.operand, [n for n, _t in meth.extra]), (("t", "&FloatSpan"), ["dist"]))
 
+    def test_an_array_of_two_dimensions_is_rows_of_values_that_may_be_absent(self):
+        f = function("floatspan_set", "bool",
+                     [SELF, param("values", "const double *"), param("nulls", "const bool *"),
+                      param("rows", "int"), param("cols", "int")],
+                     [{"args": ["floatspan", "float[]"], "ret": "boolean", "inputShape": {"values": {
+                         "values": "values", "nulls": "nulls", "rows": "rows", "columns": "cols"}}}])
+        self.assertEqual(
+            self.line(f, ooName="set"),
+            "fn set(&self, values: &[&[Option<f64>]]) -> bool = floatspan_set(self.inner(),"
+            " crate::call::block_values(values, Default::default()), crate::call::block_absent(values),"
+            " crate::call::block_rows(values), crate::call::block_columns(values));")
+
+    def test_the_rows_of_a_struct_are_records_of_the_sql_columns(self):
+        f = function("floatspan_cells", "Cell *", [SELF, param("count", "int *")],
+                     [{"args": ["floatspan"], "ret": "cell", "columns": [
+                         {"name": "geom", "type": "geometry", "field": "gs", "from": "return"},
+                         {"name": "val", "type": "float", "field": "val", "from": "return"}]}],
+                     {"outParams": ["count"], "arrayReturn": {"element": {"canonical": "Cell"}}})
+        idl = catalog([dict(f, releasedBy="cell_free")])
+        idl["structs"] = [{"name": "Cell", "fields": [param("gs", "GSERIALIZED *"), param("val", "double")]}]
+        gen = objectgen.Generator(objectgen.Model(idl, {f["name"]}))
+        meth = gen.method("FloatSpan", {"function": f["name"], "ooName": "cells"})
+        self.assertIsNotNone(meth, gen.ledger)
+        self.assertEqual(
+            gen.emit_method(meth).splitlines()[-1],
+            "fn cells(&self) -> Vec<Cell> = floatspan_cells(self.inner(), &raw mut count) [rows count"
+            " cell_free(count) row => Cell { geom: crate::call::read_geometry(row.gs), val: row.val }];")
+        self.assertEqual(gen.records, {"Cell": [("geom", "Geometry"), ("val", "f64")]})
+
 
 class Bound(unittest.TestCase):
     """The value of an argument an SQL signature binds, typed as its C parameter."""

@@ -265,6 +265,7 @@ FromBlock::read_block of IntSpan	-	the crate's own: it calls no MEOS function
 FromBlock::read_block of STBox	-	the crate's own: it calls no MEOS function
 FromBlock::read_block of TBox	-	the crate's own: it calls no MEOS function
 FromBlock::read_block of TsTzSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of BandStats	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of BigIntSet	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of BigIntSpan	-	the crate's own: it calls no MEOS function
 FromPtr::from_ptr of BigIntSpanSet	-	the crate's own: it calls no MEOS function

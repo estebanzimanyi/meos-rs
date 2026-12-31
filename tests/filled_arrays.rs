@@ -68,6 +68,67 @@ fn a_nodata_pixel_is_none() {
     assert_eq!(full.dump_values(1, true), [Some(7.0), Some(7.0)]);
 }
 
+/// A raster of 3 columns and 2 rows, made as `#a_nodata_pixel_is_none` makes its own, whose
+/// pixels are 1 1 2 above 1 - 2, `-` having no data.
+fn raster() -> Raster {
+    let empty = Raster::make_empty(3, 2, 0.0, 2.0, 1.0, -1.0, 0.0, 0.0, 0).unwrap();
+    let band = empty.add_band(1, "64BF", 0.0, -9.0, true).unwrap();
+    let rows: [&[Option<f64>]; 2] = [&[Some(1.0), Some(1.0), Some(2.0)], &[Some(1.0), None, Some(2.0)]];
+    band.set_values(1, 1, 1, &rows, &[], false).unwrap()
+}
+
+#[test]
+fn the_values_of_a_block_are_set_by_row() {
+    let set = raster();
+    let values = [Some(1.0), Some(1.0), Some(2.0), Some(1.0), None, Some(2.0)];
+    assert_eq!(set.dump_values(1, true), values);
+    // A pixel the second array marks keeps its value.
+    let kept: [&[Option<bool>]; 2] = [&[Some(true), None, Some(false)], &[None, None, None]];
+    let row: &[Option<f64>] = &[Some(7.0); 3];
+    let sevens = set.set_values(1, 1, 1, &[row, row], &kept, false).unwrap();
+    let values = [Some(1.0), Some(7.0), Some(7.0), Some(7.0), Some(7.0), Some(7.0)];
+    assert_eq!(sevens.dump_values(1, true), values);
+}
+
+#[test]
+#[should_panic(expected = "one length")]
+fn the_rows_of_a_block_have_one_length() {
+    let _ = raster().set_values(1, 1, 1, &[&[Some(1.0)], &[]], &[], false);
+}
+
+#[test]
+fn the_values_of_a_band_are_counted() {
+    let counts = raster().value_count(1, true, &[], 0.0);
+    let mut counts: Vec<_> = counts.iter().map(|row| (row.value, row.count)).collect();
+    counts.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(counts, [(1.0, 3), (2.0, 2)]);
+    let twos = raster().value_count(1, true, &[2.0], 0.0);
+    assert_eq!(twos.iter().map(|row| (row.value, row.count)).collect::<Vec<_>>(), [(2.0, 2)]);
+}
+
+#[test]
+fn the_statistics_of_a_band_skip_a_pixel_without_data() {
+    let stats = raster().summary_stats(1, true);
+    assert_eq!(stats.count(), 5);
+    assert_eq!((stats.sum(), stats.min(), stats.max()), (Some(7.0), Some(1.0), Some(2.0)));
+}
+
+#[test]
+fn the_pixels_of_a_band_are_points() {
+    let points = raster().pixel_as_points(1, true);
+    let cells: Vec<_> = points.iter().map(|p| (p.x, p.y, p.val)).collect();
+    assert_eq!(cells, [(1, 1, 1.0), (2, 1, 1.0), (3, 1, 2.0), (1, 2, 1.0), (3, 2, 2.0)]);
+    assert_eq!(points[4].geom, "POINT(2 1)".parse().unwrap());
+}
+
+#[test]
+fn the_polygons_of_a_band_cover_its_pixels() {
+    let polygons = raster().dump_as_polygons(1, true);
+    let mut areas: Vec<_> = polygons.iter().map(|p| (p.val, p.geom.area())).collect();
+    areas.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(areas, [(1.0, Some(3.0)), (2.0, Some(2.0))]);
+}
+
 /// An absent key is skipped, as SQL skips a NULL of the array of keys.
 #[test]
 fn an_absent_element_of_an_array_is_null() {
