@@ -237,6 +237,25 @@ class Lines(unittest.TestCase):
             " crate::call::block_values(values, Default::default()), crate::call::block_absent(values),"
             " crate::call::block_rows(values), crate::call::block_columns(values));")
 
+    def test_an_argument_takes_the_sql_type_the_catalog_pairs_it_with(self):
+        f = function("span_ever", "bool", [param("val", "double"), param("band", "int"), param("s", "const Span *")],
+                     [{"args": ["float", "floatspan", "integer"], "ret": "boolean"}],
+                     {"sqlArgParams": ["val", "s", "band"]})
+        self.assertEqual(
+            self.line(f, ooName="ever", role="predicate", scope="companion"),
+            "fn ever(val: impl Into<f64>, band: impl Into<i32>, s: &FloatSpan) -> bool ="
+            " span_ever(Into::<f64>::into(val), Into::<i32>::into(band), s.inner());")
+
+    def test_an_array_of_values_of_a_class_is_a_slice_of_them(self):
+        shape = {"inputArrays": [{"param": "spans", "element": {"canonical": "const Span"},
+                                  "lengthFrom": {"kind": "param", "name": "count"}}]}
+        f = function("span_covers", "bool", [param("spans", "const Span *"), param("count", "int")],
+                     [{"args": ["floatspan[]"], "ret": "boolean"}], shape)
+        self.assertEqual(
+            self.line(f, ooName="covers", role="predicate", scope="companion"),
+            "fn covers(spans: &[&FloatSpan]) -> bool ="
+            " span_covers(crate::call::copies(spans.iter().map(|v| v.inner())), spans.len());")
+
     def test_the_rows_of_a_struct_are_records_of_the_sql_columns(self):
         f = function("floatspan_cells", "Cell *", [SELF, param("count", "int *")],
                      [{"args": ["floatspan"], "ret": "cell", "columns": [

@@ -130,6 +130,10 @@ impl TsTzSpanSet {
     #[doc(alias = "spanset_lower_inc")]
     fn lower_inc(&self) -> bool = spanset_lower_inc(self.inner());
 
+    /// Return a span set from an array of disjoint spans.
+    #[doc(alias = "spanset_make")]
+    fn make(spans: &[&TsTzSpan]) -> TsTzSpanSet = spanset_make(crate::call::copies(spans.iter().map(|v| v.inner())), spans.len());
+
     /// Return the size in bytes of a span set.
     #[doc(alias = "spanset_mem_size")]
     fn mem_size(&self) -> i32 = spanset_mem_size(self.inner());

@@ -335,7 +335,7 @@ BigIntSpanSet.lower bigintspanset_lower	generated
 BigIntSpanSet.lower spanset_lower	ooExclude: the model leaves it out
 BigIntSpanSet.lower_inc spanset_lower_inc	generated
 BigIntSpanSet.lt spanset_lt	generated as PartialOrd
-BigIntSpanSet.make spanset_make	array argument spans of Span
+BigIntSpanSet.make spanset_make	generated
 BigIntSpanSet.make_exp spanset_make_exp	ooExclude: the model leaves it out
 BigIntSpanSet.make_free spanset_make_free	ooExclude: the model leaves it out
 BigIntSpanSet.mem_size spanset_mem_size	generated
@@ -725,7 +725,7 @@ DateSpanSet.lower datespanset_lower	generated
 DateSpanSet.lower spanset_lower	ooExclude: the model leaves it out
 DateSpanSet.lower_inc spanset_lower_inc	generated
 DateSpanSet.lt spanset_lt	generated as PartialOrd
-DateSpanSet.make spanset_make	array argument spans of Span
+DateSpanSet.make spanset_make	generated
 DateSpanSet.make_exp spanset_make_exp	ooExclude: the model leaves it out
 DateSpanSet.make_free spanset_make_free	ooExclude: the model leaves it out
 DateSpanSet.mem_size spanset_mem_size	generated
@@ -1113,7 +1113,7 @@ FloatSpanSet.lower floatspanset_lower	generated
 FloatSpanSet.lower spanset_lower	ooExclude: the model leaves it out
 FloatSpanSet.lower_inc spanset_lower_inc	generated
 FloatSpanSet.lt spanset_lt	generated as PartialOrd
-FloatSpanSet.make spanset_make	array argument spans of Span
+FloatSpanSet.make spanset_make	generated
 FloatSpanSet.make_exp spanset_make_exp	ooExclude: the model leaves it out
 FloatSpanSet.make_free spanset_make_free	ooExclude: the model leaves it out
 FloatSpanSet.mem_size spanset_mem_size	generated
@@ -1204,7 +1204,7 @@ Geography.always_not_equal always_ne_geo_tgeo	generated
 Geography.always_touches atouches_geo_tpoint	generated
 Geography.area geo_area	generated
 Geography.area geog_area	ooExclude: the model leaves it out
-Geography.array_union geog_array_union	array argument gsarr of GSERIALIZED *
+Geography.array_union geog_array_union	generated
 Geography.as_binary geo_as_wkb	generated
 Geography.as_ewkb geo_as_ewkb	generated
 Geography.as_ewkt geo_as_ewkt	generated
@@ -1220,11 +1220,11 @@ Geography.centroid geo_centroid	generated
 Geography.centroid geog_centroid	ooExclude: the model leaves it out
 Geography.clip_linear_geom geo_clip_linear_geom	ooExclude: the model leaves it out
 Geography.clip_subject geo_clip_subject	ooExclude: the model leaves it out
-Geography.cluster_dbscan geo_cluster_dbscan	array argument geoms of GSERIALIZED *
-Geography.cluster_intersecting geo_cluster_intersecting	array argument geoms of GSERIALIZED *
-Geography.cluster_k_means geo_cluster_kmeans	array argument geoms of GSERIALIZED *
-Geography.cluster_within geo_cluster_within	array argument geoms of GSERIALIZED *
-Geography.collect_garray geo_collect_garray	array argument gsarr of GSERIALIZED *
+Geography.cluster_dbscan geo_cluster_dbscan	generated
+Geography.cluster_intersecting geo_cluster_intersecting	answers an array of GSERIALIZED *
+Geography.cluster_k_means geo_cluster_kmeans	generated
+Geography.cluster_within geo_cluster_within	answers an array of GSERIALIZED *
+Geography.collect_garray geo_collect_garray	generated
 Geography.contained contained_geo_set	argument s is a GeogSet, a class the layer does not generate
 Geography.contains geo_contains	generated
 Geography.contains geog_contains	ooExclude: the model leaves it out
@@ -1292,7 +1292,7 @@ Geography.is_point_set geo_is_point_set	ooExclude: the model leaves it out
 Geography.is_unitary geo_is_unitary	generated
 Geography.length geo_length	generated
 Geography.length geog_length	ooExclude: the model leaves it out
-Geography.makeline_garray geo_makeline_garray	array argument gsarr of GSERIALIZED *
+Geography.makeline_garray geo_makeline_garray	generated
 Geography.max_distance geo_max_distance	argument gs2 names no class
 Geography.mem_size geo_mem_size	generated
 Geography.meos_coverage geo_meos_coverage	ooExclude: the model leaves it out
@@ -1406,7 +1406,7 @@ Geometry.always_touches atouches_geo_tgeo	generated
 Geometry.always_touches atouches_geo_tpoint	generated
 Geometry.area geo_area	generated
 Geometry.area geom_area	ooExclude: the model leaves it out
-Geometry.array_union geom_array_union	array argument gsarr of GSERIALIZED *
+Geometry.array_union geom_array_union	generated
 Geometry.as_binary geo_as_wkb	generated
 Geometry.as_ewkb geo_as_ewkb	generated
 Geometry.as_ewkt geo_as_ewkt	generated
@@ -1425,11 +1425,11 @@ Geometry.centroid geo_centroid	generated
 Geometry.centroid geom_centroid	ooExclude: the model leaves it out
 Geometry.clip_linear_geom geo_clip_linear_geom	ooExclude: the model leaves it out
 Geometry.clip_subject geo_clip_subject	ooExclude: the model leaves it out
-Geometry.cluster_dbscan geo_cluster_dbscan	array argument geoms of GSERIALIZED *
-Geometry.cluster_intersecting geo_cluster_intersecting	array argument geoms of GSERIALIZED *
-Geometry.cluster_k_means geo_cluster_kmeans	array argument geoms of GSERIALIZED *
-Geometry.cluster_within geo_cluster_within	array argument geoms of GSERIALIZED *
-Geometry.collect_garray geo_collect_garray	array argument gsarr of GSERIALIZED *
+Geometry.cluster_dbscan geo_cluster_dbscan	generated
+Geometry.cluster_intersecting geo_cluster_intersecting	answers an array of GSERIALIZED *
+Geometry.cluster_k_means geo_cluster_kmeans	generated
+Geometry.cluster_within geo_cluster_within	answers an array of GSERIALIZED *
+Geometry.collect_garray geo_collect_garray	generated
 Geometry.contained contained_geo_set	argument s is a GeomSet, a class the layer does not generate
 Geometry.contains geo_contains	generated
 Geometry.contains geom_contains	ooExclude: the model leaves it out
@@ -1530,7 +1530,7 @@ Geometry.is_simple geom_is_simple	generated
 Geometry.is_unitary geo_is_unitary	generated
 Geometry.length geo_length	generated
 Geometry.length geom_length	ooExclude: the model leaves it out
-Geometry.makeline_garray geo_makeline_garray	array argument gsarr of GSERIALIZED *
+Geometry.makeline_garray geo_makeline_garray	generated
 Geometry.max_distance geo_max_distance	generated
 Geometry.max_distance geom_max_distance	ooExclude: the model leaves it out
 Geometry.max_distance2d geom_max_distance2d	ooExclude: the model leaves it out
@@ -1941,7 +1941,7 @@ IntSpanSet.lower intspanset_lower	generated
 IntSpanSet.lower spanset_lower	ooExclude: the model leaves it out
 IntSpanSet.lower_inc spanset_lower_inc	generated
 IntSpanSet.lt spanset_lt	generated as PartialOrd
-IntSpanSet.make spanset_make	array argument spans of Span
+IntSpanSet.make spanset_make	generated
 IntSpanSet.make_exp spanset_make_exp	ooExclude: the model leaves it out
 IntSpanSet.make_free spanset_make_free	ooExclude: the model leaves it out
 IntSpanSet.mem_size spanset_mem_size	generated
@@ -2143,22 +2143,54 @@ NDStats.sel tspatial_stats_sel	argument time names no class
 NDStats.sel_geo geo_stats_sel	argument bbox names no class
 NDStats.serialize tspatial_stats_serialize	generated
 NDStats.serialize_geo geo_stats_serialize	generated
-Raster.a_tile_value araster_tile_value	argument traj names no class
-Raster.a_tile_value_array araster_tile_value_array	argument traj names no class
-Raster.a_tile_value_series araster_tile_value_series	argument traj names no class
-Raster.a_value araster_value	argument traj names no class
-Raster.a_value_gdal araster_value_gdal	argument traj names no class
-Raster.a_value_series araster_value_series	argument traj names no class
+RaQuet.as_binary raquet_as_wkb	generated
+RaQuet.as_coverage_json raquet_as_coveragejson	generated
+RaQuet.as_hexwkb raquet_as_hexwkb	generated
+RaQuet.band_has_no_data_value raquet_band_has_nodata_value	generated
+RaQuet.band_no_data_value raquet_band_nodata_value	generated
+RaQuet.band_pixel_type raquet_band_pixel_type	generated
+RaQuet.cmp raquet_cmp	generated as Ord
+RaQuet.copy raquet_copy	generated as Clone
+RaQuet.eq raquet_eq	generated as PartialEq
+RaQuet.from_binary raquet_from_wkb	generated
+RaQuet.from_hexwkb raquet_from_hexwkb	generated
+RaQuet.from_row raquet_from_row	generated
+RaQuet.ge raquet_ge	generated as PartialOrd
+RaQuet.gt raquet_gt	generated as PartialOrd
+RaQuet.hash raquet_hash	generated as Hash
+RaQuet.hash_extended raquet_hash_extended	generated
+RaQuet.height raquet_height	generated
+RaQuet.in_ raquet_in	generated
+RaQuet.le raquet_le	generated as PartialOrd
+RaQuet.lt raquet_lt	generated as PartialOrd
+RaQuet.make raquet_make	generated
+RaQuet.mem_size raquet_mem_size	generated
+RaQuet.ne raquet_ne	generated as PartialEq
+RaQuet.out raquet_out	generated
+RaQuet.pixels raquet_pixels	generated
+RaQuet.pixtype_size raquet_pixtype_size	generated
+RaQuet.quadbin raquet_quadbin	generated
+RaQuet.read raquet_read	generated
+RaQuet.read_bytes raquet_read_bytes	generated
+RaQuet.sortkey raquet_sortkey	generated
+RaQuet.to_stbox raquet_to_stbox	generated
+RaQuet.width raquet_width	generated
+Raster.a_tile_value araster_tile_value	generated
+Raster.a_tile_value_array araster_tile_value_array	generated
+Raster.a_tile_value_series araster_tile_value_series	generated
+Raster.a_value araster_value	generated
+Raster.a_value_gdal araster_value_gdal	generated
+Raster.a_value_series araster_value_series	generated
 Raster.add add_raster_float	generated
 Raster.add add_raster_raster	generated
 Raster.add_band raster_add_band	generated
 Raster.add_band_raster raster_add_band_raster	generated
-Raster.always_tile_value araster_tile_value	argument traj names no class
-Raster.always_tile_value_array araster_tile_value_array	argument traj names no class
-Raster.always_tile_value_series araster_tile_value_series	argument traj names no class
-Raster.always_value araster_value	argument traj names no class
-Raster.always_value_gdal araster_value_gdal	argument traj names no class
-Raster.always_value_series araster_value_series	argument traj names no class
+Raster.always_tile_value araster_tile_value	generated
+Raster.always_tile_value_array araster_tile_value_array	generated
+Raster.always_tile_value_series araster_tile_value_series	generated
+Raster.always_value araster_value	generated
+Raster.always_value_gdal araster_value_gdal	generated
+Raster.always_value_series araster_value_series	generated
 Raster.as_binary raster_as_wkb	generated
 Raster.as_coverage_json raster_as_coveragejson	generated
 Raster.as_gdal raster_as_gdal	generated
@@ -2166,9 +2198,9 @@ Raster.as_hexwkb raster_as_hexwkb	generated
 Raster.as_jpeg raster_as_jpeg	generated
 Raster.as_png raster_as_png	generated
 Raster.as_tiff raster_as_tiff	generated
-Raster.at_value raster_at_value	argument traj names no class
-Raster.at_value_gdal raster_at_value_gdal	argument traj names no class
-Raster.at_value_series raster_at_value_series	argument traj names no class
+Raster.at_value raster_at_value	generated
+Raster.at_value_gdal raster_at_value_gdal	generated
+Raster.at_value_series raster_at_value_series	generated
 Raster.band_has_no_data_value raster_band_has_nodata_value	generated
 Raster.band_no_data_value raster_band_nodata_value	generated
 Raster.band_pixel_type raster_band_pixel_type	generated
@@ -2180,19 +2212,19 @@ Raster.div div_raster_float	generated
 Raster.div div_raster_raster	generated
 Raster.dump_as_polygons raster_dump_as_polygons	generated
 Raster.dump_values raster_dump_values	generated
-Raster.e_tile_value eraster_tile_value	argument traj names no class
-Raster.e_tile_value_array eraster_tile_value_array	argument traj names no class
-Raster.e_tile_value_series eraster_tile_value_series	argument traj names no class
-Raster.e_value eraster_value	argument traj names no class
-Raster.e_value_gdal eraster_value_gdal	argument traj names no class
-Raster.e_value_series eraster_value_series	argument traj names no class
+Raster.e_tile_value eraster_tile_value	generated
+Raster.e_tile_value_array eraster_tile_value_array	generated
+Raster.e_tile_value_series eraster_tile_value_series	generated
+Raster.e_value eraster_value	generated
+Raster.e_value_gdal eraster_value_gdal	generated
+Raster.e_value_series eraster_value_series	generated
 Raster.eq raster_eq	ooExclude: the model leaves it out
-Raster.ever_tile_value eraster_tile_value	argument traj names no class
-Raster.ever_tile_value_array eraster_tile_value_array	argument traj names no class
-Raster.ever_tile_value_series eraster_tile_value_series	argument traj names no class
-Raster.ever_value eraster_value	argument traj names no class
-Raster.ever_value_gdal eraster_value_gdal	argument traj names no class
-Raster.ever_value_series eraster_value_series	argument traj names no class
+Raster.ever_tile_value eraster_tile_value	generated
+Raster.ever_tile_value_array eraster_tile_value_array	generated
+Raster.ever_tile_value_series eraster_tile_value_series	generated
+Raster.ever_value eraster_value	generated
+Raster.ever_value_gdal eraster_value_gdal	generated
+Raster.ever_value_series eraster_value_series	generated
 Raster.from_binary raster_from_wkb	generated
 Raster.from_gdal raster_from_gdal	generated
 Raster.from_hexwkb raster_from_hexwkb	generated
@@ -2203,9 +2235,9 @@ Raster.make raster_make	generated
 Raster.make_empty raster_make_empty	generated
 Raster.map_algebra raster_map_algebra	generated
 Raster.mem_size raster_mem_size	generated
-Raster.minus_value raster_minus_value	argument traj names no class
-Raster.minus_value_gdal raster_minus_value_gdal	argument traj names no class
-Raster.minus_value_series raster_minus_value_series	argument traj names no class
+Raster.minus_value raster_minus_value	generated
+Raster.minus_value_gdal raster_minus_value_gdal	generated
+Raster.minus_value_series raster_minus_value_series	generated
 Raster.mul mul_raster_float	generated
 Raster.mul mul_raster_raster	generated
 Raster.ne raster_ne	ooExclude: the model leaves it out
@@ -2234,16 +2266,16 @@ Raster.summary_stats raster_summary_stats	generated
 Raster.summary_stats_combinefn raster_summary_stats_combinefn	ooExclude: the model leaves it out
 Raster.summary_stats_finalfn raster_summary_stats_finalfn	ooExclude: the model leaves it out
 Raster.summary_stats_transfn raster_summary_stats_transfn	ooExclude: the model leaves it out
-Raster.tile_at_value raster_tile_at_value	argument traj names no class
-Raster.tile_at_value_array raster_tile_at_value_array	argument traj names no class
-Raster.tile_at_value_series raster_tile_at_value_series	argument traj names no class
-Raster.tile_minus_value raster_tile_minus_value	argument traj names no class
-Raster.tile_minus_value_array raster_tile_minus_value_array	argument traj names no class
-Raster.tile_minus_value_series raster_tile_minus_value_series	argument traj names no class
-Raster.tile_value raster_tile_value	argument traj names no class
-Raster.tile_value_array raster_tile_value_array	argument traj names no class
-Raster.tile_value_quadbin raster_tile_value_quadbin	argument traj names no class
-Raster.tile_value_series raster_tile_value_series	argument traj names no class
+Raster.tile_at_value raster_tile_at_value	generated
+Raster.tile_at_value_array raster_tile_at_value_array	generated
+Raster.tile_at_value_series raster_tile_at_value_series	generated
+Raster.tile_minus_value raster_tile_minus_value	generated
+Raster.tile_minus_value_array raster_tile_minus_value_array	generated
+Raster.tile_minus_value_series raster_tile_minus_value_series	generated
+Raster.tile_value raster_tile_value	generated
+Raster.tile_value_array raster_tile_value_array	generated
+Raster.tile_value_quadbin raster_tile_value_quadbin	generated
+Raster.tile_value_series raster_tile_value_series	generated
 Raster.to_stbox raster_to_stbox	generated
 Raster.tpi raster_tpi	generated
 Raster.transform raster_transform	generated
@@ -2255,10 +2287,10 @@ Raster.union_finalfn raster_union_finalfn	ooExclude: the model leaves it out
 Raster.union_transfn raster_union_transfn	ooExclude: the model leaves it out
 Raster.upper_left_x raster_upper_left_x	generated
 Raster.upper_left_y raster_upper_left_y	generated
-Raster.value raster_value	argument traj names no class
+Raster.value raster_value	generated
 Raster.value_count raster_value_count	generated
-Raster.value_gdal raster_value_gdal	argument traj names no class
-Raster.value_series raster_value_series	argument traj names no class
+Raster.value_gdal raster_value_gdal	generated
+Raster.value_series raster_value_series	generated
 Raster.width raster_width	generated
 STBox.a_overlaps always_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
 STBox.a_overlaps always_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
@@ -2383,7 +2415,7 @@ STBox.left left_stbox_stbox	generated
 STBox.left left_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
 STBox.left stbox_left	ooExclude: the model leaves it out
 STBox.lt stbox_lt	generated as PartialOrd
-STBox.make stbox_make	argument s names no class
+STBox.make stbox_make	generated
 STBox.nad nad_stbox_geo	argument gs is a Geo, a class the layer does not generate
 STBox.nad nad_stbox_stbox	generated
 STBox.nad nad_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
@@ -7089,7 +7121,7 @@ TPCBox.le tpcbox_le	generated as PartialOrd
 TPCBox.left left_tpcbox_tpcbox	generated
 TPCBox.left left_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
 TPCBox.lt tpcbox_lt	generated as PartialOrd
-TPCBox.make tpcbox_make	argument period names no class
+TPCBox.make tpcbox_make	generated
 TPCBox.nad nad_tpcbox_tpcbox	generated
 TPCBox.ne tpcbox_ne	generated as PartialEq
 TPCBox.overabove overabove_tpcbox_tpcbox	generated
@@ -8128,7 +8160,7 @@ TsTzSpanSet.lower spanset_lower	ooExclude: the model leaves it out
 TsTzSpanSet.lower tstzspanset_lower	generated
 TsTzSpanSet.lower_inc spanset_lower_inc	generated
 TsTzSpanSet.lt spanset_lt	generated as PartialOrd
-TsTzSpanSet.make spanset_make	array argument spans of Span
+TsTzSpanSet.make spanset_make	generated
 TsTzSpanSet.make_exp spanset_make_exp	ooExclude: the model leaves it out
 TsTzSpanSet.make_free spanset_make_free	ooExclude: the model leaves it out
 TsTzSpanSet.mem_size spanset_mem_size	generated

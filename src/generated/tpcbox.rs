@@ -32,7 +32,7 @@
     clippy::similar_names
 )]
 
-use super::STBox;
+use super::{STBox, TsTzSpan};
 use crate::ParseError;
 use chrono::{DateTime, Utc};
 use std::{ffi::c_void, ptr};
@@ -169,6 +169,11 @@ impl TPCBox {
     /// Return @p true if box1 is strictly left of box2 (X-axis).
     #[doc(alias = "left_tpcbox_tpcbox")]
     fn left(&self, box2: &TPCBox) -> bool = left_tpcbox_tpcbox(self.inner(), box2.inner());
+
+    /// Return a fresh TPCBox from component values.
+    #[doc(alias = "tpcbox_make")]
+    #[allow(clippy::too_many_arguments)]
+    fn make(pcid: impl Into<u32>, xmin: impl Into<f64>, xmax: impl Into<f64>, ymin: impl Into<f64>, ymax: impl Into<f64>, zmin: impl Into<f64>, zmax: impl Into<f64>, period: &TsTzSpan) -> TPCBox = tpcbox_make(true, true, false, Into::<u32>::into(pcid), Into::<f64>::into(xmin), Into::<f64>::into(xmax), Into::<f64>::into(ymin), Into::<f64>::into(ymax), Into::<f64>::into(zmin), Into::<f64>::into(zmax), period.inner());
 
     /// Return the nearest-approach distance between two TPCBox values.
     #[doc(alias = "nad_tpcbox_tpcbox")]

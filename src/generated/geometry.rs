@@ -82,6 +82,10 @@ impl Geometry {
     #[doc(alias = "geo_area")]
     fn area(&self) -> Option<f64> = geo_area(self.inner(), true) [no_answer];
 
+    /// Return the union of an array of geometries.
+    #[doc(alias = "geom_array_union")]
+    fn array_union(gsarr: &[&Geometry]) -> Option<Geometry> = geom_array_union(crate::call::pointers(gsarr.iter().map(|v| v.inner())), gsarr.len());
+
     /// Return the Well-Known Binary (WKB) representation of a geometry/geography.
     #[doc(alias = "geo_as_wkb")]
     fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = geo_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
@@ -129,6 +133,18 @@ impl Geometry {
     /// Return the centroid of a geometry or a geography.
     #[doc(alias = "geo_centroid")]
     fn centroid(&self) -> Option<Geometry> = geo_centroid(self.inner(), true);
+
+    /// Return an array of integers specifying the cluster number assigned to the input geometries using the DBSCAN algorithm.
+    #[doc(alias = "geo_cluster_dbscan")]
+    fn cluster_dbscan(geoms: &[&Geometry], tolerance: impl Into<f64>, minpoints: impl Into<i32>) -> Vec<u32> = geo_cluster_dbscan(crate::call::pointers(geoms.iter().map(|v| v.inner())), geoms.len(), Into::<f64>::into(tolerance), Into::<i32>::into(minpoints), &raw mut count) [array count];
+
+    /// Return an array of integers specifying the cluster number assigned to the input geometries using the k-means algorithm.
+    #[doc(alias = "geo_cluster_kmeans")]
+    fn cluster_k_means(geoms: &[&Geometry], k: impl Into<u32>) -> Vec<i32> = geo_cluster_kmeans(crate::call::pointers(geoms.iter().map(|v| v.inner())), geoms.len(), Into::<u32>::into(k), &raw mut count) [array count];
+
+    /// Collect the array of geometries/geographies into a geo collection.
+    #[doc(alias = "geo_collect_garray")]
+    fn collect_garray(gsarr: &[&Geometry]) -> Option<Geometry> = geo_collect_garray(crate::call::pointers(gsarr.iter().map(|v| v.inner())), gsarr.len());
 
     /// Return true if the first geometry or geography contains the second one.
     #[doc(alias = "geo_contains")]
@@ -205,6 +221,10 @@ impl Geometry {
     /// Return the length of a geometry or a geography, the one of a geography in meters.
     #[doc(alias = "geo_length")]
     fn length(&self) -> Option<f64> = geo_length(self.inner(), true) [no_answer];
+
+    /// Return a line from an array of geometries/geographies.
+    #[doc(alias = "geo_makeline_garray")]
+    fn makeline_garray(gsarr: &[&Geometry]) -> Option<Geometry> = geo_makeline_garray(crate::call::pointers(gsarr.iter().map(|v| v.inner())), gsarr.len());
 
     /// Return the maximum distance of two geometries.
     #[doc(alias = "geo_max_distance")]

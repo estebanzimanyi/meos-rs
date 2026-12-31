@@ -32,8 +32,11 @@
     clippy::similar_names
 )]
 
-use super::{ops, BandStats, GeomVal, Geometry, PixelAsPoints, STBox, ValueCount};
-use crate::ParseError;
+use super::{
+    ops, BandStats, FloatSpan, GeomVal, Geometry, PixelAsPoints, RaQuet, STBox, TsTzSpan,
+    ValueCount,
+};
+use crate::{ParseError, TFloat, TGeomPoint};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
 /// A Raster of MEOS: the `Raster` it owns, released when dropped.
@@ -73,6 +76,30 @@ impl Raster {
 
     methods! {
 
+    /// Return true if every value a trajectory reads from a Raquet tile falls inside a float span.
+    #[doc(alias = "araster_tile_value")]
+    fn a_tile_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<bool> = araster_tile_value(traj.inner(), rq.inner(), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from an array of Raquet tiles falls inside a float span.
+    #[doc(alias = "araster_tile_value_array")]
+    fn a_tile_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<bool> = araster_tile_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from a series of Raquet tiles falls inside a float span.
+    #[doc(alias = "araster_tile_value_series")]
+    fn a_tile_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<bool> = araster_tile_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner()) [no_answer];
+
+    /// Return true if every instant of a trajectory that falls inside a raster samples a pixel value inside a float span.
+    #[doc(alias = "araster_value")]
+    fn a_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if every in-raster-extent instant of a trajectory samples a raster pixel value, read through GDAL, inside a float span.
+    #[doc(alias = "araster_value_gdal")]
+    fn a_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from a raster series falls inside a float span.
+    #[doc(alias = "araster_value_series")]
+    fn a_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
     /// Return a raster with a band added, each of its pixels holding a value, as PostGIS's `ST_AddBand`.
     #[doc(alias = "raster_add_band")]
     fn add_band(&self, index: impl Into<i32>, pixeltype: &str, initialvalue: impl Into<f64>, nodataval: impl Into<f64>, has_nodata: impl Into<bool>) -> Option<Raster> = raster_add_band(self.inner(), Into::<i32>::into(index), pixeltype, Into::<f64>::into(initialvalue), Into::<f64>::into(nodataval), Into::<bool>::into(has_nodata));
@@ -80,6 +107,42 @@ impl Raster {
     /// Return a raster with a copy of the band of another raster added, as PostGIS's `ST_AddBand`.
     #[doc(alias = "raster_add_band_raster")]
     fn add_band_raster(&self, fromrast: &Raster, fromband: impl Into<i32>, toindex: impl Into<i32>) -> Option<Raster> = raster_add_band_raster(self.inner(), fromrast.inner(), Into::<i32>::into(fromband), Into::<i32>::into(toindex));
+
+    /// Return true if every value a trajectory reads from a Raquet tile falls inside a float span.
+    ///
+    /// The readable name of `a_tile_value`.
+    #[doc(alias = "araster_tile_value")]
+    fn always_tile_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<bool> = araster_tile_value(traj.inner(), rq.inner(), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from an array of Raquet tiles falls inside a float span.
+    ///
+    /// The readable name of `a_tile_value_array`.
+    #[doc(alias = "araster_tile_value_array")]
+    fn always_tile_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<bool> = araster_tile_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from a series of Raquet tiles falls inside a float span.
+    ///
+    /// The readable name of `a_tile_value_series`.
+    #[doc(alias = "araster_tile_value_series")]
+    fn always_tile_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<bool> = araster_tile_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner()) [no_answer];
+
+    /// Return true if every instant of a trajectory that falls inside a raster samples a pixel value inside a float span.
+    ///
+    /// The readable name of `a_value`.
+    #[doc(alias = "araster_value")]
+    fn always_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if every in-raster-extent instant of a trajectory samples a raster pixel value, read through GDAL, inside a float span.
+    ///
+    /// The readable name of `a_value_gdal`.
+    #[doc(alias = "araster_value_gdal")]
+    fn always_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if every value a trajectory reads from a raster series falls inside a float span.
+    ///
+    /// The readable name of `a_value_series`.
+    #[doc(alias = "araster_value_series")]
+    fn always_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = araster_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner()) [no_answer];
 
     /// Return the Well-Known Binary (WKB) representation of a raster.
     #[doc(alias = "raster_as_wkb")]
@@ -109,6 +172,18 @@ impl Raster {
     #[doc(alias = "raster_as_tiff")]
     fn as_tiff(&self, options: &[Option<&str>], srid: impl Into<i32>) -> Vec<u8> = raster_as_tiff(self.inner(), options, options.len(), Into::<i32>::into(srid), &raw mut size_out) [sized size_out];
 
+    /// Return the instants of a trajectory where the sampled raster pixel value falls inside a float span.
+    #[doc(alias = "raster_at_value")]
+    fn at_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_at_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner());
+
+    /// Return the instants of a trajectory where the raster pixel value, read through GDAL, falls inside a float span.
+    #[doc(alias = "raster_at_value_gdal")]
+    fn at_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_at_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from a raster series falls inside a float span.
+    #[doc(alias = "raster_at_value_series")]
+    fn at_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_at_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner());
+
     /// Return whether a raster band states a nodata value.
     #[doc(alias = "raster_band_has_nodata_value")]
     fn band_has_no_data_value(&self, band: impl Into<i32>) -> bool = raster_band_has_nodata_value(self.inner(), Into::<i32>::into(band));
@@ -136,6 +211,66 @@ impl Raster {
     /// Return the values of a raster band.
     #[doc(alias = "raster_dump_values")]
     fn dump_values(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> Vec<Option<f64>> = raster_dump_values(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), &raw mut nodata, &raw mut count) [flagged count nodata];
+
+    /// Return true if a trajectory ever reads a value inside a float span from a Raquet tile.
+    #[doc(alias = "eraster_tile_value")]
+    fn e_tile_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<bool> = eraster_tile_value(traj.inner(), rq.inner(), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever reads a value inside a float span from an array of Raquet tiles.
+    #[doc(alias = "eraster_tile_value_array")]
+    fn e_tile_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<bool> = eraster_tile_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner()) [no_answer];
+
+    /// Return true if the value a trajectory reads from a series of Raquet tiles ever falls inside a float span.
+    #[doc(alias = "eraster_tile_value_series")]
+    fn e_tile_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<bool> = eraster_tile_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever samples a raster pixel value inside a float span.
+    #[doc(alias = "eraster_value")]
+    fn e_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever samples a raster pixel value, read through GDAL, inside a float span.
+    #[doc(alias = "eraster_value_gdal")]
+    fn e_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if the value a trajectory reads from a raster series ever falls inside a float span.
+    #[doc(alias = "eraster_value_series")]
+    fn e_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever reads a value inside a float span from a Raquet tile.
+    ///
+    /// The readable name of `e_tile_value`.
+    #[doc(alias = "eraster_tile_value")]
+    fn ever_tile_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<bool> = eraster_tile_value(traj.inner(), rq.inner(), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever reads a value inside a float span from an array of Raquet tiles.
+    ///
+    /// The readable name of `e_tile_value_array`.
+    #[doc(alias = "eraster_tile_value_array")]
+    fn ever_tile_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<bool> = eraster_tile_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner()) [no_answer];
+
+    /// Return true if the value a trajectory reads from a series of Raquet tiles ever falls inside a float span.
+    ///
+    /// The readable name of `e_tile_value_series`.
+    #[doc(alias = "eraster_tile_value_series")]
+    fn ever_tile_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<bool> = eraster_tile_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever samples a raster pixel value inside a float span.
+    ///
+    /// The readable name of `e_value`.
+    #[doc(alias = "eraster_value")]
+    fn ever_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if a trajectory ever samples a raster pixel value, read through GDAL, inside a float span.
+    ///
+    /// The readable name of `e_value_gdal`.
+    #[doc(alias = "eraster_value_gdal")]
+    fn ever_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner()) [no_answer];
+
+    /// Return true if the value a trajectory reads from a raster series ever falls inside a float span.
+    ///
+    /// The readable name of `e_value_series`.
+    #[doc(alias = "eraster_value_series")]
+    fn ever_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<bool> = eraster_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner()) [no_answer];
 
     /// Return a raster from its Well-Known Binary (WKB) representation.
     #[doc(alias = "raster_from_wkb")]
@@ -175,6 +310,18 @@ impl Raster {
     /// Return the size in bytes of a raster.
     #[doc(alias = "raster_mem_size")]
     fn mem_size(&self) -> i32 = raster_mem_size(self.inner());
+
+    /// Return the instants of a trajectory where the sampled raster pixel value falls outside a float span.
+    #[doc(alias = "raster_minus_value")]
+    fn minus_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_minus_value(traj.inner(), rast.inner(), Into::<i32>::into(band), vspan.inner());
+
+    /// Return the instants of a trajectory where the raster pixel value, read through GDAL, falls outside a float span.
+    #[doc(alias = "raster_minus_value_gdal")]
+    fn minus_value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_minus_value_gdal(traj.inner(), path, Into::<i32>::into(band), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from a raster series falls outside a float span.
+    #[doc(alias = "raster_minus_value_series")]
+    fn minus_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_minus_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band), vspan.inner());
 
     /// Return why two rasters do not lie on the same grid.
     #[doc(alias = "raster_not_same_alignment_reason")]
@@ -232,6 +379,47 @@ impl Raster {
     #[doc(alias = "raster_summary_stats")]
     fn summary_stats(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>) -> BandStats = raster_summary_stats(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata));
 
+    /// Return a trajectory restricted to the times where the value it reads from a Raquet tile falls inside a float span.
+    #[doc(alias = "raster_tile_at_value")]
+    fn tile_at_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_at_value(traj.inner(), rq.inner(), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls inside a float span.
+    #[doc(alias = "raster_tile_at_value_array")]
+    fn tile_at_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_at_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls inside a float span.
+    #[doc(alias = "raster_tile_at_value_series")]
+    fn tile_at_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_at_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from a Raquet tile falls outside a float span.
+    #[doc(alias = "raster_tile_minus_value")]
+    fn tile_minus_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet, vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_minus_value(traj.inner(), rq.inner(), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls outside a float span.
+    #[doc(alias = "raster_tile_minus_value_array")]
+    fn tile_minus_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_minus_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len(), vspan.inner());
+
+    /// Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls outside a float span.
+    #[doc(alias = "raster_tile_minus_value_series")]
+    fn tile_minus_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan], vspan: &FloatSpan) -> Option<TGeomPoint> = raster_tile_minus_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), vspan.inner());
+
+    /// Return the values of a Raquet tile read along a trajectory.
+    #[doc(alias = "raster_tile_value")]
+    fn tile_value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rq: &RaQuet) -> Option<TFloat> = raster_tile_value(traj.inner(), rq.inner());
+
+    /// Return the values of an array of Raquet tiles read along a trajectory.
+    #[doc(alias = "raster_tile_value_array")]
+    fn tile_value_array(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet]) -> Option<TFloat> = raster_tile_value_array(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), rqarr.len());
+
+    /// Sample a Raquet raster chip along a tgeompoint trajectory.
+    #[doc(alias = "raster_tile_value_quadbin")]
+    #[allow(clippy::too_many_arguments)]
+    fn tile_value_quadbin(traj: &impl crate::Temporal<Enum = TGeomPoint>, pixels: &[u8], width: impl Into<i32>, height: impl Into<i32>, quadbin: impl Into<u64>, pixtype: &str, nodata: impl Into<f64>, has_nodata: impl Into<bool>) -> Option<TFloat> = raster_tile_value_quadbin(traj.inner(), pixels, pixels.len(), Into::<i32>::into(width), Into::<i32>::into(height), Into::<u64>::into(quadbin), meos!(@call meospixtype_from_string(pixtype)), Into::<f64>::into(nodata), Into::<bool>::into(has_nodata));
+
+    /// Return the values a trajectory reads from a series of Raquet tiles.
+    #[doc(alias = "raster_tile_value_series")]
+    fn tile_value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rqarr: &[&RaQuet], spans: &[&TsTzSpan]) -> Option<TFloat> = raster_tile_value_series(traj.inner(), crate::call::pointers(rqarr.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len());
+
     /// Convert a raster into a spatiotemporal box.
     #[doc(alias = "raster_to_stbox")]
     fn to_stbox(&self) -> STBox = raster_to_stbox(self.inner());
@@ -265,9 +453,21 @@ impl Raster {
     #[doc(alias = "raster_upper_left_y")]
     fn upper_left_y(&self) -> f64 = raster_upper_left_y(self.inner());
 
+    /// Return the values of a raster band read along a trajectory.
+    #[doc(alias = "raster_value")]
+    fn value(traj: &impl crate::Temporal<Enum = TGeomPoint>, rast: &Raster, band: impl Into<i32>, exclude_nodata: impl Into<bool>, resample: &str) -> Option<TFloat> = raster_value(traj.inner(), rast.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), resample);
+
     /// Return the number of pixels of a raster band holding each value.
     #[doc(alias = "raster_value_count")]
     fn value_count(&self, band: impl Into<i32>, exclude_nodata: impl Into<bool>, searchvalues: &[f64], roundto: impl Into<f64>) -> Vec<ValueCount> = raster_value_count(self.inner(), Into::<i32>::into(band), Into::<bool>::into(exclude_nodata), searchvalues, searchvalues.len(), Into::<f64>::into(roundto), &raw mut count) [rows count meos_free() row => ValueCount { value: row.value, count: row.count }];
+
+    /// Return the values of a raster band read along a trajectory, reading the raster through GDAL.
+    #[doc(alias = "raster_value_gdal")]
+    fn value_gdal(traj: &impl crate::Temporal<Enum = TGeomPoint>, path: &str, band: impl Into<i32>) -> Option<TFloat> = raster_value_gdal(traj.inner(), path, Into::<i32>::into(band));
+
+    /// Return the values a trajectory reads from a raster series.
+    #[doc(alias = "raster_value_series")]
+    fn value_series(traj: &impl crate::Temporal<Enum = TGeomPoint>, rasts: &[&Raster], spans: &[&TsTzSpan], band: impl Into<i32>) -> Option<TFloat> = raster_value_series(traj.inner(), crate::call::pointers(rasts.iter().map(|v| v.inner())), crate::call::copies(spans.iter().map(|v| v.inner())), spans.len(), Into::<i32>::into(band));
 
     /// Return the width in pixels of a raster.
     #[doc(alias = "raster_width")]

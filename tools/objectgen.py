@@ -99,7 +99,7 @@ FAMILIES = ("Set", "Span", "SpanSet", "Box")
 
 # The classes of the catalog's Value companion this layer generates, each owning a value
 # MEOS allocates as a class of #FAMILIES does.
-VALUES = ("Geometry", "Geography", "Raster", "BandStats", "NDStats")
+VALUES = ("Geometry", "Geography", "Raster", "RaQuet", "BandStats", "NDStats")
 
 # The temporal families of the catalog's lattice the crate defines as an enum over its
 # instant, sequence and sequence-set structs (TFloat over TFloatInstant, TFloatSequence and
@@ -441,6 +441,10 @@ class Generator:
             if other and entry.get("role") == "operator" and (operands != 2 or args[1 - at] != other):
                 continue
             fits.append(s)
+        if not fits and at is None and entry.get("scope") == "companion" and len(f.get("sqlSignatures") or []) == 1:
+            # A companion that neither takes nor answers the class (`raster_value` of a
+            # trajectory and a raster) is called as its one SQL form is.
+            fits = f["sqlSignatures"]
         # Of the signatures of the class, the one binding fewest arguments (`asText(floatspan,
         # int)` over `asText(floatspan)`, which binds the digits), so the method takes every
         # argument some SQL form of the class takes.
@@ -494,6 +498,15 @@ class Generator:
         `geography`), its type modifier left out, as #by_sql names the class of any other."""
         return {"geometry": "Geometry", "geography": "Geography"}.get(re.sub(r"\(.*", "", sql))
 
+    def array_class(self, sql: str | None, elem: str) -> str | None:
+        """The class of the values of an SQL array whose C element is `elem`, the C type of the
+        class or a pointer to it: a class whose values are one C type, not a temporal family,
+        whose values are of several."""
+        cls = self.m.by_sql.get((sql or "").removesuffix("[]")) if (sql or "").endswith("[]") else None
+        if cls is None or cls in self.m.temporal() or not self.generated(cls):
+            return None
+        return cls if elem.removesuffix(" *") == self.m.ctype(cls) else None
+
     def generated(self, cls: str | None) -> bool:
         return cls is not None and (any(cls == leaf for _f, leaf in self.m.leaves()) or cls in self.m.temporal())
 
@@ -525,11 +538,12 @@ class Generator:
         meth = Method(self.name(entry, f), entry, f)
 
         # The receiver: the first parameter, or the second for an operator the model
-        # reflects onto its right operand; none for a constructor.
+        # reflects onto its right operand; none for a constructor, or where the first parameter
+        # is an array of values of the class.
         at: int | None = None
         if entry.get("role") == "operator":
             at = None if entry.get("receiver") == "none" else (1 if entry.get("receiver") == "right" else 0)
-        elif params and clean(params[0]["canonical"]) == f"{ctype} *":
+        elif params and clean(params[0]["canonical"]) == f"{ctype} *" and params[0]["name"] not in arrays:
             at = 0
         if at is not None and (len(params) <= at or clean(params[at]["canonical"]) != f"{ctype} *"):
             self.defer(leaf, entry, "receiver is no value of the class")
@@ -542,19 +556,22 @@ class Generator:
         sql_args = (sig or {}).get("args") or []
         bound = dict((sig or {}).get("boundArgs") or {})
         inputs = [p for p in params if p["name"] not in outs and p["name"] not in lengths and p["name"] not in bound]
+        # The C parameter of each SQL argument: `sqlArgParams`, of the signature or of every
+        # signature of the function, where the SQL order is another than the C order (the band
+        # of `eraster_value` is last in SQL), else by position.
+        order = (sig or {}).get("sqlArgParams") or shape.get("sqlArgParams") or [p["name"] for p in inputs]
+        sql_of = dict(zip(order, sql_args)) if len(order) == len(sql_args) == len(inputs) else {}
         # An operator takes its receiver and one other operand, as the catalog's entry states
         # them (`receiver`, `other`): an argument besides them that the SQL signature gives a
         # default (`spheroid` of nad over a geography, true) takes it, as an argument the
         # signature binds does, and the method answers what SQL answers when the argument is
         # left out. Any other member keeps every argument its SQL form takes. Each default is
-        # matched to its C argument through `sqlArgParams`, else by position.
+        # matched to its C argument as its type is.
         defaults = (sig or {}).get("argDefaults") or []
         if (entry.get("role") == "operator" and any(d is not None for d in defaults)
-                and len(sql_args) == len(inputs)):
-            order = (sig or {}).get("sqlArgParams") or [p["name"] for p in inputs]
+                and sql_of):
             given = {name: d for name, d in zip(order, defaults) if d is not None}
             bound.update(given)
-            sql_args = [a for name, a in zip(order, sql_args) if name not in given]
             inputs = [p for p in inputs if p["name"] not in given]
         ret = clean(f["returnType"]["canonical"])
         blocks = self.block_arguments(f, sig)
@@ -645,6 +662,12 @@ class Generator:
                     # Temporal values of any type, each read through its pointer.
                     meth.params.append((rust, f"&[impl {TEMPORAL_TRAIT}]"))
                     meth.args.append(f"crate::call::temporals({rust})")
+                elif (cls := self.array_class(sql_of.get(pname), elem)) is not None:
+                    # Values of a class, read through the pointer of each (`Raster **`) or
+                    # side by side (`Span *`).
+                    helper = "pointers" if elem.endswith(" *") else "copies"
+                    meth.params.append((rust, f"&[&{cls}]"))
+                    meth.args.append(f"crate::call::{helper}({rust}.iter().map(|v| v.inner()))")
                 else:
                     self.defer(leaf, entry, f"array argument {pname} of {elem}")
                     return None
@@ -668,11 +691,11 @@ class Generator:
                 meth.params.append((rust, "&str"))
                 meth.args.append(f"meos!(@call {self.m.enum_text[c]['fromString']}({rust}))")
                 continue
-            if c == "GSERIALIZED *" and const and sig and len(sql_args) == len(inputs):
+            if c == "GSERIALIZED *" and const and pname in sql_of:
                 # A geometry or a geography, one C type, told apart by the SQL argument.
-                cls = self.geo_class(sql_args[inputs.index(p)])
+                cls = self.geo_class(sql_of[pname])
                 if cls is None:
-                    self.defer(leaf, entry, f"argument {pname} is a {sql_args[inputs.index(p)]}, not a geometry")
+                    self.defer(leaf, entry, f"argument {pname} is a {sql_of[pname]}, not a geometry")
                     return None
                 meth.params.append((rust, f"&{cls}"))
                 meth.args.append(f"{rust}.inner()")
@@ -698,8 +721,8 @@ class Generator:
                 cls = None
                 if entry.get("role") == "operator" and entry.get("otherClass") and at is not None:
                     cls = entry["otherClass"]
-                elif sig and len(sql_args) == len(inputs):
-                    cls = self.m.by_sql.get(sql_args[inputs.index(p)])
+                elif pname in sql_of:
+                    cls = self.m.by_sql.get(sql_of[pname])
                 if cls is None:
                     self.defer(leaf, entry, f"argument {pname} names no class")
                     return None

@@ -219,6 +219,11 @@ impl STBox {
     #[doc(alias = "left_stbox_stbox")]
     fn left(&self, box2: &STBox) -> bool = left_stbox_stbox(self.inner(), box2.inner());
 
+    /// Return a spatiotemporal box from the arguments.
+    #[doc(alias = "stbox_make")]
+    #[allow(clippy::too_many_arguments)]
+    fn make(srid: impl Into<i32>, xmin: impl Into<f64>, xmax: impl Into<f64>, ymin: impl Into<f64>, ymax: impl Into<f64>, zmin: impl Into<f64>, zmax: impl Into<f64>, s: &TsTzSpan) -> STBox = stbox_make(true, true, false, Into::<i32>::into(srid), Into::<f64>::into(xmin), Into::<f64>::into(xmax), Into::<f64>::into(ymin), Into::<f64>::into(ymax), Into::<f64>::into(zmin), Into::<f64>::into(zmax), s.inner());
+
     /// Return the nearest approach distance between two spatiotemporal boxes.
     #[doc(alias = "nad_stbox_stbox")]
     fn nad(&self, box2: &STBox) -> Option<f64> = nad_stbox_stbox(self.inner(), box2.inner(), true) [no_answer];

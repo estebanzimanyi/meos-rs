@@ -59,9 +59,9 @@ pub(crate) fn geoset<G: Geo>(values: &[G]) -> Owned<meos_sys::Set> {
 }
 
 /// Implements `Geo` and the standard traits of a class whose text MEOS reads with `$input`
-/// and whose values it unites with `$union`, as `#impl_cell` does for a cell type.
+/// and whose values its own `array_union` unites, as `#impl_cell` does for a cell type.
 macro_rules! impl_geo {
-    ($name:ident, $input:ident, $union:ident) => {
+    ($name:ident, $input:ident) => {
         impl Geo for $name {
             fn inner(&self) -> *const meos_sys::GSERIALIZED {
                 $name::inner(self)
@@ -75,10 +75,7 @@ macro_rules! impl_geo {
                 if values.is_empty() {
                     return None;
                 }
-                let mut array = pointers(values);
-                $name::from_nullable(unsafe {
-                    meos_call!(meos_sys::$union(array.as_mut_ptr(), values.len() as i32))
-                })
+                $name::array_union(&values.iter().collect::<Vec<_>>())
             }
         }
 
@@ -116,8 +113,8 @@ macro_rules! impl_geo {
     };
 }
 
-impl_geo!(Geometry, geom_in, geom_array_union);
-impl_geo!(Geography, geog_in, geog_array_union);
+impl_geo!(Geometry, geom_in);
+impl_geo!(Geography, geog_in);
 
 /// The geography of a geometry with longitudes and latitudes.
 impl From<&Geometry> for Geography {

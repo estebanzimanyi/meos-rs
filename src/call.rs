@@ -73,7 +73,7 @@ macro_rules! by_value {
 
 by_value!(bool, f32, f64, i8, i16, i32, i64, u8, u16, u32, u64);
 
-/// A length MEOS reads as a `size_t` or as an `int`.
+/// A length MEOS reads as a `size_t`, an `int` or a `uint32_t`.
 impl Arg for usize {
     type Held = usize;
     fn hold(self) -> usize {
@@ -90,6 +90,12 @@ impl Pass<usize> for usize {
 impl Pass<i32> for usize {
     fn pass(&self) -> i32 {
         i32::try_from(*self).expect("MEOS reads at most i32::MAX values")
+    }
+}
+
+impl Pass<u32> for usize {
+    fn pass(&self) -> u32 {
+        u32::try_from(*self).expect("MEOS reads at most u32::MAX values")
     }
 }
 
@@ -477,6 +483,42 @@ impl Pass<*mut *mut meos_sys::Temporal> for Temporals {
     }
 }
 
+/// The pointers of the values of a class, the array of pointers a function reads
+/// (`raster_value_series`), as `#Temporals` holds those of temporal values.
+pub(crate) struct Pointers<T>(Vec<*const T>);
+
+/// The pointers of the values, held for the length of the call.
+pub(crate) fn pointers<T>(values: impl Iterator<Item = *const T>) -> Pointers<T> {
+    Pointers(values.collect())
+}
+
+impl<T> Arg for Pointers<T> {
+    type Held = Pointers<T>;
+    fn hold(self) -> Pointers<T> {
+        self
+    }
+}
+
+impl<T> Pass<*mut *const T> for Pointers<T> {
+    fn pass(&self) -> *mut *const T {
+        self.0.as_ptr().cast_mut()
+    }
+}
+
+/// A function that states its array without `const` (`geo_collect_garray`) reads it alike.
+impl<T> Pass<*mut *mut T> for Pointers<T> {
+    fn pass(&self) -> *mut *mut T {
+        self.0.as_ptr().cast_mut().cast()
+    }
+}
+
+/// The values of a class side by side, the array of a C struct a function reads (the spans of
+/// `raster_value_series`), each copied for the call.
+pub(crate) fn copies<T: Copy>(values: impl Iterator<Item = *const T>) -> Cells<T> {
+    // SAFETY: each pointer is that of a value the caller borrows for the call.
+    Cells(values.map(|value| unsafe { *value }).collect())
+}
+
 /// The values of an array of two dimensions in the order of its rows, the array a function
 /// reads with the numbers of rows and columns (`raster_set_values`), held as `#Texts` holds an
 /// array of texts. An array without a value is a null pointer, as SQL passes a NULL.
@@ -525,6 +567,13 @@ impl<T> Pass<*const T> for Cells<T> {
         } else {
             self.0.as_ptr()
         }
+    }
+}
+
+/// A function that states its array without `const` (`spanset_make`) reads it alike.
+impl<T> Pass<*mut T> for Cells<T> {
+    fn pass(&self) -> *mut T {
+        Pass::<*const T>::pass(self).cast_mut()
     }
 }
 

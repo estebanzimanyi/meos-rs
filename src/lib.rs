@@ -134,7 +134,7 @@ pub use srs::{srid_srs, srs_srid};
 mod generated;
 pub use generated::{
     ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, Geography, Geometry, HistogramCells, IntSet, JsonbSet,
-    NDStats, PointCoords, Raster, TPCBox, TextSet, TsTzSet,
+    NDStats, PointCoords, RaQuet, Raster, TPCBox, TextSet, TsTzSet,
 };
 
 // The version pair of this binding and of the MEOS it links, which build.rs writes from the
