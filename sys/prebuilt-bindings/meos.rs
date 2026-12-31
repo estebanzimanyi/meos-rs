@@ -633,6 +633,101 @@ pub const STEP: interpType = 2;
 pub const LINEAR: interpType = 3;
 #[doc = " @brief Enumeration that defines the interpolation types used in MEOS"]
 pub type interpType = ::std::os::raw::c_uint;
+pub const UNKNOWN_OP: MeosOper = 0;
+#[doc = "< Equality `=` operator"]
+pub const EQ_OP: MeosOper = 1;
+#[doc = "< Distinct `<>` operator"]
+pub const NE_OP: MeosOper = 2;
+#[doc = "< Less than `<` operator"]
+pub const LT_OP: MeosOper = 3;
+#[doc = "< Less than or equal to `<=` operator"]
+pub const LE_OP: MeosOper = 4;
+#[doc = "< Greater than `>` operator"]
+pub const GT_OP: MeosOper = 5;
+#[doc = "< Greater than or equal to `>=` operator"]
+pub const GE_OP: MeosOper = 6;
+#[doc = "< Adjacent `-|-` operator"]
+pub const ADJACENT_OP: MeosOper = 7;
+#[doc = "< Union `+` operator"]
+pub const UNION_OP: MeosOper = 8;
+#[doc = "< Minus `-` operator"]
+pub const MINUS_OP: MeosOper = 9;
+#[doc = "< Intersection `*` operator"]
+pub const INTERSECT_OP: MeosOper = 10;
+#[doc = "< Overlaps `&&` operator"]
+pub const OVERLAPS_OP: MeosOper = 11;
+#[doc = "< Contains `@>` operator"]
+pub const CONTAINS_OP: MeosOper = 12;
+#[doc = "< Contained `<@` operator"]
+pub const CONTAINED_OP: MeosOper = 13;
+#[doc = "< Same `~=` operator"]
+pub const SAME_OP: MeosOper = 14;
+#[doc = "< Left `<<` operator"]
+pub const LEFT_OP: MeosOper = 15;
+#[doc = "< Overleft `&<` operator"]
+pub const OVERLEFT_OP: MeosOper = 16;
+#[doc = "< Right `>>` operator"]
+pub const RIGHT_OP: MeosOper = 17;
+#[doc = "< Overright `&>` operator"]
+pub const OVERRIGHT_OP: MeosOper = 18;
+#[doc = "< Below `<<|` operator"]
+pub const BELOW_OP: MeosOper = 19;
+#[doc = "< Overbelow `&<|` operator"]
+pub const OVERBELOW_OP: MeosOper = 20;
+#[doc = "< Above `|>>` operator"]
+pub const ABOVE_OP: MeosOper = 21;
+#[doc = "< Overabove `|&>` operator"]
+pub const OVERABOVE_OP: MeosOper = 22;
+#[doc = "< Front `<</` operator"]
+pub const FRONT_OP: MeosOper = 23;
+#[doc = "< Overfront `&</` operator"]
+pub const OVERFRONT_OP: MeosOper = 24;
+#[doc = "< Back `/>>` operator"]
+pub const BACK_OP: MeosOper = 25;
+#[doc = "< Overback `/&>` operator"]
+pub const OVERBACK_OP: MeosOper = 26;
+#[doc = "< Before `<<#` operator"]
+pub const BEFORE_OP: MeosOper = 27;
+#[doc = "< Overbefore `&<#` operator"]
+pub const OVERBEFORE_OP: MeosOper = 28;
+#[doc = "< After `#>>` operator"]
+pub const AFTER_OP: MeosOper = 29;
+#[doc = "< Overafter `#&>` operator"]
+pub const OVERAFTER_OP: MeosOper = 30;
+#[doc = "< Evereq `?=` operator"]
+pub const EVEREQ_OP: MeosOper = 31;
+#[doc = "< Everne `?<>` operator"]
+pub const EVERNE_OP: MeosOper = 32;
+#[doc = "< Everlt `?<` operator"]
+pub const EVERLT_OP: MeosOper = 33;
+#[doc = "< Everle `?<=` operator"]
+pub const EVERLE_OP: MeosOper = 34;
+#[doc = "< Evergt `?>` operator"]
+pub const EVERGT_OP: MeosOper = 35;
+#[doc = "< Everge `?>=` operator"]
+pub const EVERGE_OP: MeosOper = 36;
+#[doc = "< Alwayseq `%=` operator"]
+pub const ALWAYSEQ_OP: MeosOper = 37;
+#[doc = "< Alwaysne `%<>` operator"]
+pub const ALWAYSNE_OP: MeosOper = 38;
+#[doc = "< Alwayslt `%<` operator"]
+pub const ALWAYSLT_OP: MeosOper = 39;
+#[doc = "< Alwaysle `%<=` operator"]
+pub const ALWAYSLE_OP: MeosOper = 40;
+#[doc = "< Alwaysgt `%>` operator"]
+pub const ALWAYSGT_OP: MeosOper = 41;
+#[doc = "< Alwaysge `%>=` operator"]
+pub const ALWAYSGE_OP: MeosOper = 42;
+#[doc = "< Contains `#@>` operator for JSON"]
+pub const TEMPCONTAINS_OP: MeosOper = 43;
+#[doc = "< Contained `<@#` operator for JSON"]
+pub const TEMPCONTAINED_OP: MeosOper = 44;
+#[doc = "< Everoverlaps `?&&` operator"]
+pub const EVEROVERLAPS_OP: MeosOper = 45;
+#[doc = "< Alwaysoverlaps `%&&` operator"]
+pub const ALWAYSOVERLAPS_OP: MeosOper = 46;
+#[doc = " @brief Enumeration that defines the classes of operators used in MEOS"]
+pub type MeosOper = ::std::os::raw::c_uint;
 #[doc = " Structure to represent the common structure of temporal values of\n any temporal subtype"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -785,6 +880,11 @@ const _: () = {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct SpanStats {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct TemporalStats {
     _unused: [u8; 0],
 }
 #[repr(C)]
@@ -4298,6 +4398,14 @@ unsafe extern "C" {
     pub fn span_stats_free(stats: *mut SpanStats);
 }
 unsafe extern "C" {
+    #[doc = " Return the fraction of the pairs of spans of two columns that satisfy an operator, estimated from the statistics of the columns"]
+    pub fn span_stats_joinsel(
+        stats1: *const SpanStats,
+        oper: MeosOper,
+        stats2: *const SpanStats,
+    ) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return a copy of the histogram of the lengths of the statistics of spans"]
     pub fn span_stats_lengths(
         stats: *const SpanStats,
@@ -4311,6 +4419,10 @@ unsafe extern "C" {
         count: ::std::os::raw::c_int,
         nbins: ::std::os::raw::c_int,
     ) -> *mut SpanStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the spans of a column that satisfy an operator with respect to a constant span, estimated from the statistics of the column"]
+    pub fn span_stats_sel(stats: *const SpanStats, oper: MeosOper, s: *const Span) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the statistics of spans, read back by #span_stats_deserialize"]
@@ -8070,6 +8182,53 @@ unsafe extern "C" {
     pub fn ttext_tmin_transfn(state: *mut SkipList, temp: *const Temporal) -> *mut SkipList;
 }
 unsafe extern "C" {
+    #[doc = " Return the statistics of temporal values written by #temporal_stats_serialize"]
+    pub fn temporal_stats_deserialize(bytes: *const uint8, size: usize) -> *mut TemporalStats;
+}
+unsafe extern "C" {
+    #[doc = " Free the statistics of an array of temporal values"]
+    pub fn temporal_stats_free(stats: *mut TemporalStats);
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the pairs of temporal values of two columns that satisfy an operator, estimated from the statistics of the columns"]
+    pub fn temporal_stats_joinsel(
+        stats1: *const TemporalStats,
+        oper: MeosOper,
+        stats2: *const TemporalStats,
+    ) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Statistics of temporal values from which the selectivity of their operators is estimated"]
+    pub fn temporal_stats_make(
+        temparr: *mut *mut Temporal,
+        count: ::std::os::raw::c_int,
+        nbins: ::std::os::raw::c_int,
+    ) -> *mut TemporalStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the temporal values of a column that satisfy an operator with respect to a constant box, estimated from the statistics of the column"]
+    pub fn temporal_stats_sel(
+        stats: *const TemporalStats,
+        oper: MeosOper,
+        bbox: *const TBox,
+    ) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the bytes of the statistics of temporal values, read back by #temporal_stats_deserialize"]
+    pub fn temporal_stats_serialize(
+        stats: *const TemporalStats,
+        size_out: *mut usize,
+    ) -> *mut uint8;
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of the statistics of the bounding periods of temporal values"]
+    pub fn temporal_stats_time(stats: *const TemporalStats) -> *mut SpanStats;
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of the statistics of the value spans of temporal numbers"]
+    pub fn temporal_stats_value(stats: *const TemporalStats) -> *mut SpanStats;
+}
+unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using the Douglas-Peucker line simplification algorithm"]
     pub fn temporal_douglas_peucker_simplify(
         temp: *const Temporal,
@@ -9255,6 +9414,11 @@ const _: () = {
     ["Offset of field: LWPROJ::source_semi_minor_metre"]
         [::std::mem::offset_of!(LWPROJ, source_semi_minor_metre) - 24usize];
 };
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct NDStats {
+    _unused: [u8; 0],
+}
 unsafe extern "C" {
     #[doc = " Return a PostGIS BOX3D from the arguments"]
     pub fn box3d_make(
@@ -9280,7 +9444,7 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Functions for geometry/geography types corresponding to external PostGIS functions in order to bypass the function manager in @p fmgr.c"]
+    #[doc = " Return a PostGIS GBOX from the arguments"]
     pub fn gbox_make(
         hasz: bool,
         hasm: bool,
@@ -9358,6 +9522,15 @@ unsafe extern "C" {
     pub fn geo_as_hexwkb(
         gs: *const GSERIALIZED,
         variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Scalable Vector Graphics (SVG) path data of a geometry/geography"]
+    pub fn geo_as_svg(
+        gs: *const GSERIALIZED,
+        relative: bool,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9738,15 +9911,25 @@ unsafe extern "C" {
         gs: *const GSERIALIZED,
         distance_fraction: f64,
         repeat: bool,
+        spheroid: bool,
     ) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Locate a point into a line"]
-    pub fn line_locate_point(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
+    pub fn line_locate_point(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+        spheroid: bool,
+    ) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return a subline from a line"]
-    pub fn line_substring(gs: *const GSERIALIZED, origin: f64, to: f64) -> *mut GSERIALIZED;
+    pub fn line_substring(
+        gs: *const GSERIALIZED,
+        origin: f64,
+        to: f64,
+        spheroid: bool,
+    ) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first geometry or geography contains the second one"]
@@ -10902,7 +11085,7 @@ unsafe extern "C" {
     pub fn tpoint_trajectory(temp: *const Temporal, unary_union: bool) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return the time-weighed centroid of a temporal geometry point"]
+    #[doc = " Return the time-weighed centroid of a temporal point"]
     pub fn tpoint_twcentroid(temp: *const Temporal) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
@@ -12211,6 +12394,82 @@ unsafe extern "C" {
     pub fn tspatial_extent_transfn(state: *mut STBox, temp: *const Temporal) -> *mut STBox;
 }
 unsafe extern "C" {
+    #[doc = " Return the statistics of geometries or geographies written by #geo_stats_serialize"]
+    pub fn geo_stats_deserialize(bytes: *const uint8, size: usize) -> *mut NDStats;
+}
+unsafe extern "C" {
+    #[doc = " Free the statistics of an array of geometries or geographies"]
+    pub fn geo_stats_free(stats: *mut NDStats);
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the pairs of geometries or geographies of two columns that satisfy an operator, estimated from the statistics of the columns"]
+    pub fn geo_stats_joinsel(stats1: *const NDStats, oper: MeosOper, stats2: *const NDStats)
+    -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the statistics of an array of geometries or geographies"]
+    pub fn geo_stats_make(
+        geoarr: *mut *const GSERIALIZED,
+        count: ::std::os::raw::c_int,
+        nbins: ::std::os::raw::c_int,
+    ) -> *mut NDStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the geometries or geographies of a column that satisfy an operator with respect to a constant box, estimated from the statistics of the column"]
+    pub fn geo_stats_sel(stats: *const NDStats, oper: MeosOper, bbox: *const STBox) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the bytes of the statistics of geometries or geographies, read back by #geo_stats_deserialize"]
+    pub fn geo_stats_serialize(stats: *const NDStats, size_out: *mut usize) -> *mut uint8;
+}
+unsafe extern "C" {
+    #[doc = " Return the statistics of spatiotemporal values written by #tspatial_stats_serialize"]
+    pub fn tspatial_stats_deserialize(bytes: *const uint8, size: usize) -> *mut NDStats;
+}
+unsafe extern "C" {
+    #[doc = " Free the statistics of an array of spatiotemporal values"]
+    pub fn tspatial_stats_free(stats: *mut NDStats);
+}
+unsafe extern "C" {
+    #[doc = " Return the cells of the histogram of the statistics of spatial or spatiotemporal values as an array of boxes"]
+    pub fn tspatial_stats_histogram(
+        stats: *const NDStats,
+        values: *mut *mut f64,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the pairs of spatiotemporal values of two columns that satisfy an operator, estimated from the statistics of the columns"]
+    pub fn tspatial_stats_joinsel(
+        space1: *const NDStats,
+        time1: *const TemporalStats,
+        oper: MeosOper,
+        space2: *const NDStats,
+        time2: *const TemporalStats,
+    ) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the statistics of an array of spatiotemporal values"]
+    pub fn tspatial_stats_make(
+        temparr: *mut *mut Temporal,
+        count: ::std::os::raw::c_int,
+        nbins: ::std::os::raw::c_int,
+    ) -> *mut NDStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the fraction of the spatiotemporal values of a column that satisfy an operator with respect to a constant box, estimated from the statistics of the column"]
+    pub fn tspatial_stats_sel(
+        space: *const NDStats,
+        time: *const TemporalStats,
+        oper: MeosOper,
+        bbox: *const STBox,
+    ) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the bytes of the statistics of spatiotemporal values, read back by #tspatial_stats_deserialize"]
+    pub fn tspatial_stats_serialize(stats: *const NDStats, size_out: *mut usize) -> *mut uint8;
+}
+unsafe extern "C" {
     #[doc = " Return a tile in the spatial grid of a spatiotemporal box"]
     pub fn stbox_get_space_tile(
         point: *const GSERIALIZED,
@@ -12530,101 +12789,6 @@ pub const T_RASTER: MeosType = 88;
 pub const NUM_MEOS_TYPES: MeosType = 89;
 #[doc = " @brief Enumeration that defines the built-in and temporal types used in\n MobilityDB."]
 pub type MeosType = ::std::os::raw::c_uint;
-pub const UNKNOWN_OP: MeosOper = 0;
-#[doc = "< Equality `=` operator"]
-pub const EQ_OP: MeosOper = 1;
-#[doc = "< Distinct `<>` operator"]
-pub const NE_OP: MeosOper = 2;
-#[doc = "< Less than `<` operator"]
-pub const LT_OP: MeosOper = 3;
-#[doc = "< Less than or equal to `<=` operator"]
-pub const LE_OP: MeosOper = 4;
-#[doc = "< Greater than `>` operator"]
-pub const GT_OP: MeosOper = 5;
-#[doc = "< Greater than or equal to `>=` operator"]
-pub const GE_OP: MeosOper = 6;
-#[doc = "< Adjacent `-|-` operator"]
-pub const ADJACENT_OP: MeosOper = 7;
-#[doc = "< Union `+` operator"]
-pub const UNION_OP: MeosOper = 8;
-#[doc = "< Minus `-` operator"]
-pub const MINUS_OP: MeosOper = 9;
-#[doc = "< Intersection `*` operator"]
-pub const INTERSECT_OP: MeosOper = 10;
-#[doc = "< Overlaps `&&` operator"]
-pub const OVERLAPS_OP: MeosOper = 11;
-#[doc = "< Contains `@>` operator"]
-pub const CONTAINS_OP: MeosOper = 12;
-#[doc = "< Contained `<@` operator"]
-pub const CONTAINED_OP: MeosOper = 13;
-#[doc = "< Same `~=` operator"]
-pub const SAME_OP: MeosOper = 14;
-#[doc = "< Left `<<` operator"]
-pub const LEFT_OP: MeosOper = 15;
-#[doc = "< Overleft `&<` operator"]
-pub const OVERLEFT_OP: MeosOper = 16;
-#[doc = "< Right `>>` operator"]
-pub const RIGHT_OP: MeosOper = 17;
-#[doc = "< Overright `&>` operator"]
-pub const OVERRIGHT_OP: MeosOper = 18;
-#[doc = "< Below `<<|` operator"]
-pub const BELOW_OP: MeosOper = 19;
-#[doc = "< Overbelow `&<|` operator"]
-pub const OVERBELOW_OP: MeosOper = 20;
-#[doc = "< Above `|>>` operator"]
-pub const ABOVE_OP: MeosOper = 21;
-#[doc = "< Overabove `|&>` operator"]
-pub const OVERABOVE_OP: MeosOper = 22;
-#[doc = "< Front `<</` operator"]
-pub const FRONT_OP: MeosOper = 23;
-#[doc = "< Overfront `&</` operator"]
-pub const OVERFRONT_OP: MeosOper = 24;
-#[doc = "< Back `/>>` operator"]
-pub const BACK_OP: MeosOper = 25;
-#[doc = "< Overback `/&>` operator"]
-pub const OVERBACK_OP: MeosOper = 26;
-#[doc = "< Before `<<#` operator"]
-pub const BEFORE_OP: MeosOper = 27;
-#[doc = "< Overbefore `&<#` operator"]
-pub const OVERBEFORE_OP: MeosOper = 28;
-#[doc = "< After `#>>` operator"]
-pub const AFTER_OP: MeosOper = 29;
-#[doc = "< Overafter `#&>` operator"]
-pub const OVERAFTER_OP: MeosOper = 30;
-#[doc = "< Evereq `?=` operator"]
-pub const EVEREQ_OP: MeosOper = 31;
-#[doc = "< Everne `?<>` operator"]
-pub const EVERNE_OP: MeosOper = 32;
-#[doc = "< Everlt `?<` operator"]
-pub const EVERLT_OP: MeosOper = 33;
-#[doc = "< Everle `?<=` operator"]
-pub const EVERLE_OP: MeosOper = 34;
-#[doc = "< Evergt `?>` operator"]
-pub const EVERGT_OP: MeosOper = 35;
-#[doc = "< Everge `?>=` operator"]
-pub const EVERGE_OP: MeosOper = 36;
-#[doc = "< Alwayseq `%=` operator"]
-pub const ALWAYSEQ_OP: MeosOper = 37;
-#[doc = "< Alwaysne `%<>` operator"]
-pub const ALWAYSNE_OP: MeosOper = 38;
-#[doc = "< Alwayslt `%<` operator"]
-pub const ALWAYSLT_OP: MeosOper = 39;
-#[doc = "< Alwaysle `%<=` operator"]
-pub const ALWAYSLE_OP: MeosOper = 40;
-#[doc = "< Alwaysgt `%>` operator"]
-pub const ALWAYSGT_OP: MeosOper = 41;
-#[doc = "< Alwaysge `%>=` operator"]
-pub const ALWAYSGE_OP: MeosOper = 42;
-#[doc = "< Contains `#@>` operator for JSON"]
-pub const TEMPCONTAINS_OP: MeosOper = 43;
-#[doc = "< Contained `<@#` operator for JSON"]
-pub const TEMPCONTAINED_OP: MeosOper = 44;
-#[doc = "< Everoverlaps `?&&` operator"]
-pub const EVEROVERLAPS_OP: MeosOper = 45;
-#[doc = "< Alwaysoverlaps `%&&` operator"]
-pub const ALWAYSOVERLAPS_OP: MeosOper = 46;
-#[doc = " Enumeration that defines the classes of Boolean operators used in\n MobilityDB."]
-pub type MeosOper = ::std::os::raw::c_uint;
 #[doc = " Structure to represent the types related to a type, which the type cache\n array keeps at the entry of the type itself"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -17429,7 +17593,7 @@ unsafe extern "C" {
     ) -> *mut TSequenceSet;
 }
 unsafe extern "C" {
-    #[doc = " Delete a timestamptz span from a temporal sequence set"]
+    #[doc = " Delete a timestamptz span set from a temporal sequence set"]
     pub fn tsequenceset_delete_tstzspanset(
         ss: *const TSequenceSet,
         ps: *const SpanSet,
@@ -19197,11 +19361,11 @@ unsafe extern "C" {
     pub fn tspatialseqset_set_srid(ss: *mut TSequenceSet, srid: int32);
 }
 unsafe extern "C" {
-    #[doc = " Return the time-weighed centroid of a temporal geometry point sequence"]
+    #[doc = " Return the time-weighed centroid of a temporal point sequence"]
     pub fn tpointseq_twcentroid(seq: *const TSequence) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return the time-weighed centroid of a temporal geometry point sequence set"]
+    #[doc = " Return the time-weighed centroid of a temporal point sequence set"]
     pub fn tpointseqset_twcentroid(ss: *const TSequenceSet) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {

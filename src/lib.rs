@@ -131,8 +131,8 @@ pub use srs::{srid_srs, srs_srid};
 
 mod generated;
 pub use generated::{
-    ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, IntSet, JsonbSet, TPCBox, TextSet,
-    TsTzSet,
+    ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, HistogramCells, IntSet, JsonbSet,
+    NDStats, PointCoords, Raster, TPCBox, TextSet, TsTzSet,
 };
 
 // The version pair of this binding and of the MEOS it links, which build.rs writes from the
@@ -518,7 +518,7 @@ mod display_tests {
 #[serial_test::serial]
 mod wkb_tests {
     use crate::{
-        meos_initialize, meos_initialize_timezone, BoundingBox as _, FloatSpan, FloatSpanSet, MeosEnum,
+        meos_initialize, meos_initialize_timezone, FloatSpan, FloatSpanSet, MeosEnum,
         STBox, TBox, TFloat, WKBVariant,
     };
 
@@ -548,7 +548,7 @@ mod wkb_tests {
         let tbox: TBox = "TBOXFLOAT XT([1, 2],[2001-01-01, 2001-01-02])"
             .parse()
             .unwrap();
-        assert_eq!(TBox::from_wkb(&tbox.as_wkb(WKBVariant::NDR)).unwrap(), tbox);
+        assert_eq!(TBox::from_binary(&tbox.as_binary(WKBVariant::NDR)).unwrap(), tbox);
         assert_eq!(
             TBox::from_hexwkb(&tbox.as_hexwkb(WKBVariant::NDR)).unwrap(),
             tbox
@@ -557,7 +557,7 @@ mod wkb_tests {
             .parse()
             .unwrap();
         assert_eq!(
-            STBox::from_wkb(&stbox.as_wkb(WKBVariant::NDR)).unwrap(),
+            STBox::from_binary(&stbox.as_binary(WKBVariant::NDR)).unwrap(),
             stbox
         );
         assert_eq!(

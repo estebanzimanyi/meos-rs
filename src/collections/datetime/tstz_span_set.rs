@@ -109,7 +109,7 @@ impl SpanSet for TsTzSpanSet {
     /// let scaled_span_set = span_set.scale(TimeDelta::days(5));
     ///
     /// let expected_scaled_span_set =
-    ///     TsTzSpanSet::from_str("{[2019-09-08 00:00:00+00, 2019-09-09 10:17:08.571428+00], [2019-09-11 13:42:51.428571+00, 2019-09-13 00:00:00+00]}").unwrap();
+    ///     TsTzSpanSet::from_str("{[2019-09-08 00:00:00+00, 2019-09-09 10:17:08.571429+00], [2019-09-11 13:42:51.428571+00, 2019-09-13 00:00:00+00]}").unwrap();
     /// assert_eq!(scaled_span_set, expected_scaled_span_set);
     /// ```
     fn scale(&self, width: TimeDelta) -> TsTzSpanSet {

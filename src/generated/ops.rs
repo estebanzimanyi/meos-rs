@@ -30,7 +30,7 @@
 
 use super::{
     BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, DateSpan, DateSpanSet, FloatSet, FloatSpan,
-    FloatSpanSet, IntSet, IntSpan, IntSpanSet, STBox, TBox, TextSet, TsTzSet, TsTzSpan,
+    FloatSpanSet, IntSet, IntSpan, IntSpanSet, Raster, STBox, TBox, TextSet, TsTzSet, TsTzSpan,
     TsTzSpanSet,
 };
 use crate::{
@@ -100,6 +100,10 @@ impl Class for IntSpan {
 
 impl Class for IntSpanSet {
     type Ptr = *const meos_sys::SpanSet;
+}
+
+impl Class for Raster {
+    type Ptr = *const meos_sys::Raster;
 }
 
 impl Class for STBox {
@@ -2605,6 +2609,41 @@ impl Above<TGeography> for &'_ TGeographySequenceSet {
     unsafe fn above_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let temp2 = other;
         meos!(above_tspatial_tspatial(receiver, temp2.inner()))
+    }
+}
+
+/// The operand types `add` takes, each with its own answer.
+pub trait Add<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `add` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn add_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Add<Raster> for f64 {
+    type Output = Option<Raster>;
+    unsafe fn add_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = other;
+        meos!(add_raster_float(receiver, d))
+    }
+}
+
+impl Add<Raster> for &'_ f64 {
+    type Output = Option<Raster>;
+    unsafe fn add_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = *other;
+        meos!(add_raster_float(receiver, d))
+    }
+}
+
+impl Add<Raster> for &'_ Raster {
+    type Output = Option<Raster>;
+    unsafe fn add_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let rast2 = other;
+        meos!(add_raster_raster(receiver, rast2.inner()))
     }
 }
 
@@ -9323,6 +9362,41 @@ impl Distance<TsTzSpanSet> for &'_ STBox {
     }
 }
 
+/// The operand types `div` takes, each with its own answer.
+pub trait Div<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `div` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn div_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Div<Raster> for f64 {
+    type Output = Option<Raster>;
+    unsafe fn div_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = other;
+        meos!(div_raster_float(receiver, d))
+    }
+}
+
+impl Div<Raster> for &'_ f64 {
+    type Output = Option<Raster>;
+    unsafe fn div_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = *other;
+        meos!(div_raster_float(receiver, d))
+    }
+}
+
+impl Div<Raster> for &'_ Raster {
+    type Output = Option<Raster>;
+    unsafe fn div_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let rast2 = other;
+        meos!(div_raster_raster(receiver, rast2.inner()))
+    }
+}
+
 /// The operand types `e_contains` takes, each with its own answer.
 pub trait EContains<R: Class> {
     /// The answer of the operation for this operand type.
@@ -15472,6 +15546,41 @@ impl Minus<TsTzSpanSet> for &'_ TsTzSpanSet {
     }
 }
 
+/// The operand types `mul` takes, each with its own answer.
+pub trait Mul<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `mul` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn mul_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Mul<Raster> for f64 {
+    type Output = Option<Raster>;
+    unsafe fn mul_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = other;
+        meos!(mul_raster_float(receiver, d))
+    }
+}
+
+impl Mul<Raster> for &'_ f64 {
+    type Output = Option<Raster>;
+    unsafe fn mul_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = *other;
+        meos!(mul_raster_float(receiver, d))
+    }
+}
+
+impl Mul<Raster> for &'_ Raster {
+    type Output = Option<Raster>;
+    unsafe fn mul_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let rast2 = other;
+        meos!(mul_raster_raster(receiver, rast2.inner()))
+    }
+}
+
 /// The operand types `nad` takes, each with its own answer.
 pub trait Nad<R: Class> {
     /// The answer of the operation for this operand type.
@@ -20494,6 +20603,41 @@ impl Same<TGeography> for &'_ TsTzSpanSet {
     unsafe fn same_of(receiver: *const meos_sys::Temporal, other: Self) -> Self::Output {
         let ss = other;
         meos!(same_temporal_tstzspanset(receiver, ss.inner()))
+    }
+}
+
+/// The operand types `sub` takes, each with its own answer.
+pub trait Sub<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `sub` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn sub_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Sub<Raster> for f64 {
+    type Output = Option<Raster>;
+    unsafe fn sub_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = other;
+        meos!(sub_raster_float(receiver, d))
+    }
+}
+
+impl Sub<Raster> for &'_ f64 {
+    type Output = Option<Raster>;
+    unsafe fn sub_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let d = *other;
+        meos!(sub_raster_float(receiver, d))
+    }
+}
+
+impl Sub<Raster> for &'_ Raster {
+    type Output = Option<Raster>;
+    unsafe fn sub_of(receiver: *const meos_sys::Raster, other: Self) -> Self::Output {
+        let rast2 = other;
+        meos!(sub_raster_raster(receiver, rast2.inner()))
     }
 }
 

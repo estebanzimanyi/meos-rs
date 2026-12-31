@@ -22,6 +22,29 @@
 # The methods meos 0.3.0 gives the types of the generated layer through the crate's
 # traits, each with the member of the catalog that answers it. Written by tools/renames.py;
 # regenerate rather than edit.
+BoundingBox::as_hexwkb	as_hexwkb	the catalog's name
+BoundingBox::as_wkb	as_binary	deprecated: the member of the MEOS function it calls
+BoundingBox::expand_time	expand_time	the catalog's name
+BoundingBox::from_hexwkb	from_hexwkb	the catalog's name
+BoundingBox::from_temporal_span of STBox	-	the crate's own: it calls tstzspan_to_stbox, of which the layer gives the type no member
+BoundingBox::from_temporal_span of TBox	-	the crate's own: it calls span_to_tbox, of which the layer gives the type no member
+BoundingBox::from_time	from_timestamptz	deprecated: the member of the MEOS function it calls
+BoundingBox::from_wkb	from_binary	deprecated: the member of the MEOS function it calls
+BoundingBox::has_t	has_t	the catalog's name
+BoundingBox::has_x	has_x	the catalog's name
+BoundingBox::intersection	intersection	the catalog's name
+BoundingBox::is_tmax_inclusive	t_max_inc	deprecated: the member of the MEOS function it calls
+BoundingBox::is_tmin_inclusive	t_min_inc	deprecated: the member of the MEOS function it calls
+BoundingBox::nearest_approach_distance	nad	deprecated: the member of the MEOS function it calls
+BoundingBox::round	round	the catalog's name
+BoundingBox::shift_scale_time of STBox	-	the crate's own: it calls several MEOS functions
+BoundingBox::shift_scale_time of TBox	-	the crate's own: it calls several MEOS functions
+BoundingBox::tmax	t_max	deprecated: the member of the MEOS function it calls
+BoundingBox::tmin	t_min	deprecated: the member of the MEOS function it calls
+BoundingBox::tstzspan	to_tstzspan	deprecated: the member of the MEOS function it calls
+BoundingBox::union	union	the catalog's name
+BoundingBox::xmax	x_max	deprecated: the member of the MEOS function it calls
+BoundingBox::xmin	x_min	deprecated: the member of the MEOS function it calls
 Collection::contains of DateSpan	contains	the catalog's name
 Collection::contains of DateSpanSet	contains	the catalog's name
 Collection::contains of FloatSpan	contains	the catalog's name
@@ -235,6 +258,67 @@ Collection::is_right of TTextSequenceSet	after	the member of the MEOS function i
 Collection::is_right of TsTzSpan	after	the member of the MEOS function it calls on this type
 Collection::is_right of TsTzSpanSet	after	the member of the MEOS function it calls on this type
 Collection::overlaps	overlaps	the catalog's name
+FromBlock::read_block of BigIntSpan	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of DateSpan	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of FloatSpan	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of IntSpan	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of STBox	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of TBox	-	the crate's own: it calls no MEOS function
+FromBlock::read_block of TsTzSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of BigIntSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of BigIntSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of BigIntSpanSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of DateSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of DateSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of DateSpanSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of FloatSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of FloatSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of FloatSpanSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of IntSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of IntSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of IntSpanSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of JsonbSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of NDStats	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of Raster	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of STBox	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TBool	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TBoolInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TBoolSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TBoolSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TBox	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TFloat	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TFloatInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TFloatSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TFloatSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeogPoint	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeogPointInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeogPointSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeogPointSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeography	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeographyInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeographySequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeographySequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeomPoint	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeomPointInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeomPointSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeomPointSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeometry	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeometryInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeometrySequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TGeometrySequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TInt	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TIntInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TIntSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TIntSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TPCBox	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TText	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TTextInstant	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TTextSequence	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TTextSequenceSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TextSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TsTzSet	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TsTzSpan	-	the crate's own: it calls no MEOS function
+FromPtr::from_ptr of TsTzSpanSet	-	the crate's own: it calls no MEOS function
 MeosEnum::as_hexwkb	as_hexwkb	the catalog's name
 MeosEnum::as_mfjson	as_mfjson	the catalog's name
 MeosEnum::as_wkb	as_binary	deprecated: the member of the MEOS function it calls
@@ -972,22 +1056,15 @@ TGeoTrait::temporal_within_distance_of_geometry of TGeometry	-	the crate's own: 
 TGeoTrait::temporal_within_distance_of_geometry of TGeometryInstant	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
 TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequence	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
 TGeoTrait::temporal_within_distance_of_geometry of TGeometrySequenceSet	-	the crate's own: it calls tdwithin_tgeo_geo, whose member t_dwithin the layer does not generate: argument gs is a Geometry, a class the layer does not generate
-TGeoTrait::time_weighted_centroid of TGeogPoint	-	the crate's own: it calls tpoint_twcentroid, whose member tw_centroid the layer does not generate: answer (GSERIALIZED *) names no class
-TGeoTrait::time_weighted_centroid of TGeogPointInstant	-	the crate's own: it calls tpoint_twcentroid, whose member tw_centroid the layer does not generate: answer (GSERIALIZED *) names no class
-TGeoTrait::time_weighted_centroid of TGeogPointSequence	-	the crate's own: it calls tpoint_twcentroid, whose member tw_centroid the layer does not generate: answer (GSERIALIZED *) names no class
-TGeoTrait::time_weighted_centroid of TGeogPointSequenceSet	-	the crate's own: it calls tpoint_twcentroid, whose member tw_centroid the layer does not generate: answer (GSERIALIZED *) names no class
-TGeoTrait::time_weighted_centroid of TGeography	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeographyInstant	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeographySequence	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeographySequenceSet	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeomPoint	tw_centroid	the member of the MEOS function it calls on this type
-TGeoTrait::time_weighted_centroid of TGeomPointInstant	tw_centroid	the member of the MEOS function it calls on this type
-TGeoTrait::time_weighted_centroid of TGeomPointSequence	tw_centroid	the member of the MEOS function it calls on this type
-TGeoTrait::time_weighted_centroid of TGeomPointSequenceSet	tw_centroid	the member of the MEOS function it calls on this type
-TGeoTrait::time_weighted_centroid of TGeometry	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeometryInstant	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeometrySequence	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
-TGeoTrait::time_weighted_centroid of TGeometrySequenceSet	-	the crate's own: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid	tw_centroid	deprecated: the member of the MEOS function it calls
+TGeoTrait::time_weighted_centroid of TGeography	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeographyInstant	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeographySequence	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeographySequenceSet	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeometry	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeometryInstant	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeometrySequence	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
+TGeoTrait::time_weighted_centroid of TGeometrySequenceSet	-	the catalog gives the type no member: it calls tpoint_twcentroid, of which the layer gives the type no member
 TGeoTrait::trajectory	trajectory	the catalog's name
 TGeoTrait::transform	transform	the catalog's name
 TGeoTrait::traversed_area	traversed_area	the catalog's name
@@ -1550,35 +1627,66 @@ Temporal::temporal_precision of TBool	-	the crate's own: it calls temporal_tprec
 Temporal::temporal_precision of TBoolInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
 Temporal::temporal_precision of TBoolSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
 Temporal::temporal_precision of TBoolSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
-Temporal::temporal_precision of TFloat	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TFloatInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TFloatSequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TFloatSequenceSet	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeogPoint	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeogPointInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeogPointSequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeogPointSequenceSet	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeography	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeographyInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeographySequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeographySequenceSet	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeomPoint	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeomPointInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeomPointSequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeomPointSequenceSet	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeometry	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeometryInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeometrySequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TGeometrySequenceSet	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TInt	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TIntInstant	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TIntSequence	tprecision	the member of the MEOS function it calls on this type
-Temporal::temporal_precision of TIntSequenceSet	tprecision	the member of the MEOS function it calls on this type
+Temporal::temporal_precision of TFloat	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TFloatInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TFloatSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TFloatSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeogPoint	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeogPointInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeogPointSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeogPointSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeography	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeographyInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeographySequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeographySequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeomPoint	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeomPointInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeomPointSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeomPointSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeometry	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeometryInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeometrySequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TGeometrySequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TInt	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TIntInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TIntSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
+Temporal::temporal_precision of TIntSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision takes other arguments
 Temporal::temporal_precision of TText	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
 Temporal::temporal_precision of TTextInstant	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
 Temporal::temporal_precision of TTextSequence	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
 Temporal::temporal_precision of TTextSequenceSet	-	the crate's own: it calls temporal_tprecision, whose member tprecision the layer does not generate: answer (Temporal *) names no class
-Temporal::temporal_sample	tsample	deprecated: the member of the MEOS function it calls
+Temporal::temporal_sample of TBool	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TBoolInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TBoolSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TBoolSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TFloat	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TFloatInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TFloatSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TFloatSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeogPoint	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeogPointInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeogPointSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeogPointSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeography	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeographyInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeographySequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeographySequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeomPoint	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeomPointInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeomPointSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeomPointSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeometry	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeometryInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeometrySequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TGeometrySequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TInt	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TIntInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TIntSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TIntSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TText	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TTextInstant	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TTextSequence	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
+Temporal::temporal_sample of TTextSequenceSet	-	the crate's own: it calls temporal_tsample, whose member tsample takes other arguments
 Temporal::temporally_contains of TBool	-	the crate's own: it calls contains_temporal_temporal, whose member contains takes other arguments
 Temporal::temporally_contains of TBoolInstant	-	the crate's own: it calls contains_temporal_temporal, whose member contains takes other arguments
 Temporal::temporally_contains of TBoolSequence	-	the crate's own: it calls contains_temporal_temporal, whose member contains takes other arguments

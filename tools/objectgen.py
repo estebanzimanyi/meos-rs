@@ -97,6 +97,10 @@ LICENSE = ROOT / "LICENSE"
 # gains adds its abstract class here.
 FAMILIES = ("Set", "Span", "SpanSet", "Box")
 
+# The classes of the catalog's Value companion this layer generates, each owning a value
+# MEOS allocates as a class of #FAMILIES does.
+VALUES = ("Raster", "NDStats")
+
 # The temporal families of the catalog's lattice the crate defines as an enum over its
 # instant, sequence and sequence-set structs (TFloat over TFloatInstant, TFloatSequence and
 # TFloatSequenceSet), the shape meos 0.3.0 releases: the layer gives each of those types the
@@ -174,8 +178,9 @@ RUST_KEYWORDS = {
 
 
 def clean(c_type: str) -> str:
-    """A C type without its qualifiers, its pointer stars kept: `const Span *` is `Span *`."""
-    return re.sub(r"\s+", " ", c_type.replace("const ", "")).strip()
+    """A C type without its qualifiers and its `struct` keyword, its pointer stars kept:
+    `const Span *` is `Span *`, and `struct Raster *` is `Raster *`."""
+    return re.sub(r"\s+", " ", re.sub(r"\b(?:const|struct) ", "", c_type)).strip()
 
 
 def snake(oo_name: str) -> str:
@@ -251,7 +256,8 @@ class Model:
             for child in self.nodes[family]["children"]:
                 if self.nodes[child]["kind"] == "leaf" and child in self.classes:
                     out.append((family, child))
-        return out
+        return out + [("Value", v) for v in VALUES
+                      if v in self.nodes and v in self.classes and self.stated_release(v)]
 
     def ctype(self, cls: str) -> str:
         return self.classes[cls]["cType"]
@@ -260,10 +266,21 @@ class Model:
         """The function the catalog states releases a value of the class: the one `release`
         every function answering one value of its C type states (#release_by_ctype). A class
         the catalog states no single release of stops the generation."""
-        stated = self.release_by_ctype.get(self.ctype(cls)) or set()
-        if len(stated) != 1 or None in stated:
+        release = self.stated_release(cls)
+        if release is None:
+            stated = self.release_by_ctype.get(self.ctype(cls)) or set()
             raise SystemExit(f"the catalog states no single release of a {self.ctype(cls)}: {sorted(map(str, stated))}")
-        return next(iter(stated))
+        return release
+
+    def stated_release(self, cls: str) -> str | None:
+        """The one release the catalog states for the class's C type, as #catalog_release of
+        GoMEOS's tools/objectgen.py reads it, or, of several each family of values states
+        (`tspatial_stats_free` and `geo_stats_free` of an NDStats), the class's own `free`
+        member; None where it states none."""
+        stated = self.release_by_ctype.get(self.ctype(cls)) or set()
+        own = {e["function"] for e in self.classes[cls].get("methods") or [] if e["ooName"] == "free"}
+        found = stated if len(stated) == 1 else stated & own
+        return next(iter(found)) if len(found) == 1 else None
 
     def release_of_any(self) -> str:
         """The function the catalog states frees any memory MEOS returns (#free_any), which
@@ -377,6 +394,7 @@ class Method:
         self.cast: str | None = None  # the C type the receiver's pointer is cast to
         self.operand: tuple[str, str] | None = None  # (name, Rust type) of an operator's other operand
         self.out: tuple[str, str] | None = None  # (variable, Rust type) of a value written to an out-parameter
+        self.filled: list[tuple[str, str, str]] = []  # (parameter, variable, Rust type) of each array filled
 
 
 class Generator:
@@ -399,6 +417,8 @@ class Generator:
         self.given: dict[str, set[str]] = defaultdict(set)
         # The classes some member answers a block of, which `crate::call::FromBlock` reads.
         self.blocks: set[str] = set()
+        # The records of arrays the members answer (PointCoords), each with its fields.
+        self.records: dict[str, list[tuple[str, str]]] = {}
 
     def defer(self, cls: str, entry: dict, reason: str) -> None:
         self.ledger.append((f"{cls}.{snake(entry['ooName'])} {entry['function']}", reason))
@@ -567,6 +587,15 @@ class Generator:
                     meth.args.append("&raw mut count")
                     meth.form = "array count"
                     continue
+                # An array of scalars or times the function fills beside the one it answers.
+                item = c.removesuffix("**").rstrip()
+                if (c.endswith("**") and shape.get("arrayReturn")
+                        and pname in {a["param"] for a in shape.get("outputArrays") or []}
+                        and (item in SCALARS or item in CHRONO)):
+                    var = self.param_name(pname)
+                    meth.filled.append((pname, var, SCALARS.get(item) or CHRONO[item][0]))
+                    meth.args.append(f"&raw mut {var}")
+                    continue
                 # The value a function answering whether it found it writes to its one
                 # out-parameter (`intset_value_n`) is an Option of that value.
                 elem = c[:-1].rstrip()  # the type the out-parameter points to
@@ -599,9 +628,14 @@ class Generator:
                     meth.args.append(rust)
                 elif elem == "text *":
                     # Each text is made for the call and released after it, as the set it
-                    # makes holds copies (`textset_make`).
-                    meth.params.append((rust, "&[&str]"))
+                    # makes holds copies (`textset_make`). An element the catalog states may be
+                    # NULL (`nullableElements`) is an Option, as GoMEOS takes nil for one.
+                    meth.params.append((rust, "&[Option<&str>]" if p.get("nullableElements") else "&[&str]"))
                     meth.args.append(rust)
+                elif elem == "Temporal *" and not self.m.family_of(leaf):
+                    # Temporal values of any type, each read through its pointer.
+                    meth.params.append((rust, f"&[impl {TEMPORAL_TRAIT}]"))
+                    meth.args.append(f"crate::call::temporals({rust})")
                 else:
                     self.defer(leaf, entry, f"array argument {pname} of {elem}")
                     return None
@@ -678,6 +712,8 @@ class Generator:
 
         if not self.answer(leaf, entry, f, sig, meth):
             return None
+        if meth.filled:
+            self.answer_filled(entry, f, meth)
         if entry.get("role") == "operator" and meth.receiver and len(meth.params) == 1:
             meth.operand = meth.params[0]
         return meth
@@ -690,6 +726,8 @@ class Generator:
         # its encoding answers a pointer, whose absence is NULL, as #325 encodes it.
         nullable = bool(shape.get("nullableResult")) and (
             shape.get("noAnswer") == "null" or ("noAnswer" not in shape and c.endswith(" *")))
+        # A reader answers what MEOS can't read as a ParseError.
+        nullable = nullable and not (meth.text or meth.bytes)
         # The Rust answer is the type alone: `meos!` reads the C answer as that type through
         # the crate's `Answer` (src/call.rs), and a form in brackets reads an answer of more
         # than one C value (`sized`, `array`, `found`) or one that may state an absence.
@@ -793,6 +831,9 @@ class Generator:
             meth.ret, meth.form = f"Vec<{cls}>", "block count"
             self.blocks.add(cls)
             return True
+        if cls is None and c.endswith(" *"):
+            # An answer no SQL signature types, whose C type is that of one value class alone.
+            cls = next((v for v in VALUES if self.generated(v) and c == f"{self.m.ctype(v)} *"), None)
         if c.endswith(" *") and cls is not None:
             if not self.generated(cls):
                 self.defer(leaf, entry, f"answers a {cls}, a class the layer does not generate")
@@ -805,6 +846,47 @@ class Generator:
             return True
         self.defer(leaf, entry, f"answer ({c}) names no class")
         return False
+
+    def answer_filled(self, entry: dict, f: dict, meth: Method) -> None:
+        """The answer of a function filling arrays beside the one it answers: the values of the
+        one with `None` where the array the SQL signature names flags an absent element
+        (`arrayShape.nulls`: the nodata pixels of `raster_dump_values`), the record the catalog
+        names their fields in (`objectModel.records`, the entry's `record`), else the arrays
+        as a tuple, the answered one first, as GoMEOS's #answered_record orders them."""
+        flags = {(s.get("arrayShape") or {}).get("nulls") for s in f.get("sqlSignatures") or []} - {None}
+        block = meth.form == "block count"
+        first = meth.ret
+        if [p for p, _v, _t in meth.filled] == sorted(flags) and not block:
+            meth.ret = f"Vec<Option<{first.removeprefix('Vec<').removesuffix('>')}>>"
+            meth.form = f"flagged count {meth.filled[0][1]}"
+            return
+        record = entry.get("record")
+        types = {p: f"Vec<{t}>" for p, _v, t in meth.filled}
+        names = {p: v for p, v, _t in meth.filled}
+        if record:
+            # A field with no parameter is the array the function answers (`result`).
+            fields = [(snake(x["name"]), names.get(x.get("param"), "answered"), types.get(x.get("param"), first))
+                      for x in record["fields"]]
+            self.records[record["name"]] = [(name, t) for name, _v, t in fields]
+            meth.ret = record["name"]
+            value = f"{record['name']} {{ {', '.join(n if n == v else f'{n}: {v}' for n, v, _t in fields)} }}"
+        else:
+            meth.ret = f"({', '.join([first] + [f'Vec<{t}>' for _p, _v, t in meth.filled])})"
+            value = f"({', '.join(['answered'] + [v for _p, v, _t in meth.filled])})"
+        kind = "blocks" if block else "arrays"
+        meth.form = f"{kind} count answered {' '.join(v for _p, v, _t in meth.filled)} => {value}"
+
+    def emit_records(self) -> str:
+        """The records of arrays the members answer, each a struct of public fields the
+        catalog names and documents."""
+        out = []
+        for record, fields in sorted(self.records.items()):
+            doc = (self.m.idl["objectModel"]["records"][record].get("doc") or record).strip()
+            out += ["", f"/// {doc}", "#[derive(Clone, Debug, PartialEq)]", f"pub struct {record} {{"]
+            for name, t in fields:
+                out += [f"/// The {name.replace('_', ' ')}.", f"pub {name}: {t},"]
+            out.append("}")
+        return "\n".join(out)
 
     # -- names -----------------------------------------------------------------
 
@@ -972,7 +1054,9 @@ class Generator:
             "",
             f"impl Drop for {leaf} {{",
             "fn drop(&mut self) {",
-            f"unsafe {{ meos_sys::{self.m.release_of(leaf)}(self.inner.as_ptr().cast::<c_void>()) }}",
+            # The release of any memory takes a void pointer, the one of a class its own type.
+            f"unsafe {{ meos_sys::{self.m.release_of(leaf)}(self.inner.as_ptr()"
+            + (".cast::<c_void>()" if self.m.release_of(leaf) == self.m.free_any else "") + ") }",
             "}",
             "}",
             "",
@@ -1199,6 +1283,7 @@ class Generator:
         local = [leaf for _f, leaf in self.m.leaves() if leaf != own and uses(leaf)]
         if own is not None and re.search(r"\bops::", text):
             local.append("ops")
+        local += [r for r in self.records if uses(r) and f"struct {r} " not in text]
         out += [("super", n) for n in sorted(local)]
         # The temporal types the crate defines, and its Temporal trait, whose inner() a
         # generated member calls on them.
@@ -1240,8 +1325,9 @@ class Generator:
             modules.append((module, leaf))
             write_rust(OUT / f"{module}.rs", "\n".join(
                 ["//! The class of its name; see the module of the generated layer.",
-                 "// The documentation of each member is the catalog's prose.",
-                 "#![allow(clippy::doc_markdown)]", ""]
+                 "// The documentation of each member is the catalog's prose, and a parameter keeps",
+                 "// the name of its C function (scalex, scaley).",
+                 "#![allow(clippy::doc_markdown, clippy::similar_names)]", ""]
                 + self.imports(text, own=leaf) + ["", text]))
         write_rust(OUT / "ops.rs", "\n".join(
             ["//! The operations of several operand types: `span.adjacent(1.5)` and",
@@ -1249,13 +1335,20 @@ class Generator:
              "// The documentation of each member is the catalog's prose.",
              "#![allow(clippy::doc_markdown)]", ""]
             + self.imports(ops_text) + [ops_text]))
+        records = self.emit_records()
+        if records:
+            write_rust(OUT / "records.rs", "\n".join(
+                ["//! The records of arrays the members answer, named by the MEOS-API catalog.", ""]
+                + self.imports(records) + [records]))
+            modules.append(("records", ""))
         write_rust(OUT / "mod.rs", "\n".join(
             ["//! The classes of the object layer, generated from the MEOS-API catalog by",
              "//! tools/objectgen.py; regenerate rather than edit.", "",
              "pub mod ops;"]
             + [(GEOS + "\n" if self.m.spatial(leaf) else "") + f"mod {module};"
                for module, leaf in modules] + [""]
-            + [f"pub use {module}::{leaf};" for module, leaf in modules if self.m.family_of(leaf) is None]))
+            + [f"pub use {module}::{leaf or '*'};" for module, leaf in modules
+               if not leaf or self.m.family_of(leaf) is None]))
         rows = sorted(set(self.ledger))
         # The ledger opens with the licence banner in the hash form, as MobilityNebula's
         # tools/codegen/coverage-ledger.txt does.

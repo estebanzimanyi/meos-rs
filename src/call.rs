@@ -253,6 +253,20 @@ impl Arg for &[&str] {
     }
 }
 
+/// The texts of an array whose elements may be absent (`nullableElements` of the catalog:
+/// the keys of `jsonbset_delete_array`), an absent one a null pointer, as SQL passes a NULL.
+impl Arg for &[Option<&str>] {
+    type Held = Texts;
+    fn hold(self) -> Texts {
+        let texts: Vec<_> = self.iter().map(|v| v.map(utils::to_ctext)).collect();
+        let ptrs = texts.iter().map(|t| t.as_ref().map_or(std::ptr::null_mut(), Owned::as_ptr)).collect();
+        Texts {
+            _texts: texts.into_iter().flatten().collect(),
+            ptrs,
+        }
+    }
+}
+
 impl Pass<*mut *mut meos_sys::text> for Texts {
     fn pass(&self) -> *mut *mut meos_sys::text {
         self.ptrs.as_ptr().cast_mut()
@@ -471,6 +485,29 @@ impl<T: FromPtr> AnswerArray<*mut *mut T::C> for Vec<T> {
     }
 }
 
+/// The pointers of temporal values, the array of `Temporal *` a function reads
+/// (`tspatial_stats_make`), as `#Texts` holds those of texts.
+pub(crate) struct Temporals(Vec<*const meos_sys::Temporal>);
+
+/// The pointers of the values of a slice, held for the length of the call.
+#[allow(dead_code)]
+pub(crate) fn temporals(values: &[impl crate::Temporal]) -> Temporals {
+    Temporals(values.iter().map(crate::Temporal::inner).collect())
+}
+
+impl Arg for Temporals {
+    type Held = Temporals;
+    fn hold(self) -> Temporals {
+        self
+    }
+}
+
+impl Pass<*mut *mut meos_sys::Temporal> for Temporals {
+    fn pass(&self) -> *mut *mut meos_sys::Temporal {
+        self.0.as_ptr().cast_mut().cast()
+    }
+}
+
 /// A class whose values MEOS answers as one block (`spanset_spans`), read by the class's
 /// `#from_block`: each value is copied out and the block released.
 pub(crate) trait FromBlock: Sized {
@@ -517,6 +554,10 @@ sentinel!(f64, f32, i32, i64);
 /// * `[sized size]`: a text or bytes, of the size MEOS writes to `size`;
 /// * `[array count]`: an array, of the length MEOS writes to `count`;
 /// * `[block count]`: a block of values of a class, of the length MEOS writes to `count`;
+/// * `[arrays count first out .. => value]`: the array MEOS answers and those it fills, of
+///   the one length it writes to `count`, as the `value` made of them; an array MEOS leaves
+///   null is empty; `[blocks count ..]` where the one it answers is a block;
+/// * `[flagged count out]`: an array whose elements are `None` where `out` flags them;
 /// * `[found out]`: `Some` of the value MEOS writes to `out` where it answers true;
 /// * `[read text]`: a reader of the string `text`, answering a `ParseError` for what MEOS
 ///   can't read, through `#read_text`;
@@ -569,6 +610,31 @@ macro_rules! meos {
         let mut $count: i32 = 0;
         let answer = meos!(@made $f($($a),*));
         $crate::call::FromBlock::read_block(answer, $count)
+    }};
+    ($f:ident($($a:expr),*) [arrays $count:ident $first:ident $($out:ident)* => $value:expr]) => {{
+        let mut $count: i32 = 0;
+        $(let mut $out = std::ptr::null_mut();)*
+        let $first = meos!(@made $f($($a),*));
+        let $first = $crate::call::AnswerArray::answer_array($first, $count);
+        $(let $out = $crate::call::AnswerArray::answer_array($out, $count);)*
+        $value
+    }};
+    ($f:ident($($a:expr),*) [blocks $count:ident $first:ident $($out:ident)* => $value:expr]) => {{
+        let mut $count: i32 = 0;
+        $(let mut $out = std::ptr::null_mut();)*
+        let $first = meos!(@made $f($($a),*));
+        let $first = $crate::call::FromBlock::read_block($first, $count);
+        $(let $out = $crate::call::AnswerArray::answer_array($out, $count);)*
+        $value
+    }};
+    ($f:ident($($a:expr),*) [flagged $count:ident $out:ident]) => {{
+        let mut $count: i32 = 0;
+        let mut $out = std::ptr::null_mut();
+        let answer = meos!(@made $f($($a),*));
+        let values: Vec<_> = $crate::call::AnswerArray::answer_array(answer, $count);
+        let absent: Vec<bool> = $crate::call::AnswerArray::answer_array($out, $count);
+        let mut absent = absent.into_iter();
+        values.into_iter().map(|value| (!absent.next().unwrap_or(false)).then_some(value)).collect()
     }};
     ($f:ident($($a:expr),*) [found $out:ident]) => {{
         // SAFETY: MEOS writes the value before answering true; a zero value is never read.

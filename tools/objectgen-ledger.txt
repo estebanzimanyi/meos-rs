@@ -1666,6 +1666,136 @@ JsonbSet.value_n jsonbset_value_n	out-parameter result (Jsonb **)
 JsonbSet.value_n set_value_n	ooExclude: the model leaves it out
 JsonbSet.values jsonbset_values	answers an array of Jsonb *
 JsonbSet.values set_values	ooExclude: the model leaves it out
+NDStats.deserialize tspatial_stats_deserialize	generated
+NDStats.deserialize_geo geo_stats_deserialize	generated
+NDStats.free tspatial_stats_free	changes its receiver in place
+NDStats.free_geo geo_stats_free	changes its receiver in place
+NDStats.histogram tspatial_stats_histogram	generated
+NDStats.joinsel tspatial_stats_joinsel	argument time1 names no class
+NDStats.joinsel_geo geo_stats_joinsel	argument stats2 names no class
+NDStats.make tspatial_stats_make	generated
+NDStats.make_geo geo_stats_make	array argument geoarr of GSERIALIZED *
+NDStats.sel tspatial_stats_sel	argument time names no class
+NDStats.sel_geo geo_stats_sel	argument bbox names no class
+NDStats.serialize tspatial_stats_serialize	generated
+NDStats.serialize_geo geo_stats_serialize	generated
+Raster.a_tile_value araster_tile_value	argument traj names no class
+Raster.a_tile_value_array araster_tile_value_array	argument traj names no class
+Raster.a_tile_value_series araster_tile_value_series	argument traj names no class
+Raster.a_value araster_value	argument traj names no class
+Raster.a_value_gdal araster_value_gdal	argument traj names no class
+Raster.a_value_series araster_value_series	argument traj names no class
+Raster.add add_raster_float	generated
+Raster.add add_raster_raster	generated
+Raster.add_band raster_add_band	generated
+Raster.add_band_raster raster_add_band_raster	generated
+Raster.always_tile_value araster_tile_value	argument traj names no class
+Raster.always_tile_value_array araster_tile_value_array	argument traj names no class
+Raster.always_tile_value_series araster_tile_value_series	argument traj names no class
+Raster.always_value araster_value	argument traj names no class
+Raster.always_value_gdal araster_value_gdal	argument traj names no class
+Raster.always_value_series araster_value_series	argument traj names no class
+Raster.as_binary raster_as_wkb	generated
+Raster.as_coverage_json raster_as_coveragejson	generated
+Raster.as_gdal raster_as_gdal	generated
+Raster.as_hexwkb raster_as_hexwkb	generated
+Raster.as_jpeg raster_as_jpeg	generated
+Raster.as_png raster_as_png	generated
+Raster.as_tiff raster_as_tiff	generated
+Raster.at_value raster_at_value	argument traj names no class
+Raster.at_value_gdal raster_at_value_gdal	argument traj names no class
+Raster.at_value_series raster_at_value_series	argument traj names no class
+Raster.band_has_no_data_value raster_band_has_nodata_value	generated
+Raster.band_no_data_value raster_band_nodata_value	generated
+Raster.band_pixel_type raster_band_pixel_type	generated
+Raster.band_pixels raster_band_pixels	generated
+Raster.clip raster_clip	generated
+Raster.copy raster_copy	generated as Clone
+Raster.div div_float_raster	a static form beside the instance forms of its name
+Raster.div div_raster_float	generated
+Raster.div div_raster_raster	generated
+Raster.dump_as_polygons raster_dump_as_polygons	answers an array of GeomVal
+Raster.dump_values raster_dump_values	generated
+Raster.e_tile_value eraster_tile_value	argument traj names no class
+Raster.e_tile_value_array eraster_tile_value_array	argument traj names no class
+Raster.e_tile_value_series eraster_tile_value_series	argument traj names no class
+Raster.e_value eraster_value	argument traj names no class
+Raster.e_value_gdal eraster_value_gdal	argument traj names no class
+Raster.e_value_series eraster_value_series	argument traj names no class
+Raster.eq raster_eq	ooExclude: the model leaves it out
+Raster.ever_tile_value eraster_tile_value	argument traj names no class
+Raster.ever_tile_value_array eraster_tile_value_array	argument traj names no class
+Raster.ever_tile_value_series eraster_tile_value_series	argument traj names no class
+Raster.ever_value eraster_value	argument traj names no class
+Raster.ever_value_gdal eraster_value_gdal	argument traj names no class
+Raster.ever_value_series eraster_value_series	argument traj names no class
+Raster.from_binary raster_from_wkb	generated
+Raster.from_gdal raster_from_gdal	generated
+Raster.from_hexwkb raster_from_hexwkb	generated
+Raster.hash raster_hash	generated as Hash
+Raster.hash_extended raster_hash_extended	generated
+Raster.height raster_height	generated
+Raster.make raster_make	generated
+Raster.make_empty raster_make_empty	generated
+Raster.map_algebra raster_map_algebra	generated
+Raster.mem_size raster_mem_size	generated
+Raster.minus_value raster_minus_value	argument traj names no class
+Raster.minus_value_gdal raster_minus_value_gdal	argument traj names no class
+Raster.minus_value_series raster_minus_value_series	argument traj names no class
+Raster.mul mul_raster_float	generated
+Raster.mul mul_raster_raster	generated
+Raster.ne raster_ne	ooExclude: the model leaves it out
+Raster.not_same_alignment_reason raster_not_same_alignment_reason	generated
+Raster.num_bands raster_num_bands	generated
+Raster.pixel_as_points raster_pixel_as_points	answers an array of Pixel
+Raster.r_add add_float_raster	ooExclude: commutative: add answers it
+Raster.r_mul mul_float_raster	ooExclude: commutative: mul answers it
+Raster.reclass raster_reclass	generated
+Raster.rescale raster_rescale	generated
+Raster.same_alignment raster_same_alignment	generated
+Raster.same_alignment_combinefn raster_same_alignment_combinefn	ooExclude: the model leaves it out
+Raster.same_alignment_finalfn raster_same_alignment_finalfn	ooExclude: the model leaves it out
+Raster.same_alignment_transfn raster_same_alignment_transfn	ooExclude: the model leaves it out
+Raster.scale_x raster_scale_x	generated
+Raster.scale_y raster_scale_y	generated
+Raster.set_values raster_set_values	argument noset names no class
+Raster.skew_x raster_skew_x	generated
+Raster.skew_y raster_skew_y	generated
+Raster.slope raster_slope	generated
+Raster.srid raster_srid	generated
+Raster.sub sub_float_raster	a static form beside the instance forms of its name
+Raster.sub sub_raster_float	generated
+Raster.sub sub_raster_raster	generated
+Raster.summary_stats raster_summary_stats	answer (BandStats *) names no class
+Raster.summary_stats_combinefn raster_summary_stats_combinefn	ooExclude: the model leaves it out
+Raster.summary_stats_finalfn raster_summary_stats_finalfn	ooExclude: the model leaves it out
+Raster.summary_stats_transfn raster_summary_stats_transfn	ooExclude: the model leaves it out
+Raster.tile_at_value raster_tile_at_value	argument traj names no class
+Raster.tile_at_value_array raster_tile_at_value_array	argument traj names no class
+Raster.tile_at_value_series raster_tile_at_value_series	argument traj names no class
+Raster.tile_minus_value raster_tile_minus_value	argument traj names no class
+Raster.tile_minus_value_array raster_tile_minus_value_array	argument traj names no class
+Raster.tile_minus_value_series raster_tile_minus_value_series	argument traj names no class
+Raster.tile_value raster_tile_value	argument traj names no class
+Raster.tile_value_array raster_tile_value_array	argument traj names no class
+Raster.tile_value_quadbin raster_tile_value_quadbin	argument traj names no class
+Raster.tile_value_series raster_tile_value_series	argument traj names no class
+Raster.to_stbox raster_to_stbox	generated
+Raster.tpi raster_tpi	generated
+Raster.transform raster_transform	generated
+Raster.transform_pipeline raster_transform_pipeline	generated
+Raster.transform_raster raster_transform_raster	generated
+Raster.tri raster_tri	generated
+Raster.union_combinefn raster_union_combinefn	ooExclude: the model leaves it out
+Raster.union_finalfn raster_union_finalfn	ooExclude: the model leaves it out
+Raster.union_transfn raster_union_transfn	ooExclude: the model leaves it out
+Raster.upper_left_x raster_upper_left_x	generated
+Raster.upper_left_y raster_upper_left_y	generated
+Raster.value raster_value	argument traj names no class
+Raster.value_count raster_value_count	answers an array of ValueCount
+Raster.value_gdal raster_value_gdal	argument traj names no class
+Raster.value_series raster_value_series	argument traj names no class
+Raster.width raster_width	generated
 STBox.a_overlaps always_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
 STBox.a_overlaps always_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
 STBox.a_overlaps always_overlaps_stbox_tgeo	argument temp is a TGeo, a class the layer does not generate
@@ -2050,7 +2180,7 @@ TBool.num_sequences temporal_num_sequences	generated
 TBool.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TBool.occurrence temporal_occurrence	generated
 TBool.occurrence_origins temporal_occurrence_origins	generated
-TBool.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TBool.occurrences temporal_occurrences	answers an array of Temporal *
 TBool.occurrences_rows temporal_occurrences_rows	argument s names no class
 TBool.overafter overafter_temporal_temporal	generated
 TBool.overafter overafter_temporal_tstzspan	generated
@@ -2143,7 +2273,7 @@ TBool.time temporal_time	the crate's trait Temporal holds the name
 TBool.time_bins temporal_time_bins	generated
 TBool.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TBool.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TBool.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TBool.time_split temporal_time_split	answers an array of Temporal *
 TBool.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TBool.timestamptz_n temporal_timestamptz_n	generated
 TBool.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -2154,7 +2284,7 @@ TBool.tmax_combinefn temporal_tmax_combinefn	ooExclude: the model leaves it out
 TBool.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TBool.tne tne_base_temporal	ooExclude: the model leaves it out
 TBool.tne tne_temporal_base	ooExclude: the model leaves it out
-TBool.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TBool.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TBool.to_tint tbool_to_tint	generated
 TBool.to_tstzspan temporal_to_tstzspan	generated
 TBool.tor_combinefn tbool_tor_combinefn	ooExclude: the model leaves it out
@@ -2165,7 +2295,7 @@ TBool.tsequence temporal_tsequence	ooExclude: the model leaves it out
 TBool.tsequenceset temporal_tsequenceset	ooExclude: the model leaves it out
 TBool.type_ talpha_type	ooExclude: the model leaves it out
 TBool.type_ temporal_type	ooExclude: the model leaves it out
-TBool.unnest tbool_unnest	out-parameter values (bool **)
+TBool.unnest tbool_unnest	answers an array of SpanSet *
 TBool.unnest temporal_unnest	ooExclude: the model leaves it out
 TBool.update temporal_update	the crate's trait Temporal holds the name
 TBool.upper_inc temporal_upper_inc	generated
@@ -2778,7 +2908,7 @@ TFloat.num_sequences temporal_num_sequences	generated
 TFloat.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TFloat.occurrence temporal_occurrence	generated
 TFloat.occurrence_origins temporal_occurrence_origins	generated
-TFloat.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TFloat.occurrences temporal_occurrences	answers an array of Temporal *
 TFloat.occurrences_rows temporal_occurrences_rows	argument s names no class
 TFloat.overafter overafter_temporal_tstzspan	generated
 TFloat.overafter overafter_temporal_tstzspanset	generated
@@ -2959,7 +3089,7 @@ TFloat.time_bins temporal_time_bins	generated
 TFloat.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TFloat.time_boxes tfloat_time_boxes	generated
 TFloat.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TFloat.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TFloat.time_split temporal_time_split	answers an array of Temporal *
 TFloat.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TFloat.timestamptz_n temporal_timestamptz_n	generated
 TFloat.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -2973,7 +3103,7 @@ TFloat.tmin_transfn tfloat_tmin_transfn	ooExclude: the model leaves it out
 TFloat.tne tne_base_temporal	ooExclude: the model leaves it out
 TFloat.tne tne_temporal_base	ooExclude: the model leaves it out
 TFloat.to_span tnumber_to_span	generated
-TFloat.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TFloat.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TFloat.to_tbigint tfloat_to_tbigint	answers a TBigInt, a class the layer does not generate
 TFloat.to_tbox tnumber_to_tbox	generated
 TFloat.to_tint tfloat_to_tint	generated
@@ -2991,7 +3121,7 @@ TFloat.tw_avg tnumberseqset_twavg	ooExclude: the model leaves it out
 TFloat.type_ temporal_type	ooExclude: the model leaves it out
 TFloat.type_ tnumber_type	ooExclude: the model leaves it out
 TFloat.unnest temporal_unnest	ooExclude: the model leaves it out
-TFloat.unnest tfloat_unnest	out-parameter values (double **)
+TFloat.unnest tfloat_unnest	answers an array of SpanSet *
 TFloat.update temporal_update	the crate's trait Temporal holds the name
 TFloat.upper_inc temporal_upper_inc	generated
 TFloat.value tfloat_value	the crate's trait TInstant holds the name
@@ -3002,11 +3132,11 @@ TFloat.value_bins tnumber_value_bins	ooExclude: the model leaves it out
 TFloat.value_boxes tfloat_value_boxes	generated
 TFloat.value_n temporal_value_n	ooExclude: the model leaves it out
 TFloat.value_n tfloat_value_n	generated
-TFloat.value_split tfloat_value_split	out-parameter bins (double **)
+TFloat.value_split tfloat_value_split	answers an array of Temporal *
 TFloat.value_split tnumber_value_split	ooExclude: the model leaves it out
 TFloat.value_time_boxes tfloat_value_time_boxes	generated
 TFloat.value_time_boxes tnumber_value_time_boxes	ooExclude: the model leaves it out
-TFloat.value_time_split tfloat_value_time_split	out-parameter value_bins (double **)
+TFloat.value_time_split tfloat_value_time_split	answers an array of Temporal *
 TFloat.value_time_split tnumber_value_time_split	ooExclude: the model leaves it out
 TFloat.values temporal_values	ooExclude: the model leaves it out
 TFloat.values tfloat_values	the crate's trait Temporal holds the name
@@ -3299,7 +3429,7 @@ TGeogPoint.contains contains_temporal_tstzspanset	the crate's trait Collection h
 TGeogPoint.contains contains_tspatial_stbox	the crate's trait Collection holds the name
 TGeogPoint.contains contains_tspatial_tspatial	the crate's trait Collection holds the name
 TGeogPoint.convex_hull tgeo_convex_hull	answer (GSERIALIZED *) names no class
-TGeogPoint.coords tpoint_coords	out-parameter ycoords (double **)
+TGeogPoint.coords tpoint_coords	generated
 TGeogPoint.copy temporal_copy	answer (Temporal *) names no class
 TGeogPoint.cumulative_length tpoint_cumulative_length	the crate's trait TGeoTrait holds the name
 TGeogPoint.cumulative_length tpointseq_cumulative_length	ooExclude: the model leaves it out
@@ -3388,7 +3518,7 @@ TGeogPoint.get_y tpoint_get_y	generated
 TGeogPoint.get_z tpoint_get_z	generated
 TGeogPoint.great_circle_distance tgeogpoint_great_circle_distance	generated
 TGeogPoint.gt temporal_gt	the crate implements PartialOrd
-TGeogPoint.h3index_split tgeogpoint_h3index_split	out-parameter cells (uint64_t **)
+TGeogPoint.h3index_split tgeogpoint_h3index_split	answers an array of Temporal *
 TGeogPoint.hash temporal_hash	the crate implements Hash
 TGeogPoint.hash_extended temporal_hash_extended	generated
 TGeogPoint.hausdorff_distance temporal_hausdorff_distance	the crate's trait Temporal holds the name
@@ -3471,7 +3601,7 @@ TGeogPoint.num_sequences temporal_num_sequences	generated
 TGeogPoint.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TGeogPoint.occurrence temporal_occurrence	generated
 TGeogPoint.occurrence_origins temporal_occurrence_origins	generated
-TGeogPoint.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TGeogPoint.occurrences temporal_occurrences	answers an array of Temporal *
 TGeogPoint.occurrences_rows temporal_occurrences_rows	argument s names no class
 TGeogPoint.out temporal_out	one name over signatures that are not one operand each
 TGeogPoint.overabove overabove_tspatial_stbox	generated
@@ -3490,7 +3620,7 @@ TGeogPoint.overlaps overlaps_temporal_tstzspan	the crate's trait Collection hold
 TGeogPoint.overlaps overlaps_temporal_tstzspanset	the crate's trait Collection holds the name
 TGeogPoint.overlaps overlaps_tspatial_stbox	the crate's trait Collection holds the name
 TGeogPoint.overlaps overlaps_tspatial_tspatial	the crate's trait Collection holds the name
-TGeogPoint.quadbin_split tgeogpoint_quadbin_split	out-parameter cells (uint64_t **)
+TGeogPoint.quadbin_split tgeogpoint_quadbin_split	answers an array of Temporal *
 TGeogPoint.reachability_filter temporal_reachability_filter	generated
 TGeogPoint.reachability_filter_finalfn temporal_reachability_filter_finalfn	ooExclude: the model leaves it out
 TGeogPoint.reachability_filter_transfn temporal_reachability_filter_transfn	ooExclude: the model leaves it out
@@ -3518,7 +3648,7 @@ TGeogPoint.rotate_x tgeo_rotate_x	generated
 TGeogPoint.rotate_y tgeo_rotate_y	generated
 TGeogPoint.rotate_z tgeo_rotate_z	generated
 TGeogPoint.round temporal_round	the crate's trait TGeoTrait holds the name
-TGeogPoint.s2cell_split tgeogpoint_s2cell_split	out-parameter cells (uint64_t **)
+TGeogPoint.s2cell_split tgeogpoint_s2cell_split	answers an array of Temporal *
 TGeogPoint.same same_temporal_tstzspan	generated
 TGeogPoint.same same_temporal_tstzspanset	generated
 TGeogPoint.same same_tspatial_stbox	generated
@@ -3632,7 +3762,7 @@ TGeogPoint.time_bins temporal_time_bins	answers an array of Span
 TGeogPoint.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TGeogPoint.time_boxes tgeo_time_boxes	generated
 TGeogPoint.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TGeogPoint.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TGeogPoint.time_split temporal_time_split	answers an array of Temporal *
 TGeogPoint.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TGeogPoint.timestamptz_n temporal_timestamptz_n	generated
 TGeogPoint.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -3645,7 +3775,7 @@ TGeogPoint.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeogPoint.tne tne_temporal_base	ooExclude: the model leaves it out
 TGeogPoint.to_geomeas tpoint_to_geomeas	generated
 TGeogPoint.to_stbox tspatial_to_stbox	generated
-TGeogPoint.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TGeogPoint.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeogPoint.to_tgeography tgeogpoint_to_tgeography	generated
 TGeogPoint.to_tgeompoint tgeogpoint_to_tgeompoint	generated
 TGeogPoint.to_th3index tgeogpoint_to_th3index	answers a TH3Index, a class the layer does not generate
@@ -3663,7 +3793,7 @@ TGeogPoint.traversed_area tgeo_traversed_area	answer (GSERIALIZED *) names no cl
 TGeogPoint.tsample temporal_tsample	generated
 TGeogPoint.tsequence temporal_tsequence	ooExclude: the model leaves it out
 TGeogPoint.tsequenceset temporal_tsequenceset	ooExclude: the model leaves it out
-TGeogPoint.tw_centroid tpoint_twcentroid	answer (GSERIALIZED *) names no class
+TGeogPoint.tw_centroid tpoint_twcentroid	generated
 TGeogPoint.tw_centroid tpointseq_twcentroid	ooExclude: the model leaves it out
 TGeogPoint.tw_centroid tpointseqset_twcentroid	ooExclude: the model leaves it out
 TGeogPoint.type_ temporal_type	ooExclude: the model leaves it out
@@ -4084,7 +4214,7 @@ TGeography.num_sequences temporal_num_sequences	generated
 TGeography.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TGeography.occurrence temporal_occurrence	generated
 TGeography.occurrence_origins temporal_occurrence_origins	generated
-TGeography.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TGeography.occurrences temporal_occurrences	answers an array of Temporal *
 TGeography.occurrences_rows temporal_occurrences_rows	argument s names no class
 TGeography.out temporal_out	one name over signatures that are not one operand each
 TGeography.overabove overabove_tspatial_stbox	generated
@@ -4235,7 +4365,7 @@ TGeography.time_bins temporal_time_bins	answers an array of Span
 TGeography.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TGeography.time_boxes tgeo_time_boxes	generated
 TGeography.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TGeography.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TGeography.time_split temporal_time_split	answers an array of Temporal *
 TGeography.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TGeography.timestamptz_n temporal_timestamptz_n	generated
 TGeography.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -4247,7 +4377,7 @@ TGeography.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it
 TGeography.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeography.tne tne_temporal_base	ooExclude: the model leaves it out
 TGeography.to_stbox tspatial_to_stbox	generated
-TGeography.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TGeography.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeography.to_tgeogpoint tgeography_to_tgeogpoint	generated
 TGeography.to_tgeometry tgeography_to_tgeometry	generated
 TGeography.to_tstzspan temporal_to_tstzspan	generated
@@ -4556,7 +4686,7 @@ TGeomPoint.contains contains_temporal_tstzspanset	the crate's trait Collection h
 TGeomPoint.contains contains_tspatial_stbox	the crate's trait Collection holds the name
 TGeomPoint.contains contains_tspatial_tspatial	the crate's trait Collection holds the name
 TGeomPoint.convex_hull tgeo_convex_hull	the crate's trait TGeoTrait holds the name
-TGeomPoint.coords tpoint_coords	out-parameter ycoords (double **)
+TGeomPoint.coords tpoint_coords	generated
 TGeomPoint.copy temporal_copy	answer (Temporal *) names no class
 TGeomPoint.cumulative_length tpoint_cumulative_length	the crate's trait TGeoTrait holds the name
 TGeomPoint.cumulative_length tpointseq_cumulative_length	ooExclude: the model leaves it out
@@ -4646,7 +4776,7 @@ TGeomPoint.get_x tpoint_get_x	generated
 TGeomPoint.get_y tpoint_get_y	generated
 TGeomPoint.get_z tpoint_get_z	generated
 TGeomPoint.gt temporal_gt	the crate implements PartialOrd
-TGeomPoint.h3index_split tgeompoint_h3index_split	out-parameter cells (uint64_t **)
+TGeomPoint.h3index_split tgeompoint_h3index_split	answers an array of Temporal *
 TGeomPoint.hash temporal_hash	the crate implements Hash
 TGeomPoint.hash_extended temporal_hash_extended	generated
 TGeomPoint.hausdorff_distance temporal_hausdorff_distance	the crate's trait Temporal holds the name
@@ -4731,7 +4861,7 @@ TGeomPoint.num_sequences temporal_num_sequences	generated
 TGeomPoint.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TGeomPoint.occurrence temporal_occurrence	generated
 TGeomPoint.occurrence_origins temporal_occurrence_origins	generated
-TGeomPoint.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TGeomPoint.occurrences temporal_occurrences	answers an array of Temporal *
 TGeomPoint.occurrences_rows temporal_occurrences_rows	argument s names no class
 TGeomPoint.out temporal_out	one name over signatures that are not one operand each
 TGeomPoint.overabove overabove_tspatial_stbox	generated
@@ -4758,7 +4888,7 @@ TGeomPoint.overleft overleft_tspatial_stbox	generated
 TGeomPoint.overleft overleft_tspatial_tspatial	generated
 TGeomPoint.overright overright_tspatial_stbox	generated
 TGeomPoint.overright overright_tspatial_tspatial	generated
-TGeomPoint.quadbin_split tgeompoint_quadbin_split	out-parameter cells (uint64_t **)
+TGeomPoint.quadbin_split tgeompoint_quadbin_split	answers an array of Temporal *
 TGeomPoint.reachability_filter temporal_reachability_filter	generated
 TGeomPoint.reachability_filter_finalfn temporal_reachability_filter_finalfn	ooExclude: the model leaves it out
 TGeomPoint.reachability_filter_transfn temporal_reachability_filter_transfn	ooExclude: the model leaves it out
@@ -4788,7 +4918,7 @@ TGeomPoint.rotate_x tgeo_rotate_x	generated
 TGeomPoint.rotate_y tgeo_rotate_y	generated
 TGeomPoint.rotate_z tgeo_rotate_z	generated
 TGeomPoint.round temporal_round	the crate's trait TGeoTrait holds the name
-TGeomPoint.s2cell_split tgeompoint_s2cell_split	out-parameter cells (uint64_t **)
+TGeomPoint.s2cell_split tgeompoint_s2cell_split	answers an array of Temporal *
 TGeomPoint.same same_temporal_tstzspan	generated
 TGeomPoint.same same_temporal_tstzspanset	generated
 TGeomPoint.same same_tspatial_stbox	generated
@@ -4902,7 +5032,7 @@ TGeomPoint.time_bins temporal_time_bins	answers an array of Span
 TGeomPoint.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TGeomPoint.time_boxes tgeo_time_boxes	generated
 TGeomPoint.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TGeomPoint.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TGeomPoint.time_split temporal_time_split	answers an array of Temporal *
 TGeomPoint.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TGeomPoint.timestamptz_n temporal_timestamptz_n	generated
 TGeomPoint.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -4915,7 +5045,7 @@ TGeomPoint.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeomPoint.tne tne_temporal_base	ooExclude: the model leaves it out
 TGeomPoint.to_geomeas tpoint_to_geomeas	generated
 TGeomPoint.to_stbox tspatial_to_stbox	generated
-TGeomPoint.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TGeomPoint.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeomPoint.to_tgeogpoint tgeompoint_to_tgeogpoint	generated
 TGeomPoint.to_tgeometry tgeompoint_to_tgeometry	generated
 TGeomPoint.to_th3index tgeompoint_to_th3index	answers a TH3Index, a class the layer does not generate
@@ -5385,7 +5515,7 @@ TGeometry.num_sequences temporal_num_sequences	generated
 TGeometry.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TGeometry.occurrence temporal_occurrence	generated
 TGeometry.occurrence_origins temporal_occurrence_origins	generated
-TGeometry.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TGeometry.occurrences temporal_occurrences	answers an array of Temporal *
 TGeometry.occurrences_rows temporal_occurrences_rows	argument s names no class
 TGeometry.out temporal_out	one name over signatures that are not one operand each
 TGeometry.overabove overabove_tspatial_stbox	generated
@@ -5558,7 +5688,7 @@ TGeometry.time_bins temporal_time_bins	answers an array of Span
 TGeometry.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TGeometry.time_boxes tgeo_time_boxes	generated
 TGeometry.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TGeometry.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TGeometry.time_split temporal_time_split	answers an array of Temporal *
 TGeometry.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TGeometry.timestamptz_n temporal_timestamptz_n	generated
 TGeometry.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -5570,7 +5700,7 @@ TGeometry.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it 
 TGeometry.tne tne_base_temporal	ooExclude: the model leaves it out
 TGeometry.tne tne_temporal_base	ooExclude: the model leaves it out
 TGeometry.to_stbox tspatial_to_stbox	generated
-TGeometry.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TGeometry.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TGeometry.to_tcbuffer tgeometry_to_tcbuffer	answers a TCBuffer, a class the layer does not generate
 TGeometry.to_tgeography tgeometry_to_tgeography	generated
 TGeometry.to_tgeompoint tgeometry_to_tgeompoint	generated
@@ -6025,7 +6155,7 @@ TInt.num_sequences temporal_num_sequences	generated
 TInt.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TInt.occurrence temporal_occurrence	generated
 TInt.occurrence_origins temporal_occurrence_origins	generated
-TInt.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TInt.occurrences temporal_occurrences	answers an array of Temporal *
 TInt.occurrences_rows temporal_occurrences_rows	argument s names no class
 TInt.overafter overafter_temporal_tstzspan	generated
 TInt.overafter overafter_temporal_tstzspanset	generated
@@ -6203,7 +6333,7 @@ TInt.time_bins temporal_time_bins	generated
 TInt.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TInt.time_boxes tint_time_boxes	generated
 TInt.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TInt.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TInt.time_split temporal_time_split	answers an array of Temporal *
 TInt.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TInt.timestamptz_n temporal_timestamptz_n	generated
 TInt.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -6217,7 +6347,7 @@ TInt.tmin_transfn tint_tmin_transfn	ooExclude: the model leaves it out
 TInt.tne tne_base_temporal	ooExclude: the model leaves it out
 TInt.tne tne_temporal_base	ooExclude: the model leaves it out
 TInt.to_span tnumber_to_span	generated
-TInt.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TInt.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TInt.to_tbigint tint_to_tbigint	answers a TBigInt, a class the layer does not generate
 TInt.to_tbox tnumber_to_tbox	generated
 TInt.to_tfloat tint_to_tfloat	generated
@@ -6235,7 +6365,7 @@ TInt.tw_avg tnumberseqset_twavg	ooExclude: the model leaves it out
 TInt.type_ temporal_type	ooExclude: the model leaves it out
 TInt.type_ tnumber_type	ooExclude: the model leaves it out
 TInt.unnest temporal_unnest	ooExclude: the model leaves it out
-TInt.unnest tint_unnest	out-parameter values (int32_t **)
+TInt.unnest tint_unnest	answers an array of SpanSet *
 TInt.update temporal_update	the crate's trait Temporal holds the name
 TInt.upper_inc temporal_upper_inc	generated
 TInt.value tint_value	the crate's trait TInstant holds the name
@@ -6246,11 +6376,11 @@ TInt.value_bins tnumber_value_bins	ooExclude: the model leaves it out
 TInt.value_boxes tint_value_boxes	generated
 TInt.value_n temporal_value_n	ooExclude: the model leaves it out
 TInt.value_n tint_value_n	generated
-TInt.value_split tint_value_split	out-parameter bins (int32_t **)
+TInt.value_split tint_value_split	answers an array of Temporal *
 TInt.value_split tnumber_value_split	ooExclude: the model leaves it out
 TInt.value_time_boxes tint_value_time_boxes	generated
 TInt.value_time_boxes tnumber_value_time_boxes	ooExclude: the model leaves it out
-TInt.value_time_split tint_value_time_split	out-parameter value_bins (int32_t **)
+TInt.value_time_split tint_value_time_split	answers an array of Temporal *
 TInt.value_time_split tnumber_value_time_split	ooExclude: the model leaves it out
 TInt.values temporal_values	ooExclude: the model leaves it out
 TInt.values tint_values	the crate's trait Temporal holds the name
@@ -6740,7 +6870,7 @@ TText.num_sequences temporal_num_sequences	generated
 TText.num_timestamps temporal_num_timestamps	the crate's trait Temporal holds the name
 TText.occurrence temporal_occurrence	generated
 TText.occurrence_origins temporal_occurrence_origins	generated
-TText.occurrences temporal_occurrences	out-parameter occ_origins (TimestampTz **)
+TText.occurrences temporal_occurrences	answers an array of Temporal *
 TText.occurrences_rows temporal_occurrences_rows	argument s names no class
 TText.overafter overafter_temporal_temporal	generated
 TText.overafter overafter_temporal_tstzspan	generated
@@ -6836,7 +6966,7 @@ TText.time temporal_time	the crate's trait Temporal holds the name
 TText.time_bins temporal_time_bins	generated
 TText.time_bins_intl temporal_time_bins_intl	ooExclude: the model leaves it out
 TText.time_overlaps temporal_time_overlaps	ooExclude: the model leaves it out
-TText.time_split temporal_time_split	out-parameter bins (TimestampTz **)
+TText.time_split temporal_time_split	answers an array of Temporal *
 TText.timestamps temporal_timestamps	the crate's trait Temporal holds the name
 TText.timestamptz_n temporal_timestamptz_n	generated
 TText.tle tle_base_temporal	ooExclude: the model leaves it out
@@ -6849,7 +6979,7 @@ TText.tmin_combinefn temporal_tmin_combinefn	ooExclude: the model leaves it out
 TText.tmin_transfn ttext_tmin_transfn	ooExclude: the model leaves it out
 TText.tne tne_base_temporal	ooExclude: the model leaves it out
 TText.tne tne_temporal_base	ooExclude: the model leaves it out
-TText.to_taggstate temporal_to_taggstate	answer (struct SkipList *) names no class
+TText.to_taggstate temporal_to_taggstate	answer (SkipList *) names no class
 TText.to_tjsonb ttext_to_tjsonb	answers a TJsonb, a class the layer does not generate
 TText.to_tstzspan temporal_to_tstzspan	generated
 TText.tprecision temporal_tprecision	answer (Temporal *) names no class

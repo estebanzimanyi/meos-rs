@@ -374,7 +374,6 @@ pub trait Temporal: Collection + Hash {
     /// * `start` - Start time of the temporal tiles.
     /// * `interpolation`- Interpolation of the resulting temporal object.
     #[doc(alias = "temporal_tsample")]
-    #[deprecated(note = "use `tsample`")]
     fn temporal_sample<Tz: TimeZone>(
         self,
         duration: TimeDelta,

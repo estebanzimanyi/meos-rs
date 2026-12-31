@@ -24,8 +24,9 @@
  *****************************************************************************/
 
 //! The class of its name; see the module of the generated layer.
-// The documentation of each member is the catalog's prose.
-#![allow(clippy::doc_markdown)]
+// The documentation of each member is the catalog's prose, and a parameter keeps
+// the name of its C function (scalex, scaley).
+#![allow(clippy::doc_markdown, clippy::similar_names)]
 
 use super::{ops, DateSpan, DateSpanSet, TsTzSet};
 use crate::ParseError;

@@ -1382,6 +1382,7 @@ function geo_as_ewkt
 function geo_as_geojson
 function geo_as_hexewkb
 function geo_as_hexwkb
+function geo_as_svg
 function geo_as_text
 function geo_as_wkb
 function geo_basetype
@@ -1449,6 +1450,12 @@ function geo_shortestline
 function geo_split_each_n_stboxes
 function geo_split_n_stboxes
 function geo_srid
+function geo_stats_deserialize
+function geo_stats_free
+function geo_stats_joinsel
+function geo_stats_make
+function geo_stats_sel
+function geo_stats_serialize
 function geo_stboxes
 function geo_timestamptz_to_stbox
 function geo_to_h3index_cell
@@ -3502,8 +3509,10 @@ function span_sortkey_intl
 function span_stats_bounds
 function span_stats_deserialize
 function span_stats_free
+function span_stats_joinsel
 function span_stats_lengths
 function span_stats_make
+function span_stats_sel
 function span_stats_serialize
 function span_tbox_type
 function span_to_spanset
@@ -4145,6 +4154,14 @@ function temporal_start_instant
 function temporal_start_sequence
 function temporal_start_timestamptz
 function temporal_start_value
+function temporal_stats_deserialize
+function temporal_stats_free
+function temporal_stats_joinsel
+function temporal_stats_make
+function temporal_stats_sel
+function temporal_stats_serialize
+function temporal_stats_time
+function temporal_stats_value
 function temporal_stops
 function temporal_subtype
 function temporal_tagg_finalfn
@@ -5469,6 +5486,13 @@ function tspatial_extent_transfn
 function tspatial_set_srid
 function tspatial_set_stbox
 function tspatial_srid
+function tspatial_stats_deserialize
+function tspatial_stats_free
+function tspatial_stats_histogram
+function tspatial_stats_joinsel
+function tspatial_stats_make
+function tspatial_stats_sel
+function tspatial_stats_serialize
 function tspatial_to_stbox
 function tspatial_transform
 function tspatial_transform_pipeline
@@ -5700,6 +5724,7 @@ type MeosMemory
 type MeosOper
 type MeosPixType
 type MeosType
+type NDStats
 type Npoint
 type Nsegment
 type NumericData
@@ -5758,6 +5783,7 @@ type TPCBox
 type TSequence
 type TSequenceSet
 type Temporal
+type TemporalStats
 type TimeTzADT
 type ValueCount
 type entry

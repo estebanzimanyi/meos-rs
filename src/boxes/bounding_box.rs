@@ -31,25 +31,36 @@ use crate::{
 };
 
 pub trait BoundingBox: Collection {
+    #[deprecated(note = "use `from_binary`")]
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError>;
     fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError>;
+    #[deprecated(note = "use `from_timestamptz`")]
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self;
     fn from_temporal_span(span: TsTzSpan) -> Self;
+    #[deprecated(note = "use `to_tstzspan`")]
     fn tstzspan(&self) -> TsTzSpan;
+    #[deprecated(note = "use `as_binary`")]
     fn as_wkb(&self, variant: WKBVariant) -> Vec<u8>;
     fn as_hexwkb(&self, variant: WKBVariant) -> String;
     fn round(&self, max_decimals: i32) -> Self;
     fn expand_time(&self, other: TimeDelta) -> Self;
+    #[deprecated(note = "use `t_min_inc`")]
     fn is_tmin_inclusive(&self) -> Option<bool>;
+    #[deprecated(note = "use `t_max_inc`")]
     fn is_tmax_inclusive(&self) -> Option<bool>;
     fn shift_scale_time(&self, delta: Option<TimeDelta>, width: Option<TimeDelta>) -> Self;
     fn intersection(&self, other: &Self) -> Option<Self>;
     fn union(&self, other: &Self, strict: bool) -> Option<Self>;
+    #[deprecated(note = "use `nad`")]
     fn nearest_approach_distance(&self, other: &Self) -> f64;
     fn has_x(&self) -> bool;
     fn has_t(&self) -> bool;
+    #[deprecated(note = "use `x_min`")]
     fn xmin(&self) -> Option<f64>;
+    #[deprecated(note = "use `x_max`")]
     fn xmax(&self) -> Option<f64>;
+    #[deprecated(note = "use `t_min`")]
     fn tmin(&self) -> Option<DateTime<Utc>>;
+    #[deprecated(note = "use `t_max`")]
     fn tmax(&self) -> Option<DateTime<Utc>>;
 }

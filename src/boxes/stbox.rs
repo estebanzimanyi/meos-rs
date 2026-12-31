@@ -77,7 +77,7 @@ impl BoundingBox for STBox {
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 5, 15, 12, 0, 0).unwrap();
     /// let stbox = STBox::from_time(datetime);
-    /// assert_eq!(stbox.tmin().unwrap(), datetime);
+    /// assert_eq!(stbox.t_min().unwrap(), datetime);
     /// ```
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self {
         // Convert DateTime<Utc> to the expected timestamp format for MEOS
@@ -265,7 +265,7 @@ impl STBox {
     #[cfg(feature = "geos")]
     pub fn from_geos(value: &Geometry) -> Self {
         let v: Vec<u8> = value.to_wkb().unwrap();
-        Self::from_wkb(&v).expect("MEOS reads the WKB GEOS writes")
+        Self::from_binary(&v).expect("MEOS reads the WKB GEOS writes")
     }
 
     // pub fn from_tpoint(temporal: TPoint) -> Self {
@@ -278,7 +278,7 @@ impl STBox {
     #[cfg(feature = "geos")]
     pub fn geos_geometry(&self) -> Option<Geometry> {
         // meos_sys::geo_as_ewkb(meos_sys::stbox_geo(box_))
-        Geometry::new_from_wkb(&self.as_wkb(WKBVariant::none())).ok()
+        Geometry::new_from_wkb(&self.as_binary(WKBVariant::none())).ok()
     }
 
     // ------------------------- Transformation --------------------------------

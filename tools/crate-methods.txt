@@ -57,6 +57,7 @@ TBool	from_inner_as_temporal	Temporal
 TBool	from_instant	MeosEnum
 TBool	from_merge	MeosEnum
 TBool	from_mfjson	MeosEnum
+TBool	from_ptr	FromPtr
 TBool	from_sequence	MeosEnum
 TBool	from_sequence_set	MeosEnum
 TBool	from_wkb	MeosEnum
@@ -152,6 +153,7 @@ TBoolInstant	ever_ne_value	Temporal
 TBoolInstant	frechet_distance	Temporal
 TBoolInstant	from_inner	TInstant
 TBoolInstant	from_inner_as_temporal	Temporal
+TBoolInstant	from_ptr	FromPtr
 TBoolInstant	from_value_and_timestamp	TInstant
 TBoolInstant	hausdorff_distance	Temporal
 TBoolInstant	inner	Temporal
@@ -248,6 +250,7 @@ TBoolSequence	ever_ne_value	Temporal
 TBoolSequence	frechet_distance	Temporal
 TBoolSequence	from_inner	TSequence
 TBoolSequence	from_inner_as_temporal	Temporal
+TBoolSequence	from_ptr	FromPtr
 TBoolSequence	hausdorff_distance	Temporal
 TBoolSequence	inner	Temporal
 TBoolSequence	inner_as_tsequence	TSequence
@@ -345,6 +348,7 @@ TBoolSequenceSet	ever_ne_value	Temporal
 TBoolSequenceSet	frechet_distance	Temporal
 TBoolSequenceSet	from_inner	TSequenceSet
 TBoolSequenceSet	from_inner_as_temporal	Temporal
+TBoolSequenceSet	from_ptr	FromPtr
 TBoolSequenceSet	hausdorff_distance	Temporal
 TBoolSequenceSet	inner	Temporal
 TBoolSequenceSet	insert	Temporal
@@ -465,6 +469,7 @@ TFloat	from_inner_as_temporal	Temporal
 TFloat	from_instant	MeosEnum
 TFloat	from_merge	MeosEnum
 TFloat	from_mfjson	MeosEnum
+TFloat	from_ptr	FromPtr
 TFloat	from_sequence	MeosEnum
 TFloat	from_sequence_set	MeosEnum
 TFloat	from_wkb	MeosEnum
@@ -597,6 +602,7 @@ TFloatInstant	ever_ne_value	Temporal
 TFloatInstant	frechet_distance	Temporal
 TFloatInstant	from_inner	TInstant
 TFloatInstant	from_inner_as_temporal	Temporal
+TFloatInstant	from_ptr	FromPtr
 TFloatInstant	from_value_and_timestamp	TInstant
 TFloatInstant	hausdorff_distance	Temporal
 TFloatInstant	inner	Temporal
@@ -735,6 +741,7 @@ TFloatSequence	ever_ne_value	Temporal
 TFloatSequence	frechet_distance	Temporal
 TFloatSequence	from_inner	TSequence
 TFloatSequence	from_inner_as_temporal	Temporal
+TFloatSequence	from_ptr	FromPtr
 TFloatSequence	hausdorff_distance	Temporal
 TFloatSequence	inner	Temporal
 TFloatSequence	inner_as_tsequence	TSequence
@@ -874,6 +881,7 @@ TFloatSequenceSet	ever_ne_value	Temporal
 TFloatSequenceSet	frechet_distance	Temporal
 TFloatSequenceSet	from_inner	TSequenceSet
 TFloatSequenceSet	from_inner_as_temporal	Temporal
+TFloatSequenceSet	from_ptr	FromPtr
 TFloatSequenceSet	hausdorff_distance	Temporal
 TFloatSequenceSet	inner	Temporal
 TFloatSequenceSet	insert	Temporal
@@ -1032,6 +1040,7 @@ TGeogPoint	from_inner_as_temporal	Temporal
 TGeogPoint	from_instant	MeosEnum
 TGeogPoint	from_merge	MeosEnum
 TGeogPoint	from_mfjson	MeosEnum
+TGeogPoint	from_ptr	FromPtr
 TGeogPoint	from_sequence	MeosEnum
 TGeogPoint	from_sequence_set	MeosEnum
 TGeogPoint	from_wkb	MeosEnum
@@ -1226,6 +1235,7 @@ TGeogPointInstant	expand	TGeoTrait
 TGeogPointInstant	frechet_distance	Temporal
 TGeogPointInstant	from_inner	TInstant
 TGeogPointInstant	from_inner_as_temporal	Temporal
+TGeogPointInstant	from_ptr	FromPtr
 TGeogPointInstant	from_value_and_timestamp	TInstant
 TGeogPointInstant	has_z	TGeoTrait
 TGeogPointInstant	hausdorff_distance	Temporal
@@ -1421,6 +1431,7 @@ TGeogPointSequence	expand	TGeoTrait
 TGeogPointSequence	frechet_distance	Temporal
 TGeogPointSequence	from_inner	TSequence
 TGeogPointSequence	from_inner_as_temporal	Temporal
+TGeogPointSequence	from_ptr	FromPtr
 TGeogPointSequence	has_z	TGeoTrait
 TGeogPointSequence	hausdorff_distance	Temporal
 TGeogPointSequence	inner	Temporal
@@ -1617,6 +1628,7 @@ TGeogPointSequenceSet	expand	TGeoTrait
 TGeogPointSequenceSet	frechet_distance	Temporal
 TGeogPointSequenceSet	from_inner	TSequenceSet
 TGeogPointSequenceSet	from_inner_as_temporal	Temporal
+TGeogPointSequenceSet	from_ptr	FromPtr
 TGeogPointSequenceSet	has_z	TGeoTrait
 TGeogPointSequenceSet	hausdorff_distance	Temporal
 TGeogPointSequenceSet	inner	Temporal
@@ -1815,6 +1827,7 @@ TGeography	from_inner_as_temporal	Temporal
 TGeography	from_instant	MeosEnum
 TGeography	from_merge	MeosEnum
 TGeography	from_mfjson	MeosEnum
+TGeography	from_ptr	FromPtr
 TGeography	from_sequence	MeosEnum
 TGeography	from_sequence_set	MeosEnum
 TGeography	from_wkb	MeosEnum
@@ -2009,6 +2022,7 @@ TGeographyInstant	expand	TGeoTrait
 TGeographyInstant	frechet_distance	Temporal
 TGeographyInstant	from_inner	TInstant
 TGeographyInstant	from_inner_as_temporal	Temporal
+TGeographyInstant	from_ptr	FromPtr
 TGeographyInstant	from_value_and_timestamp	TInstant
 TGeographyInstant	has_z	TGeoTrait
 TGeographyInstant	hausdorff_distance	Temporal
@@ -2204,6 +2218,7 @@ TGeographySequence	expand	TGeoTrait
 TGeographySequence	frechet_distance	Temporal
 TGeographySequence	from_inner	TSequence
 TGeographySequence	from_inner_as_temporal	Temporal
+TGeographySequence	from_ptr	FromPtr
 TGeographySequence	has_z	TGeoTrait
 TGeographySequence	hausdorff_distance	Temporal
 TGeographySequence	inner	Temporal
@@ -2400,6 +2415,7 @@ TGeographySequenceSet	expand	TGeoTrait
 TGeographySequenceSet	frechet_distance	Temporal
 TGeographySequenceSet	from_inner	TSequenceSet
 TGeographySequenceSet	from_inner_as_temporal	Temporal
+TGeographySequenceSet	from_ptr	FromPtr
 TGeographySequenceSet	has_z	TGeoTrait
 TGeographySequenceSet	hausdorff_distance	Temporal
 TGeographySequenceSet	inner	Temporal
@@ -2598,6 +2614,7 @@ TGeomPoint	from_inner_as_temporal	Temporal
 TGeomPoint	from_instant	MeosEnum
 TGeomPoint	from_merge	MeosEnum
 TGeomPoint	from_mfjson	MeosEnum
+TGeomPoint	from_ptr	FromPtr
 TGeomPoint	from_sequence	MeosEnum
 TGeomPoint	from_sequence_set	MeosEnum
 TGeomPoint	from_wkb	MeosEnum
@@ -2792,6 +2809,7 @@ TGeomPointInstant	expand	TGeoTrait
 TGeomPointInstant	frechet_distance	Temporal
 TGeomPointInstant	from_inner	TInstant
 TGeomPointInstant	from_inner_as_temporal	Temporal
+TGeomPointInstant	from_ptr	FromPtr
 TGeomPointInstant	from_value_and_timestamp	TInstant
 TGeomPointInstant	has_z	TGeoTrait
 TGeomPointInstant	hausdorff_distance	Temporal
@@ -2987,6 +3005,7 @@ TGeomPointSequence	expand	TGeoTrait
 TGeomPointSequence	frechet_distance	Temporal
 TGeomPointSequence	from_inner	TSequence
 TGeomPointSequence	from_inner_as_temporal	Temporal
+TGeomPointSequence	from_ptr	FromPtr
 TGeomPointSequence	has_z	TGeoTrait
 TGeomPointSequence	hausdorff_distance	Temporal
 TGeomPointSequence	inner	Temporal
@@ -3183,6 +3202,7 @@ TGeomPointSequenceSet	expand	TGeoTrait
 TGeomPointSequenceSet	frechet_distance	Temporal
 TGeomPointSequenceSet	from_inner	TSequenceSet
 TGeomPointSequenceSet	from_inner_as_temporal	Temporal
+TGeomPointSequenceSet	from_ptr	FromPtr
 TGeomPointSequenceSet	has_z	TGeoTrait
 TGeomPointSequenceSet	hausdorff_distance	Temporal
 TGeomPointSequenceSet	inner	Temporal
@@ -3381,6 +3401,7 @@ TGeometry	from_inner_as_temporal	Temporal
 TGeometry	from_instant	MeosEnum
 TGeometry	from_merge	MeosEnum
 TGeometry	from_mfjson	MeosEnum
+TGeometry	from_ptr	FromPtr
 TGeometry	from_sequence	MeosEnum
 TGeometry	from_sequence_set	MeosEnum
 TGeometry	from_wkb	MeosEnum
@@ -3575,6 +3596,7 @@ TGeometryInstant	expand	TGeoTrait
 TGeometryInstant	frechet_distance	Temporal
 TGeometryInstant	from_inner	TInstant
 TGeometryInstant	from_inner_as_temporal	Temporal
+TGeometryInstant	from_ptr	FromPtr
 TGeometryInstant	from_value_and_timestamp	TInstant
 TGeometryInstant	has_z	TGeoTrait
 TGeometryInstant	hausdorff_distance	Temporal
@@ -3770,6 +3792,7 @@ TGeometrySequence	expand	TGeoTrait
 TGeometrySequence	frechet_distance	Temporal
 TGeometrySequence	from_inner	TSequence
 TGeometrySequence	from_inner_as_temporal	Temporal
+TGeometrySequence	from_ptr	FromPtr
 TGeometrySequence	has_z	TGeoTrait
 TGeometrySequence	hausdorff_distance	Temporal
 TGeometrySequence	inner	Temporal
@@ -3966,6 +3989,7 @@ TGeometrySequenceSet	expand	TGeoTrait
 TGeometrySequenceSet	frechet_distance	Temporal
 TGeometrySequenceSet	from_inner	TSequenceSet
 TGeometrySequenceSet	from_inner_as_temporal	Temporal
+TGeometrySequenceSet	from_ptr	FromPtr
 TGeometrySequenceSet	has_z	TGeoTrait
 TGeometrySequenceSet	hausdorff_distance	Temporal
 TGeometrySequenceSet	inner	Temporal
@@ -4147,6 +4171,7 @@ TInt	from_inner_as_temporal	Temporal
 TInt	from_instant	MeosEnum
 TInt	from_merge	MeosEnum
 TInt	from_mfjson	MeosEnum
+TInt	from_ptr	FromPtr
 TInt	from_sequence	MeosEnum
 TInt	from_sequence_set	MeosEnum
 TInt	from_wkb	MeosEnum
@@ -4279,6 +4304,7 @@ TIntInstant	ever_ne_value	Temporal
 TIntInstant	frechet_distance	Temporal
 TIntInstant	from_inner	TInstant
 TIntInstant	from_inner_as_temporal	Temporal
+TIntInstant	from_ptr	FromPtr
 TIntInstant	from_value_and_timestamp	TInstant
 TIntInstant	hausdorff_distance	Temporal
 TIntInstant	inner	Temporal
@@ -4413,6 +4439,7 @@ TIntSequence	ever_ne_value	Temporal
 TIntSequence	frechet_distance	Temporal
 TIntSequence	from_inner	TSequence
 TIntSequence	from_inner_as_temporal	Temporal
+TIntSequence	from_ptr	FromPtr
 TIntSequence	hausdorff_distance	Temporal
 TIntSequence	inner	Temporal
 TIntSequence	inner_as_tsequence	TSequence
@@ -4548,6 +4575,7 @@ TIntSequenceSet	ever_ne_value	Temporal
 TIntSequenceSet	frechet_distance	Temporal
 TIntSequenceSet	from_inner	TSequenceSet
 TIntSequenceSet	from_inner_as_temporal	Temporal
+TIntSequenceSet	from_ptr	FromPtr
 TIntSequenceSet	hausdorff_distance	Temporal
 TIntSequenceSet	inner	Temporal
 TIntSequenceSet	insert	Temporal
@@ -4680,6 +4708,7 @@ TText	from_inner_as_temporal	Temporal
 TText	from_instant	MeosEnum
 TText	from_merge	MeosEnum
 TText	from_mfjson	MeosEnum
+TText	from_ptr	FromPtr
 TText	from_sequence	MeosEnum
 TText	from_sequence_set	MeosEnum
 TText	from_wkb	MeosEnum
@@ -4801,6 +4830,7 @@ TTextInstant	ever_ne_value	Temporal
 TTextInstant	frechet_distance	Temporal
 TTextInstant	from_inner	TInstant
 TTextInstant	from_inner_as_temporal	Temporal
+TTextInstant	from_ptr	FromPtr
 TTextInstant	from_value_and_timestamp	TInstant
 TTextInstant	hausdorff_distance	Temporal
 TTextInstant	inner	Temporal
@@ -4925,6 +4955,7 @@ TTextSequence	ever_ne_value	Temporal
 TTextSequence	frechet_distance	Temporal
 TTextSequence	from_inner	TSequence
 TTextSequence	from_inner_as_temporal	Temporal
+TTextSequence	from_ptr	FromPtr
 TTextSequence	hausdorff_distance	Temporal
 TTextSequence	inner	Temporal
 TTextSequence	inner_as_tsequence	TSequence
@@ -5050,6 +5081,7 @@ TTextSequenceSet	ever_ne_value	Temporal
 TTextSequenceSet	frechet_distance	Temporal
 TTextSequenceSet	from_inner	TSequenceSet
 TTextSequenceSet	from_inner_as_temporal	Temporal
+TTextSequenceSet	from_ptr	FromPtr
 TTextSequenceSet	hausdorff_distance	Temporal
 TTextSequenceSet	inner	Temporal
 TTextSequenceSet	insert	Temporal

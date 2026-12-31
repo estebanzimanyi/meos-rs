@@ -24,8 +24,9 @@
  *****************************************************************************/
 
 //! The class of its name; see the module of the generated layer.
-// The documentation of each member is the catalog's prose.
-#![allow(clippy::doc_markdown)]
+// The documentation of each member is the catalog's prose, and a parameter keeps
+// the name of its C function (scalex, scaley).
+#![allow(clippy::doc_markdown, clippy::similar_names)]
 
 use super::{BigIntSet, FloatSet, IntSet, TextSet};
 use crate::ParseError;
@@ -106,7 +107,7 @@ impl JsonbSet {
 
     /// Delete an array of keys from a JSONB set.
     #[doc(alias = "jsonbset_delete_array")]
-    fn delete_array(&self, keys: &[&str]) -> Option<JsonbSet> = jsonbset_delete_array(self.inner(), keys, keys.len());
+    fn delete_array(&self, keys: &[Option<&str>]) -> Option<JsonbSet> = jsonbset_delete_array(self.inner(), keys, keys.len());
 
     /// Delete a key specified by an index from a JSONB set.
     #[doc(alias = "jsonbset_delete_index")]
@@ -114,7 +115,7 @@ impl JsonbSet {
 
     /// Delete an item specified by a path from a JSONB set.
     #[doc(alias = "jsonbset_delete_path")]
-    fn delete_path(&self, path_elems: &[&str]) -> Option<JsonbSet> = jsonbset_delete_path(self.inner(), path_elems, path_elems.len());
+    fn delete_path(&self, path_elems: &[Option<&str>]) -> Option<JsonbSet> = jsonbset_delete_path(self.inner(), path_elems, path_elems.len());
 
     /// Return for every value of a JSONB set whether it contains a key.
     #[doc(alias = "jsonbset_exists")]
@@ -122,15 +123,15 @@ impl JsonbSet {
 
     /// Return for every value of a JSONB set whether it contains the keys of an array.
     #[doc(alias = "jsonbset_exists_array")]
-    fn exists_array(&self, keys: &[&str]) -> Vec<bool> = jsonbset_exists_array(self.inner(), keys, keys.len(), true, &raw mut count) [array count];
+    fn exists_array(&self, keys: &[Option<&str>]) -> Vec<bool> = jsonbset_exists_array(self.inner(), keys, keys.len(), true, &raw mut count) [array count];
 
     /// Extract a JSONB set specified by a path.
     #[doc(alias = "jsonbset_extract_path")]
-    fn extract_path(&self, path_elems: &[&str], null_handle: &str) -> Option<JsonbSet> = jsonbset_extract_path(self.inner(), path_elems, path_elems.len(), meos!(@call nullhandletype_from_string(null_handle)));
+    fn extract_path(&self, path_elems: &[Option<&str>], null_handle: &str) -> Option<JsonbSet> = jsonbset_extract_path(self.inner(), path_elems, path_elems.len(), meos!(@call nullhandletype_from_string(null_handle)));
 
     /// Extract a JSONB set specified by a path as a text set.
     #[doc(alias = "jsonbset_extract_path_text")]
-    fn extract_path_text(&self, path_elems: &[&str], null_handle: &str) -> Option<TextSet> = jsonbset_extract_path_text(self.inner(), path_elems, path_elems.len(), meos!(@call nullhandletype_from_string(null_handle)));
+    fn extract_path_text(&self, path_elems: &[Option<&str>], null_handle: &str) -> Option<TextSet> = jsonbset_extract_path_text(self.inner(), path_elems, path_elems.len(), meos!(@call nullhandletype_from_string(null_handle)));
 
     /// Return a set from its Well-Known Binary (WKB) representation.
     #[doc(alias = "set_from_wkb")]

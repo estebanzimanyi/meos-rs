@@ -158,6 +158,50 @@ class Lines(unittest.TestCase):
             " = floatspan_bins(self.inner(), Into::<f64>::into(vsize), &raw mut count) [block count];")
         self.assertEqual(gen.blocks, {"FloatSpan"})
 
+    def test_an_element_that_may_be_null_is_an_option(self):
+        for nullable, expected in ((True, "&[Option<&str>]"), (False, "&[&str]")):
+            keys = dict(param("keys", "text **"), nullableElements=nullable)
+            f = function("floatspan_keys", "bool", [SELF, keys, param("count", "int")],
+                         [{"args": ["floatspan", "text[]"], "ret": "boolean"}],
+                         {"inputArrays": [{"param": "keys", "element": {"canonical": "text *"},
+                                           "lengthFrom": {"kind": "param", "name": "count"}}]})
+            self.assertEqual(
+                self.line(f, ooName="keys"),
+                f"fn keys(&self, keys: {expected}) -> bool = floatspan_keys(self.inner(), keys, keys.len());")
+
+    def arrays(self, sql, **entry):
+        """The generator and the method of a function filling an array beside the one it
+        answers, as #test_a_block_of_values_of_a_class builds its own."""
+        return generate(
+            function("floatspan_coords", "double *",
+                     [SELF, param("ycoords", "double **"), param("count", "int *")],
+                     sql, {"outParams": ["ycoords", "count"], "outputArrays": [{"param": "ycoords"}],
+                           "arrayReturn": {"element": {"canonical": "double"}}}),
+            ooName="coords", **entry)
+
+    def test_the_arrays_filled_beside_the_answered_one_follow_it(self):
+        gen, meth = self.arrays([])
+        self.assertEqual(
+            gen.emit_method(meth).splitlines()[-1],
+            "fn coords(&self) -> (Vec<f64>, Vec<f64>) = floatspan_coords(self.inner(), &raw mut ycoords,"
+            " &raw mut count) [arrays count answered ycoords => (answered, ycoords)];")
+
+    def test_the_arrays_a_record_names_are_its_fields(self):
+        gen, meth = self.arrays([], record={"name": "Coords", "fields": [
+            {"name": "xcoords", "result": True}, {"name": "ycoords", "param": "ycoords"}]})
+        self.assertEqual(
+            gen.emit_method(meth).splitlines()[-1],
+            "fn coords(&self) -> Coords = floatspan_coords(self.inner(), &raw mut ycoords, &raw mut count)"
+            " [arrays count answered ycoords => Coords { xcoords: answered, ycoords }];")
+        self.assertEqual(gen.records, {"Coords": [("xcoords", "Vec<f64>"), ("ycoords", "Vec<f64>")]})
+
+    def test_an_array_flagging_absent_elements_makes_them_none(self):
+        gen, meth = self.arrays([{"args": ["floatspan"], "ret": "float[]", "arrayShape": {"nulls": "ycoords"}}])
+        self.assertEqual(
+            gen.emit_method(meth).splitlines()[-1],
+            "fn coords(&self) -> Vec<Option<f64>> = floatspan_coords(self.inner(), &raw mut ycoords,"
+            " &raw mut count) [flagged count ycoords];")
+
 
 class Bound(unittest.TestCase):
     """The value of an argument an SQL signature binds, typed as its C parameter."""

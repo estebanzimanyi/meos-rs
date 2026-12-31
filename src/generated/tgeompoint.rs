@@ -24,10 +24,11 @@
  *****************************************************************************/
 
 //! The class of its name; see the module of the generated layer.
-// The documentation of each member is the catalog's prose.
-#![allow(clippy::doc_markdown)]
+// The documentation of each member is the catalog's prose, and a parameter keeps
+// the name of its C function (scalex, scaley).
+#![allow(clippy::doc_markdown, clippy::similar_names)]
 
-use super::{ops, FloatSpan, STBox, TsTzSet, TsTzSpan, TsTzSpanSet};
+use super::{ops, FloatSpan, PointCoords, STBox, TsTzSet, TsTzSpan, TsTzSpanSet};
 use crate::{
     ParseError, TBool, TFloat, TGeogPoint, TGeomPoint, TGeomPointInstant, TGeomPointSequence,
     TGeomPointSequenceSet, TGeometry, Temporal as _,
@@ -126,6 +127,10 @@ fn average_hausdorff_distance(&self, temp2: &impl crate::Temporal<Enum = TGeomPo
 /// Restrict a temporal value to the instants before or equal a timestamptz.
 #[doc(alias = "temporal_before_timestamptz")]
 fn before_timestamptz(&self, t: DateTime<Utc>, strict: impl Into<bool>) -> Option<TGeomPoint> = temporal_before_timestamptz(self.inner(), t, Into::<bool>::into(strict));
+
+/// Return the coordinates and the timestamps of the distinct instants of a temporal point as parallel arrays.
+#[doc(alias = "tpoint_coords")]
+fn coords(&self) -> PointCoords = tpoint_coords(self.inner(), &raw mut ycoords, &raw mut zcoords, &raw mut times, &raw mut count) [arrays count answered ycoords zcoords times => PointCoords { xcoords: answered, ycoords, zcoords, times }];
 
 /// Delete a timestamp from a temporal value.
 #[doc(alias = "temporal_delete_timestamptz")]
@@ -509,7 +514,7 @@ fn transscale(&self, deltax: impl Into<f64>, deltay: impl Into<f64>, xfactor: im
 #[doc(alias = "temporal_tsample")]
 fn tsample(&self, duration: TimeDelta, torigin: DateTime<Utc>, interp: &str, zone: &str) -> Option<TGeomPoint> = temporal_tsample(self.inner(), duration, torigin, meos!(@call interptype_from_string(interp)), zone);
 
-/// Return the time-weighed centroid of a temporal geometry point.
+/// Return the time-weighed centroid of a temporal point.
 #[doc(alias = "tpoint_twcentroid")]
 fn tw_centroid(&self) -> Result<geos::Geometry, geos::Error> = tpoint_twcentroid(self.inner());
 

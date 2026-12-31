@@ -79,7 +79,7 @@ impl BoundingBox for TBox {
     /// use chrono::{Utc, TimeZone};
     /// let datetime = Utc.with_ymd_and_hms(2020, 5, 15, 12, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
-    /// assert_eq!(tbox.tmin().unwrap(), datetime);
+    /// assert_eq!(tbox.t_min().unwrap(), datetime);
     /// ```
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self {
         // Convert DateTime<Utc> to the expected timestamp format for MEOS
@@ -342,8 +342,8 @@ impl BoundingBox for TBox {
     /// let tbox = TBox::from_time(datetime);
     /// let expanded_tbox = BoundingBox::expand_time(&tbox, TimeDelta::days(1));
     ///
-    /// assert!(expanded_tbox.tmin().unwrap() < datetime);
-    /// assert!(expanded_tbox.tmax().unwrap() > datetime);
+    /// assert!(expanded_tbox.t_min().unwrap() < datetime);
+    /// assert!(expanded_tbox.t_max().unwrap() > datetime);
     /// ```
     fn expand_time(&self, duration: TimeDelta) -> TBox {
         let interval = create_interval(duration);
@@ -371,7 +371,7 @@ impl BoundingBox for TBox {
     /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.141592);
     /// let rounded_tbox = tbox.round(2);
-    /// assert_eq!(rounded_tbox.xmin(), Some(3.14));
+    /// assert_eq!(rounded_tbox.x_min(), Some(3.14));
     /// ```
     fn round(&self, max_decimals: i32) -> TBox {
         let result = unsafe { meos_call!(meos_sys::tbox_round(self.inner(), max_decimals)) };
@@ -425,8 +425,8 @@ impl BoundingBox for TBox {
     /// let tbox = TBox::from_temporal_span(tspan);
     /// let shifted_scaled_tbox = BoundingBox::shift_scale_time(&tbox, Some(TimeDelta::days(1)), Some(TimeDelta::days(2)));
     ///
-    /// assert_eq!(shifted_scaled_tbox.tmin().unwrap(), datetime1 + TimeDelta::days(1));
-    /// assert_eq!(shifted_scaled_tbox.tmax().unwrap(), Utc.with_ymd_and_hms(2020, 1, 4, 0, 0, 0).unwrap());
+    /// assert_eq!(shifted_scaled_tbox.t_min().unwrap(), datetime1 + TimeDelta::days(1));
+    /// assert_eq!(shifted_scaled_tbox.t_max().unwrap(), Utc.with_ymd_and_hms(2020, 1, 4, 0, 0, 0).unwrap());
     /// ```
     fn shift_scale_time(&self, delta: Option<TimeDelta>, width: Option<TimeDelta>) -> TBox {
         let d = {
@@ -496,8 +496,8 @@ impl TBox {
     ///
     /// let span: FloatSpan = (42.0..50.0).into();
     /// let tbox = TBox::from_numeric_span(&span);
-    /// assert_eq!(tbox.xmin().unwrap(), 42.0);
-    /// assert_eq!(tbox.xmax().unwrap(), 50.0);
+    /// assert_eq!(tbox.x_min().unwrap(), 42.0);
+    /// assert_eq!(tbox.x_max().unwrap(), 50.0);
     /// ```
     pub fn from_numeric_span(value: &impl NumberSpan) -> Self {
         unsafe { Self::from_inner(meos_call!(meos_sys::span_to_tbox(value.inner()))) }
@@ -622,8 +622,8 @@ impl TBox {
     /// use meos::BoundingBox;
     /// let tbox = TBox::from_float(3.0);
     /// let expanded_tbox = tbox.expand_value(2.0);
-    /// assert_eq!(expanded_tbox.xmin(), Some(1.0));
-    /// assert_eq!(expanded_tbox.xmax(), Some(5.0));
+    /// assert_eq!(expanded_tbox.x_min(), Some(1.0));
+    /// assert_eq!(expanded_tbox.x_max(), Some(5.0));
     /// ```
     pub fn expand_value(&self, value: f64) -> TBox {
         unsafe { Self::from_inner(meos_call!(meos_sys::tfloatbox_expand(self.inner(), value))) }
@@ -648,8 +648,8 @@ impl TBox {
     /// let tbox = TBox::from_str("TBOXFLOAT XT([0, 10),[2020-06-01, 2020-06-05])").unwrap();
     /// let shifted_scaled_tbox = tbox.shift_scale_value(Some(2.0), Some(4.0));
     ///
-    /// assert_eq!(shifted_scaled_tbox.xmin(), Some(2.0)); // Example calculation
-    /// assert_eq!(shifted_scaled_tbox.xmax(), Some(6.0)); // Example calculation
+    /// assert_eq!(shifted_scaled_tbox.x_min(), Some(2.0)); // Example calculation
+    /// assert_eq!(shifted_scaled_tbox.x_max(), Some(6.0)); // Example calculation
     /// ```
     pub fn shift_scale_value(&self, delta: Option<f64>, width: Option<f64>) -> TBox {
         let d = delta.unwrap_or_default();

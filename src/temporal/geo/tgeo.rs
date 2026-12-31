@@ -424,6 +424,7 @@ pub trait TGeoTrait: Temporal {
     /// ## MEOS Functions
     ///
     /// `tpoint_twcentroid`
+    #[deprecated(note = "use `tw_centroid`")]
     fn time_weighted_centroid(&self) -> Result<Geometry, geos::Error> {
         let gs = unsafe { meos_call!(meos_sys::tpoint_twcentroid(self.inner())) };
         take_geometry(gs)
@@ -1911,7 +1912,7 @@ pub(super) use impl_tgeo_type;
 mod tests {
     use super::TGeoTrait;
     use crate::{
-        meos_initialize, meos_initialize_timezone, BoundingBox as _, Collection, TBool, TFloat,
+        meos_initialize, meos_initialize_timezone, Collection, TBool, TFloat,
         TGeogPoint, TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry,
         Temporal,
     };
@@ -2057,10 +2058,10 @@ mod tests {
             .unwrap();
         let boxes = tpoint.stboxes();
         assert_eq!(boxes.len(), 2);
-        assert_eq!([boxes[0].xmin(), boxes[1].xmin()], [Some(0.0), Some(2.0)]);
+        assert_eq!([boxes[0].x_min(), boxes[1].x_min()], [Some(0.0), Some(2.0)]);
         let copy = boxes[1].clone();
         drop(boxes);
-        assert_eq!(copy.xmin(), Some(2.0));
+        assert_eq!(copy.x_min(), Some(2.0));
     }
 
     #[test]
