@@ -1231,7 +1231,7 @@ Geography.contains geog_contains	ooExclude: the model leaves it out
 Geography.copy geo_copy	generated as Clone
 Geography.covers geo_covers	generated
 Geography.covers geog_covers	ooExclude: the model leaves it out
-Geography.disjoint geo_disjoint	argument gs2 names no class
+Geography.disjoint geo_disjoint	generated
 Geography.disjoint geog_disjoint	ooExclude: the model leaves it out
 Geography.distance geo_distance	generated
 Geography.distance geog_distance	ooExclude: the model leaves it out
@@ -1283,7 +1283,7 @@ Geography.from_text geo_from_text	generated
 Geography.geometry_n geo_geometry_n	generated
 Geography.in_ geog_in	generated
 Geography.intersection intersection_geo_set	argument s is a GeogSet, a class the layer does not generate
-Geography.intersects geo_intersects	argument gs2 names no class
+Geography.intersects geo_intersects	generated
 Geography.intersects geog_intersects	ooExclude: the model leaves it out
 Geography.is_empty geo_is_empty	generated
 Geography.is_planar_areal geo_is_planar_areal	ooExclude: the model leaves it out
@@ -1438,7 +1438,7 @@ Geometry.copy geo_copy	generated as Clone
 Geometry.covers geo_covers	generated
 Geometry.covers geom_covers	ooExclude: the model leaves it out
 Geometry.difference2d geom_difference2d	generated
-Geometry.disjoint geo_disjoint	argument gs2 names no class
+Geometry.disjoint geo_disjoint	generated
 Geometry.disjoint geom_disjoint	ooExclude: the model leaves it out
 Geometry.disjoint2d geom_disjoint2d	ooExclude: the model leaves it out
 Geometry.distance geo_distance	generated
@@ -1518,7 +1518,7 @@ Geometry.in_ geom_in	generated
 Geometry.intersection intersection_geo_set	argument s is a GeomSet, a class the layer does not generate
 Geometry.intersection2d geom_intersection2d	generated
 Geometry.intersection2d_coll geom_intersection2d_coll	argument gs2 names no class
-Geometry.intersects geo_intersects	argument gs2 names no class
+Geometry.intersects geo_intersects	generated
 Geometry.intersects geom_intersects	ooExclude: the model leaves it out
 Geometry.intersects2d geom_intersects2d	ooExclude: the model leaves it out
 Geometry.intersects3d geom_intersects3d	ooExclude: the model leaves it out

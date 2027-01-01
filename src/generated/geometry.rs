@@ -100,7 +100,7 @@ impl Geometry {
 
     /// Return the GeoJSON representation of a geometry/geography.
     #[doc(alias = "geo_as_geojson")]
-    fn as_geo_json(&self, option: impl Into<i32>, maxdd: impl Into<i32>, srs: &str) -> String = geo_as_geojson(self.inner(), Into::<i32>::into(option), Into::<i32>::into(maxdd), srs, &raw mut size_out) [sized size_out];
+    fn as_geo_json(&self, option: impl Into<i32>, maxdd: impl Into<i32>, srs: Option<&str>) -> String = geo_as_geojson(self.inner(), Into::<i32>::into(option), Into::<i32>::into(maxdd), srs, &raw mut size_out) [sized size_out];
 
     /// Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography.
     #[doc(alias = "geo_as_hexewkb")]
@@ -162,6 +162,10 @@ impl Geometry {
     #[doc(alias = "geom_difference2d")]
     fn difference2d(&self, gs2: &Geometry) -> Option<Geometry> = geom_difference2d(self.inner(), gs2.inner());
 
+    /// Return true if two geometries or two geographies are disjoint.
+    #[doc(alias = "geo_disjoint")]
+    fn disjoint(&self, gs2: &Geometry, spheroid: impl Into<bool>) -> bool = geo_disjoint(self.inner(), gs2.inner(), Into::<bool>::into(spheroid));
+
     /// Return the distance of two geometries or two geographies.
     #[doc(alias = "geo_distance")]
     fn distance(&self, gs2: &Geometry) -> Option<f64> = geo_distance(self.inner(), gs2.inner(), true) [no_answer];
@@ -205,6 +209,10 @@ impl Geometry {
     /// Return an overlay of two geometries of which one at least carries a Z or an M ordinate.
     #[doc(alias = "geom_intersection2d")]
     fn intersection2d(&self, gs2: &Geometry) -> Option<Geometry> = geom_intersection2d(self.inner(), gs2.inner());
+
+    /// Return true if two geometries or two geographies intersect.
+    #[doc(alias = "geo_intersects")]
+    fn intersects(&self, gs2: &Geometry, spheroid: impl Into<bool>) -> bool = geo_intersects(self.inner(), gs2.inner(), Into::<bool>::into(spheroid));
 
     /// Return true if a geometry/geography is empty.
     #[doc(alias = "geo_is_empty")]

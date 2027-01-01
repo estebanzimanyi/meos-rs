@@ -556,11 +556,15 @@ class Generator:
         sql_args = (sig or {}).get("args") or []
         bound = dict((sig or {}).get("boundArgs") or {})
         inputs = [p for p in params if p["name"] not in outs and p["name"] not in lengths and p["name"] not in bound]
+        # An argument every SQL form of the function binds (`shape.boundArgs`: `strict` of
+        # union_stbox_stbox, `spheroid` of geo_intersects) is no SQL argument, and the method
+        # takes it, as PyMEOS takes it with the value SQL binds as its default.
+        given_by_sql = [p for p in inputs if p["name"] not in (shape.get("boundArgs") or {})]
         # The C parameter of each SQL argument: `sqlArgParams`, of the signature or of every
         # signature of the function, where the SQL order is another than the C order (the band
         # of `eraster_value` is last in SQL), else by position.
-        order = (sig or {}).get("sqlArgParams") or shape.get("sqlArgParams") or [p["name"] for p in inputs]
-        sql_of = dict(zip(order, sql_args)) if len(order) == len(sql_args) == len(inputs) else {}
+        order = (sig or {}).get("sqlArgParams") or shape.get("sqlArgParams") or [p["name"] for p in given_by_sql]
+        sql_of = dict(zip(order, sql_args)) if len(order) == len(sql_args) == len(given_by_sql) else {}
         # An operator takes its receiver and one other operand, as the catalog's entry states
         # them (`receiver`, `other`): an argument besides them that the SQL signature gives a
         # default (`spheroid` of nad over a geography, true) takes it, as an argument the
@@ -711,8 +715,9 @@ class Generator:
                 continue
             if (c == "char *" and const) or c == "text *":
                 # A C string or a text any other function reads (`jsonbset_to_intset`'s key),
-                # made for the call and released after it.
-                meth.params.append((rust, "&str"))
+                # made for the call and released after it. One the catalog states may be NULL
+                # (`nullable`: the `srs` of geo_as_geojson) is an Option.
+                meth.params.append((rust, "Option<&str>" if pname in (shape.get("nullable") or []) else "&str"))
                 meth.args.append(rust)
                 continue
             if c.endswith(" *") and const:

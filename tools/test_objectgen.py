@@ -246,6 +246,23 @@ class Lines(unittest.TestCase):
             "fn ever(val: impl Into<f64>, band: impl Into<i32>, s: &FloatSpan) -> bool ="
             " span_ever(Into::<f64>::into(val), Into::<i32>::into(band), s.inner());")
 
+    def test_a_text_that_may_be_null_is_an_option(self):
+        f = function("floatspan_as_json", "bool", [SELF, param("maxdd", "int"), param("srs", "const char *")],
+                     [{"args": ["floatspan", "integer"], "ret": "boolean"}],
+                     {"boundArgs": {"srs": "NULL"}, "nullable": ["srs"]})
+        self.assertEqual(
+            self.line(f, ooName="asJson"),
+            "fn as_json(&self, maxdd: impl Into<i32>, srs: Option<&str>) -> bool ="
+            " floatspan_as_json(self.inner(), Into::<i32>::into(maxdd), srs);")
+
+    def test_an_argument_every_form_binds_is_no_sql_argument(self):
+        f = function("span_meets", "bool", [SELF, param("s2", "const Span *"), param("strict", "bool")],
+                     [{"args": ["floatspan", "floatspan"], "ret": "boolean"}], {"boundArgs": {"strict": "true"}})
+        self.assertEqual(
+            self.line(f, ooName="meets"),
+            "fn meets(&self, s2: &FloatSpan, strict: impl Into<bool>) -> bool ="
+            " span_meets(self.inner(), s2.inner(), Into::<bool>::into(strict));")
+
     def test_an_array_of_values_of_a_class_is_a_slice_of_them(self):
         shape = {"inputArrays": [{"param": "spans", "element": {"canonical": "const Span"},
                                   "lengthFrom": {"kind": "param", "name": "count"}}]}

@@ -130,7 +130,7 @@ impl Geography {
 
     /// Return the GeoJSON representation of a geometry/geography.
     #[doc(alias = "geo_as_geojson")]
-    fn as_geo_json(&self, option: impl Into<i32>, maxdd: impl Into<i32>, srs: &str) -> String = geo_as_geojson(self.inner(), Into::<i32>::into(option), Into::<i32>::into(maxdd), srs, &raw mut size_out) [sized size_out];
+    fn as_geo_json(&self, option: impl Into<i32>, maxdd: impl Into<i32>, srs: Option<&str>) -> String = geo_as_geojson(self.inner(), Into::<i32>::into(option), Into::<i32>::into(maxdd), srs, &raw mut size_out) [sized size_out];
 
     /// Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography.
     #[doc(alias = "geo_as_hexewkb")]
@@ -171,6 +171,10 @@ impl Geography {
     /// Return true if the first geometry or geography covers the second one.
     #[doc(alias = "geo_covers")]
     fn covers(&self, gs2: &Geography) -> bool = geo_covers(self.inner(), gs2.inner());
+
+    /// Return true if two geometries or two geographies are disjoint.
+    #[doc(alias = "geo_disjoint")]
+    fn disjoint(&self, gs2: &Geography, spheroid: impl Into<bool>) -> bool = geo_disjoint(self.inner(), gs2.inner(), Into::<bool>::into(spheroid));
 
     /// Return the distance of two geometries or two geographies.
     #[doc(alias = "geo_distance")]
@@ -233,6 +237,10 @@ impl Geography {
     /// Return a geography from its Well-Known Text or Binary (WKT or Binary) representation.
     #[doc(alias = "geog_in")]
     fn in_(str: &str, typmod: impl Into<i32>) -> Result<Geometry, ParseError> = geog_in(str, Into::<i32>::into(typmod)) [read str];
+
+    /// Return true if two geometries or two geographies intersect.
+    #[doc(alias = "geo_intersects")]
+    fn intersects(&self, gs2: &Geography, spheroid: impl Into<bool>) -> bool = geo_intersects(self.inner(), gs2.inner(), Into::<bool>::into(spheroid));
 
     /// Return true if a geometry/geography is empty.
     #[doc(alias = "geo_is_empty")]

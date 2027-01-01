@@ -2,7 +2,9 @@
 # frees: each test runs in a thread of its own, so the time zone cache, collation and PROJ
 # context MEOS sets up there are lost when the thread ends. A thread other than the one that
 # ran meos_initialize builds its own collation on its first text comparison, and its own cache
-# of the geometries a spatial relationship reads on its first relationship.
+# of the geometries a spatial relationship reads on its first relationship. The cache of the
+# reference systems, and the path of the file it reads, are made by the first call that names
+# or transforms a system.
 {
    meos-initialize-timezone
    Memcheck:Leak
@@ -31,4 +33,11 @@
    fun:malloc
    fun:palloc0
    fun:relate_ctx_borrow*
+}
+{
+   meos-projsrs-cache
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect
+   ...
+   fun:GetMEOSPROJSRSCache
 }

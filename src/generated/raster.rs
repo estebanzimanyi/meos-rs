@@ -305,7 +305,7 @@ impl Raster {
     /// Return a statistic of the neighbourhood of each pixel of a band.
     #[doc(alias = "raster_map_algebra")]
     #[allow(clippy::too_many_arguments)]
-    fn map_algebra(&self, band: impl Into<i32>, stat: &str, pixeltype: &str, extenttype: &str, customextent: &Raster, distancex: impl Into<i32>, distancey: impl Into<i32>) -> Option<Raster> = raster_map_algebra(self.inner(), Into::<i32>::into(band), stat, pixeltype, extenttype, customextent.inner(), Into::<i32>::into(distancex), Into::<i32>::into(distancey));
+    fn map_algebra(&self, band: impl Into<i32>, stat: &str, pixeltype: Option<&str>, extenttype: Option<&str>, customextent: &Raster, distancex: impl Into<i32>, distancey: impl Into<i32>) -> Option<Raster> = raster_map_algebra(self.inner(), Into::<i32>::into(band), stat, pixeltype, extenttype, customextent.inner(), Into::<i32>::into(distancex), Into::<i32>::into(distancey));
 
     /// Return the size in bytes of a raster.
     #[doc(alias = "raster_mem_size")]

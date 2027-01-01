@@ -259,6 +259,23 @@ impl Arg for &[&str] {
     }
 }
 
+/// A text that may be absent (`nullable` of the catalog), a null pointer where it is.
+impl Arg for Option<&str> {
+    type Held = Option<Str>;
+    fn hold(self) -> Option<Str> {
+        self.map(Arg::hold)
+    }
+}
+
+impl<T> Pass<*const T> for Option<Str>
+where
+    Str: Pass<*const T>,
+{
+    fn pass(&self) -> *const T {
+        self.as_ref().map_or(std::ptr::null(), Pass::pass)
+    }
+}
+
 /// The texts of an array whose elements may be absent (`nullableElements` of the catalog:
 /// the keys of `jsonbset_delete_array`), an absent one a null pointer, as SQL passes a NULL.
 impl Arg for &[Option<&str>] {

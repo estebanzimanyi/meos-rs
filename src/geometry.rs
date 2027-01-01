@@ -145,6 +145,25 @@ mod tests {
     }
 
     #[test]
+    fn the_geojson_of_a_geometry_names_the_system_its_options_ask_for() {
+        let point: Geometry = "SRID=3857;POINT(1 2)".parse().unwrap();
+        assert_eq!(point.as_geo_json(0, 6, None), r#"{"type":"Point","coordinates":[1,2]}"#);
+        assert!(point.as_geo_json(2, 6, None).contains(r#""name":"EPSG:3857""#));
+        assert!(point.as_geo_json(0, 6, Some("mercator")).contains(r#""name":"mercator""#));
+    }
+
+    #[test]
+    fn values_that_meet_intersect_and_the_others_are_disjoint() {
+        let square: Geometry = "POLYGON((0 0,0 2,2 2,2 0,0 0))".parse().unwrap();
+        let (inside, outside) = ("POINT(1 1)".parse().unwrap(), "POINT(3 3)".parse().unwrap());
+        assert!(square.intersects(&inside, true) && !square.disjoint(&inside, true));
+        assert!(square.disjoint(&outside, true) && !square.intersects(&outside, true));
+        let (brussels, ghent): (Geography, Geography) =
+            ("POINT(4.35 50.85)".parse().unwrap(), "POINT(3.72 51.05)".parse().unwrap());
+        assert!(brussels.intersects(&brussels, true) && brussels.disjoint(&ghent, true));
+    }
+
+    #[test]
     fn a_text_meos_cannot_read_is_an_error() {
         assert!("POINT(1".parse::<Geometry>().is_err());
         assert!("garbage".parse::<Geography>().is_err());
